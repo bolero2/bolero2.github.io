@@ -11,13 +11,10 @@ Claude Code와 Codex에서 같은 프로젝트를 번갈아 작업할 수 있도
 ### [DevLens ↗](https://github.com/bolero2/DevLens)
 GitHub 활동 내역을 모아 개발 과정을 기록하고 포트폴리오로 공유하는 웹 앱입니다.
 
-## XAI와 Computer Vision
+## eXplainable AI & Computer Vision
 
 ### [Model Atlas ↗](https://github.com/bolero2/model-atlas)
 같은 모델이 어떤 이미지는 잘 맞히고 어떤 이미지는 틀리는 이유가 궁금했습니다. ONNX 모델과 이미지 데이터를 로컬에서 불러와 모델의 반응과 성능을 지도 위에서 함께 살펴보는 프로젝트입니다.
-
-### [Object Detection Metric ↗](https://github.com/bolero2/object-detection-metric-dc)
-객체 검출 결과를 CSV로 받아 mAP를 계산하는 평가 도구입니다.
 
 ### [PIDNet · TensorFlow 2 ↗](https://github.com/bolero2/PIDNet-tf2)
 실시간 Semantic Segmentation 모델인 PIDNet을 TensorFlow 2로 구현했습니다.
@@ -25,12 +22,12 @@ GitHub 활동 내역을 모아 개발 과정을 기록하고 포트폴리오로 
 ### [DeepLab V3 · PyTorch ↗](https://github.com/bolero2/deeplab-v3-torch)
 이미지의 각 픽셀이 어느 클래스에 해당하는지 분류하는 DeepLab V3 구현입니다.
 
-### [GAN ↗](https://github.com/bolero2/gan-pytorch) · [DCGAN ↗](https://github.com/bolero2/dcgan-pytorch)
+### [GAN ↗](https://github.com/bolero2/gan-pytorch) & [DCGAN ↗](https://github.com/bolero2/dcgan-pytorch)
 PyTorch에서 Generator와 Discriminator를 학습시키고, 합성곱을 적용한 모델과 비교해 볼 수 있습니다.
 
 ## 머신러닝과 통계
 
-### [보행자 사고 확률 예측 ↗](https://github.com/bolero2/Pedestrian-Accident-Probability)
+### [(졸업 작품) Pedestrian-Accident-Probability ↗](https://github.com/bolero2/Pedestrian-Accident-Probability)
 보행자 사고 발생 가능성을 딥러닝으로 예측하는 프로젝트입니다.
 
 ### [Regression Statistics ↗](https://github.com/bolero2/Regression-statistics)
