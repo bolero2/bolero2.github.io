@@ -18,7 +18,8 @@ description: bolero2.blog 글감 통합, 원문 이관, 글 작성·수정·삭�
 
 ## 작성과 수정
 
-- `content/settings.json`, `content/{about,projects,profile}.md`와 같은 주제의 글부터 읽는다. 제목은 기술명과 작업 내용을 담은 평서형 명사구로 쓴다. 예를 들면 “대량 파일 업로드 시 타임아웃 처리와 재시도”다. 질문형·소설식 제목을 피한다.
+- `content/settings.json`, `content/{about,projects,profile}.md`와 같은 주제의 글부터 읽는다. 사용자가 지은 원문 제목은 문체와 표기까지 그대로 유지한다. 제목을 일괄 정리할 때도 원문 제목은 사용자가 변경 대상으로 명시한 경우에만 수정한다.
+- 새로 제안하는 글감과 에이전트가 작성하는 새 글의 제목은 기술명과 작업 내용을 담은 평서형 명사구로 쓴다. 예를 들면 “대량 파일 업로드 시 타임아웃 처리와 재시도”다. 질문형·소설식 제목을 피한다.
 - 기존 Medium 이관 글의 말투를 참고한다. 명령과 관찰 결과를 가까이 놓고 실제로 겪지 않은 일이나 확인하지 않은 수치는 쓰지 않는다. 과거 버전과 현재 권장 사항을 구분한다.
 - 신규 Markdown 글은 `content/posts/<slug>.md`, 로컬 공개용 초안은 무시되는 `content/drafts/`, 이관 HTML은 `content/articles/`에 둔다. 첫 줄 JSON의 title, date, category, topic을 채운다. category는 설정의 키, topic은 중분류/소분류다. 기존 path, editions, series, order를 보존한다. 이미지는 `content/media/`와 `/media/파일명`을 쓴다. docs와 preview는 빌드 결과다.
 - 수정·삭제 시 기존 주소의 참조, 판본, 시리즈, 이미지 공유 여부를 확인한다. 삭제는 요청 대상만 처리하고 외부 원문을 건드리지 않는다.
