@@ -110,6 +110,27 @@ for folder in ["articles", "posts"] + (["drafts"] if out.name == "preview" else 
 posts.sort(key=lambda p: (p["date"], p.get("order", 0)), reverse=True)
 
 
+article_paths = {p["path"] for p in posts}
+
+
+def live_links(body):
+    """Keep link labels when a referenced post is retired."""
+    page = BeautifulSoup(body, "html.parser")
+    for link in page.select("a[href]"):
+        path = link["href"].split("#")[0].split("?")[0]
+        if (
+            path.startswith(("/posts/", "/blog/"))
+            and path not in article_paths
+            and path != "/blog/"
+        ):
+            link.unwrap()
+    return str(page)
+
+
+for post in posts:
+    post["body"] = live_links(post["body"])
+
+
 def write(path, body):
     f = out / path.lstrip("/")
     if path.endswith("/"):
@@ -260,7 +281,7 @@ for page, title in [
     ("about", "소개"),
     ("profile", "노대철 · Dae-Cheol Noh"),
 ]:
-    body = markdown.markdown(Path("content/" + page + ".md").read_text())
+    body = live_links(markdown.markdown(Path("content/" + page + ".md").read_text()))
     layout(
         "/" + page + "/",
         title,
