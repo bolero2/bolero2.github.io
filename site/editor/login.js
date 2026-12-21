@@ -1,3 +1,4 @@
+import { forget, remember, restore } from "./restore.js";
 const repo = "/repos/bolero2/bolero2.github.io";
 const notice = document.querySelector("#notice");
 const form = document.querySelector("#login");
@@ -139,25 +140,51 @@ async function session(token) {
   }
   return { commit, key, draftKey };
 }
-form.onsubmit = async (event) => {
-  event.preventDefault();
-  const button = form.querySelector("button");
-  button.disabled = true;
+const button = form.querySelector("button");
+const option = document.querySelector("#remember");
+
+async function login(token, restoring) {
+  button.disabled = field.disabled = option.disabled = true;
   notice.textContent = "GitHub에서 계정을 확인하고 있습니다.";
-  const token = field.value.trim();
-  field.value = "";
   try {
     const auth = await session(token);
-    const { start } = await import("./workspace.js");
-    await start(auth);
+    const { start } = await import("./workspace.js?v=2");
+    await start({ ...auth, forget });
+    if (!restoring && option.checked) {
+      try {
+        await remember(token);
+      } catch {
+        document.querySelector("#message").textContent =
+          "로그인했지만 이 브라우저에서 새로고침 시 복원할 수 없습니다.";
+      }
+    }
     document.querySelector("#gate").hidden = true;
     document.querySelector("#workspace").hidden = false;
   } catch (e) {
+    await forget();
     notice.textContent = e.message || "로그인에 실패했습니다.";
   } finally {
-    button.disabled = false;
+    button.disabled = field.disabled = option.disabled = false;
   }
+}
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  if (button.disabled) return;
+  const token = field.value.trim();
+  field.value = "";
+  await login(token, false);
 };
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
+
+button.disabled = field.disabled = option.disabled = true;
+try {
+  const token = await restore();
+  if (token) await login(token, true);
+} catch {
+  await forget();
+  notice.textContent = "로그인 복원 기간이 끝났거나 복원할 수 없습니다. 다시 로그인하세요.";
+} finally {
+  button.disabled = field.disabled = option.disabled = false;
+}

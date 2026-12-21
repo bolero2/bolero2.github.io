@@ -1,3 +1,4 @@
+import { storage } from "./storage.js";
 import "./marked.js";
 import "./purify.js";
 
@@ -26,21 +27,6 @@ const fields = [
   "cats",
 ];
 const say = (msg) => ($("message").textContent = msg);
-async function storage() {
-  const db = await new Promise((resolve, reject) => {
-    const r = indexedDB.open("bolero2-local", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("vault");
-    r.onsuccess = () => resolve(r.result);
-    r.onerror = () => reject(r.error);
-  });
-  return (mode, op) =>
-    new Promise((resolve, reject) => {
-      const tx = db.transaction("vault", mode);
-      const r = op(tx.objectStore("vault"));
-      tx.oncomplete = () => resolve(r.result);
-      tx.onabort = () => reject(tx.error);
-    });
-}
 async function load(path) {
   const res = await fetch(path, { cache: "no-store" });
   if (!res.ok) throw Error("편집기 파일을 불러오지 못했습니다.");
@@ -506,7 +492,9 @@ export async function start(auth) {
     setTimeout(() => URL.revokeObjectURL(link.href), 5000);
   };
   $("logout").onclick = async () => {
-    if (!current?.dirty || (await save())) location.replace("/admin/");
+    if (busy || (current?.dirty && !(await save()))) return;
+    await auth.forget();
+    location.replace("/admin/");
   };
   window.addEventListener("beforeunload", (e) => {
     if (busy || (current?.dirty && timer)) {

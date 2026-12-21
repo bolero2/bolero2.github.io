@@ -12,6 +12,10 @@
       spellcheck="false"
       required
     />
+    <label class="remember">
+      <input id="remember" type="checkbox" checked />
+      이 탭에서 새로고침 시 로그인 복원 (1시간)
+    </label>
     <button class="primary">GitHub 계정 확인</button>
   </form>
   <p id="notice" role="status"></p>
@@ -36,11 +40,12 @@
       </li>
     </ol>
     <p>
-      이 페이지는 토큰을 GitHub API에만 전송합니다. 토큰은 열린 탭의 메모리에만
-      유지되며 새로고침하면 다시 인증해야 합니다. 토큰은 채팅이나 글에 넣지
-      마세요.
+      이 페이지는 토큰을 GitHub API에만 전송합니다. 복원을 선택하면
+      암호화한 토큰을 탭의 세션 저장소에, 복호화 키를 브라우저에 보관합니다.
+      공용 기기에서는 선택을 해제하고 사용 후 로그아웃하세요.
+      토큰은 채팅이나 글에 넣지 마세요.
     </p>
   </details>
 </section>
 <section id="workspace" hidden></section>
-<script type="module" src="/editor/login.js"></script>
+<script type="module" src="/editor/login.js?v=2"></script>

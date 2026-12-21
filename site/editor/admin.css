@@ -5,6 +5,17 @@
 #gate form {
   margin: 30px 0;
 }
+#gate .remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+#gate #remember {
+  width: auto;
+  margin: 0;
+}
 #gate details {
   font-size: 14px;
   line-height: 1.9;
