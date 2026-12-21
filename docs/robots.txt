@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bolero2.github.io/sitemap.xml

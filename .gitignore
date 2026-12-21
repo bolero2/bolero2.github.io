@@ -1,0 +1,7 @@
+preview/
+content/drafts/
+private/
+.DS_Store
+__pycache__/
+.venv/
+.jekyll-cache/
