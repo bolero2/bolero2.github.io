@@ -490,6 +490,7 @@ details a:hover {
   align-items: center;
 }
 .sub {
+  flex-wrap: wrap;
   padding: 16px 0;
   border-bottom: 2px solid var(--ink);
 }
@@ -622,15 +623,14 @@ select {
   }
   .sub {
     gap: 8px;
-    flex-wrap: wrap;
   }
   .sub select {
     min-width: 0;
-    width: 40%;
+    width: calc(50% - 4px);
     font-size: 13px;
   }
   .sub output {
-    display: none;
+    font-size: 13px;
   }
   .filters {
     gap: 12px;

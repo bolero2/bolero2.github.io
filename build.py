@@ -235,7 +235,7 @@ for c, label in categories.items():
 for p in listing:
     c = p["category"]
     middle, leaf = map(esc, p["topic"].split("/"))
-    rows += f'''<a class="row" data-category="{c}" data-middle="{middle}" data-leaf="{leaf}" data-tags="{esc(p.get("series", ""))}" href="{p["path"]}"><div><small>{categories[c]} &nbsp;›&nbsp; {middle} &nbsp;›&nbsp; {leaf}</small><b>{esc(p["title"])}</b></div><time>{p["date"].replace("-", ".")}</time><i>↗</i></a>'''
+    rows += f'''<a class="row" data-category="{c}" data-middle="{middle}" data-leaf="{leaf}" data-tags="{esc(p.get("series", ""))}" href="{p["path"]}"><div><small>{categories[c]} &nbsp;›&nbsp; {middle} &nbsp;›&nbsp; {leaf}</small><b>{esc(p["title"])}</b></div><time datetime="{p["date"]}">{p["date"].replace("-", ".")}</time><i>↗</i></a>'''
 layout(
     "/",
     settings["title"],
@@ -243,7 +243,12 @@ layout(
     f"""
 <section class="hero"><div><h1>{esc(settings["heading"])}<span>.</span></h1><p>{esc(settings["intro"]).replace(chr(10), "<br>")}</p></div><img alt="" src="/terrain.svg"></section>
 <div class="bar"><div class="filters" aria-label="대분류">{buttons}</div><label class="search"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input type="search" aria-label="글 검색" placeholder="제목 · 본문 검색"></label></div>
-<div class="sub"><select id="middle" aria-label="중분류"></select><select id="leaf" aria-label="소분류"></select><button id="reset">초기화</button><output aria-live="polite"></output></div>
+<div class="sub"><select id="middle" aria-label="중분류"></select><select id="leaf" aria-label="소분류"></select><select id="sort" aria-label="글 정렬">
+<option value="date-desc">날짜 내림차순</option>
+<option value="date-asc">날짜 오름차순</option>
+<option value="title-asc">제목 오름차순</option>
+<option value="title-desc">제목 내림차순</option>
+</select><button id="reset">초기화</button><output aria-live="polite"></output></div>
 {rows}<p id="empty" role="status" hidden>검색 결과가 없습니다. 다른 단어나 분류로 찾아보세요.</p><script src="/search.js"></script>""",
 )
 for p in posts:
@@ -280,7 +285,7 @@ for p in posts:
         p["path"],
         p["title"],
         p["summary"],
-        f"""<article><a class="k" href="/?category={c}">← {categories[c]} · {esc(p["topic"].replace("/", " › "))}</a><h1>{esc(p["title"])}</h1><div class="meta"><time>{p["date"]}</time> · 노대철{source}</div>{series}{p["toc"]}<div class="prose">{p["body"]}</div><hr>{bottom}<div class="actions"><a href="/">← 전체 글</a></div></article>""",
+        f"""<article><a class="k" href="/?category={c}">← {categories[c]} · {esc(p["topic"].replace("/", " › "))}</a><h1>{esc(p["title"])}</h1><div class="meta"><time>{p["date"]}</time>{source}</div>{series}{p["toc"]}<div class="prose">{p["body"]}</div><hr>{bottom}<div class="actions"><a href="/">← 전체 글</a></div></article>""",
         p,
     )
 for page, title in [
