@@ -1,0 +1,46 @@
+<section id="gate">
+  <div class="k">OWNER SIGN IN</div>
+  <h1>블로그 관리</h1>
+  <p>GitHub <strong>bolero2</strong> 계정 전용입니다.</p>
+  <form id="login" autocomplete="off">
+    <label for="credential">GitHub 세부 권한 토큰</label>
+    <input
+      id="credential"
+      type="password"
+      placeholder="세부 권한 토큰 입력"
+      autocomplete="off"
+      spellcheck="false"
+      required
+    />
+    <button class="primary">GitHub 계정 확인</button>
+  </form>
+  <p id="notice" role="status"></p>
+  <details>
+    <summary>처음 로그인할 때</summary>
+    <ol>
+      <li>
+        GitHub에서 bolero2로 로그인하고
+        <a
+          href="https://github.com/settings/personal-access-tokens/new"
+          target="_blank"
+          rel="noopener noreferrer"
+          >세부 권한 토큰 발급 ↗</a
+        >을 엽니다.
+      </li>
+      <li>
+        Only select repositories에서 <b>bolero2.github.io</b> 하나만 선택합니다.
+      </li>
+      <li>
+        Repository permissions에서 <b>Contents → Read and write</b>만 추가하고
+        짧은 만료 기간을 설정합니다.
+      </li>
+    </ol>
+    <p>
+      이 페이지는 토큰을 GitHub API에만 전송합니다. 토큰은 열린 탭의 메모리에만
+      유지되며 새로고침하면 다시 인증해야 합니다. 토큰은 채팅이나 글에 넣지
+      마세요.
+    </p>
+  </details>
+</section>
+<section id="workspace" hidden></section>
+<script type="module" src="/editor/login.js"></script>

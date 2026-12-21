@@ -1,6 +1,12 @@
 {
   "heading": "Notes",
   "intro": "논문을 읽고, 코드를 짜고, 직접 돌려보며\n궁금했던 것들을 기록합니다.",
-  "title": "노대철의 개발 블로그",
-  "description": "노대철(Dae-Cheol Noh)의 머신러닝, 컴퓨터 비전, 인프라 및 AI Agent 개발 기록"
+  "title": "bolero2.blog",
+  "description": "노대철(Dae-Cheol Noh)의 머신러닝, 컴퓨터 비전, 인프라 및 AI Agent 개발 기록",
+  "categories": {
+    "ML": "AI · 연구",
+    "Systems": "인프라",
+    "Dev": "소프트웨어",
+    "Agents": "AI 에이전트"
+  }
 }

@@ -642,3 +642,13 @@ select {
     gap: 9px;
   }
 }
+@media(max-width:680px){.logo{font-size:16px;letter-spacing:-1px}.logo img{width:21px}nav{gap:11px;font-size:12px}}
+@media(max-width:365px){nav{gap:7px}.logo{font-size:15px}.logo img{display:none}}
+
+/* Syntax colors on the dark code surface. */
+pre .tok-Keyword { color: #d2acff; }
+pre .tok-Operator { color: #ff99ab; }
+pre .tok-Name { color: #80d8ff; }
+pre .tok-Literal { color: #a4e5b4; }
+pre .tok-Comment { color: #a1b2cb; font-style: italic; }
+pre .tok-Generic { color: #f6ca82; }

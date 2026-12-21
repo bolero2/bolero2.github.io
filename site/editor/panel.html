@@ -1,0 +1,128 @@
+<div class="head">
+  <div>
+    <div class="k">bolero2.blog</div>
+    <h1>블로그 관리</h1>
+  </div>
+  <div>
+    <a
+      href="https://github.com/bolero2/bolero2.github.io/actions"
+      target="_blank"
+      rel="noopener"
+      >배포 기록 ↗</a
+    >
+    <button id="logout">로그아웃</button>
+  </div>
+</div>
+<div id="message" role="status"></div>
+<section id="library">
+  <div class="tools">
+    <button id="new" class="primary">＋ 새 글</button
+    ><button data-file="content/about.md">소개</button
+    ><button data-file="content/profile.md">프로필</button
+    ><button data-file="content/projects.md">프로젝트</button
+    ><button data-file="content/settings.json">홈 · 분류 설정</button>
+  </div>
+  <div class="group">
+    <h2>임시 저장</h2>
+    <p class="hint">
+      초안은 현재 브라우저에만 암호화해 보관합니다. 토큰 교체나 브라우저 데이터
+      삭제 전에 파일로 백업하세요.
+    </p>
+    <div id="drafts"></div>
+  </div>
+  <div class="head">
+    <h2>공개 글 <small id="count"></small></h2>
+    <input
+      type="search"
+      id="query"
+      placeholder="제목 · 분류 · 시리즈 검색"
+      aria-label="글 검색"
+    />
+  </div>
+  <div id="items"></div>
+</section>
+<section id="editor" hidden>
+  <div class="head">
+    <button id="back">← 목록</button>
+    <div class="tools">
+      <button id="backup">파일로 백업</button
+      ><button id="save">임시 저장</button
+      ><button id="publish" class="primary">공개 저장</button>
+    </div>
+  </div>
+  <p id="mode" class="hint"></p>
+  <fieldset id="fields">
+    <div id="meta" class="grid">
+      <label class="wide">글 제목<input id="title" required /></label>
+      <label
+        >주소<input
+          id="slug"
+          placeholder="my-first-post"
+          pattern="[a-z0-9\-]+"
+          required
+      /></label>
+      <label>날짜<input id="date" type="date" required /></label>
+      <label>대분류<select id="category"></select></label>
+      <label
+        >중분류<input
+          id="middle"
+          list="middles"
+          required
+          pattern="[^\/<>]+"
+          placeholder="선택 또는 새로 입력"
+      /></label>
+      <label
+        >소분류<input id="leaf" list="leaves" required pattern="[^\/<>]+"
+      /></label>
+      <label
+        >시리즈<input
+          id="series"
+          list="series-list"
+          placeholder="단편은 비워두세요"
+      /></label>
+      <label>회차<input id="order" type="number" min="0" step="1" /></label>
+    </div>
+    <datalist id="middles"></datalist><datalist id="leaves"></datalist
+    ><datalist id="series-list"></datalist>
+    <div id="settings" class="grid" hidden>
+      <label>블로그 이름<input id="siteName" required /></label
+      ><label>홈 제목<input id="heading" required /></label>
+      <label class="wide"
+        >홈 소개 문구<textarea id="intro" rows="3"></textarea>
+      </label>
+      <label class="wide"
+        >검색 설명<textarea id="description" rows="2"></textarea>
+      </label>
+      <label class="wide"
+        >대분류 · 한 줄에 코드와 이름을 = 로 구분합니다.<textarea
+          id="cats"
+          rows="5"
+          required
+        ></textarea>
+      </label>
+    </div>
+    <div id="writing">
+      <div class="tools">
+        <b id="format"></b
+        ><label id="upload"
+          >그림 추가<input
+            type="file"
+            accept="image/png,image/jpeg,image/gif,image/webp"
+            id="images"
+            multiple /></label
+        ><span class="hint">본문에 그림을 끌어 놓아도 됩니다.</span>
+      </div>
+      <div class="panes">
+        <textarea id="body" aria-label="본문" spellcheck="false"></textarea>
+        <div class="preview">
+          <small>미리보기</small>
+          <article id="render"></article>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+  <div class="head">
+    <button class="danger" id="remove">공개 글 삭제</button
+    ><a id="github" target="_blank" rel="noopener">GitHub에서 원본 보기 ↗</a>
+  </div>
+</section>

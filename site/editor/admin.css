@@ -1,0 +1,220 @@
+#gate {
+  margin: 9vh auto;
+  max-width: 470px;
+}
+#gate form {
+  margin: 30px 0;
+}
+#gate details {
+  font-size: 14px;
+  line-height: 1.9;
+}
+#gate button {
+  width: 100%;
+  margin-top: 17px;
+}
+#gate a,
+#workspace a {
+  color: var(--blue);
+}
+#notice,
+#message {
+  color: #943711;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+#message:not(:empty) {
+  position: sticky;
+  top: 0;
+  background: #fff4db;
+  z-index: 2;
+  padding: 12px 16px;
+}
+#workspace {
+  margin-top: 36px;
+}
+#workspace h1,
+#gate h1 {
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 5px 0;
+}
+#workspace h2 {
+  font-size: 21px;
+}
+main button,
+#upload {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px 16px;
+  font: 600 14px/1.5 inherit;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+}
+main button:hover,
+#upload:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+main button.primary {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+main button.danger {
+  color: #ab302a;
+}
+main button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+#workspace input,
+#workspace textarea,
+#gate input,
+#workspace select {
+  display: block;
+  background: white;
+  border: 1px solid #ced2da;
+  min-width: 0;
+  width: 100%;
+  font: 15px/1.55 inherit;
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: var(--ink);
+  margin-top: 6px;
+}
+#workspace textarea,
+#workspace input,
+#workspace select,
+#gate input {
+  font:
+    15px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+#workspace input:focus,
+#gate input:focus {
+  outline: 2px solid var(--blue);
+}
+#workspace #query {
+  max-width: 290px;
+}
+#workspace .head,
+#workspace .line {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+#workspace .line {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+#workspace .line .name {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font-size: 17px;
+  min-width: 145px;
+}
+#workspace .line small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+#workspace .group {
+  margin: 34px 0;
+  padding: 16px 24px;
+  background: #eff1f7;
+  border-radius: 10px;
+}
+#workspace .group h2 {
+  margin: 0;
+}
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+#workspace fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+#workspace .grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  font-size: 14px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+#workspace .panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+#workspace #body,
+.preview {
+  height: 64vh;
+  min-height: 380px;
+  overflow: auto;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #ced2da;
+  background: white;
+  border-radius: 8px;
+  margin: 0;
+}
+#workspace #body {
+  font: 14px/1.75 var(--mono);
+  tab-size: 4;
+  resize: vertical;
+}
+#workspace #render {
+  margin: 18px 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+#workspace #images {
+  display: none;
+}
+#writing .tools {
+  margin: 21px 0 12px;
+}
+#workspace .tools {
+  flex-wrap: wrap;
+  gap: 9px;
+}
+#workspace #upload {
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  #workspace .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #workspace .panes {
+    grid-template-columns: 1fr;
+  }
+  #workspace .head {
+    gap: 7px;
+  }
+  main button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  #workspace .line small {
+    font-size: 11px;
+  }
+  #workspace .preview {
+    height: auto;
+  }
+}

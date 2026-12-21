@@ -1,6 +1,10 @@
 # [bolero2.github.io](https://bolero2.github.io/)
 
-[웹 관리](https://bolero2.github.io/admin/)에서 글을 작성하거나 수정하고 삭제할 수 있습니다. GitHub 편집기에서 master에 변경 사항을 저장하면 GitHub Actions가 빌드하고 검사를 통과한 결과를 Pages에 배포합니다.
+[웹 관리](https://bolero2.github.io/admin/)에서 글을 작성하거나 수정하고 삭제할 수 있습니다. master에 변경 사항을 저장하면 GitHub Actions가 빌드하고 검사를 통과한 결과를 Pages에 배포합니다.
+
+관리 화면은 bolero2 계정의 GitHub 사용자 ID와 저장소 권한을 확인한 뒤 열립니다. GitHub에서 fine-grained personal access token을 만들 때 bolero2.github.io만 선택하고 Contents에 Read and write 권한을 부여합니다. 토큰은 탭 메모리에서만 사용합니다.
+
+초안은 같은 브라우저에 암호화해 저장합니다. 토큰을 교체하거나 브라우저 데이터를 지우기 전에 초안을 파일로 백업하세요. 백업 파일은 평문입니다. 발행한 글과 이미지는 공개 저장소의 Git 기록에 남습니다.
 
 - [홈 설정](content/settings.json)에서 제목과 첫 화면 문구를 바꿉니다.
 - [소개](content/about.md), [프로필](content/profile.md), [프로젝트](content/projects.md)는 Markdown으로 관리합니다.

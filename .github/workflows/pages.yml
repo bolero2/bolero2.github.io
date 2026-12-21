@@ -18,7 +18,7 @@ jobs:
       - name: Build and check posts
         run: |
           python3 -m venv /tmp/blog
-          /tmp/blog/bin/pip install markdown==3.10.2 beautifulsoup4==4.14.3
+          /tmp/blog/bin/pip install pygments==2.19.2 markdown==3.10.2 beautifulsoup4==4.14.3
           /tmp/blog/bin/python build.py
           /tmp/blog/bin/python check.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

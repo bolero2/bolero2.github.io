@@ -20,6 +20,13 @@ for f in [
     *Path("content/posts").glob("*"),
 ]:
     text = f.read_text()
+    if root in f.parents:
+        page = BeautifulSoup(text, "html.parser")
+        # Rejoin tokens so syntax markup cannot hide credentials from the scan.
+        for span in page.select("pre[data-lang] span[class^='tok-']"):
+            if set(span.attrs) == {"class"}:
+                span.unwrap()
+        text = str(page)
     if re.search(
         r"(?i)(?:\b[a-z0-9]{6}\.[a-z0-9]{16}\b|-----BEGIN [A-Z ]*PRIVATE KEY|github_pat_|ghp_\w{30}|AKIA[A-Z0-9]{16}|/Users/(?!{username})|file://(?!/var/(?:cuda|nv-tensorrt)-repo-)|\.atlassian\.net|X-Amz-Signature=|\b(?:10|192\.168)\.\d+\.\d+\.\d+:\d+)",
         text,
@@ -29,7 +36,6 @@ for f in [
         continue
     if "notion.site/" in text or "notion.so/" in text:
         errors.append((f, "external Notion link"))
-    page = BeautifulSoup(text, "html.parser")
     for t in page.select("a[href],img,video,link,script[src]"):
         url = t.get("src", t.get("href", ""))
         if t.name == "img" and not url.startswith("/"):

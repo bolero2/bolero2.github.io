@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["markdown==3.10.2","beautifulsoup4==4.14.3"]
+# dependencies = ["pygments==2.19.2","markdown==3.10.2","beautifulsoup4==4.14.3"]
 # ///
 import json
 import re
@@ -14,15 +14,13 @@ from html import escape as esc
 from pathlib import Path
 
 import markdown
+from syntax import highlight_blocks
 from bs4 import BeautifulSoup
 
 base = "https://bolero2.github.io"
 settings = json.loads(Path("content/settings.json").read_text())
+brand = esc(settings["title"])
 repo = "https://github.com/bolero2/bolero2.github.io"
-
-
-def edit(file, label="수정", action="edit"):
-    return f'<a class="edit" href="{repo}/{action}/master/{file}">{label} ↗</a>'
 
 
 out = Path("preview" if "--preview" in sys.argv else "docs")
@@ -39,18 +37,27 @@ for name in [
     "search.js",
     "math.js",
     "article.js",
-    "admin.js",
 ]:
     shutil.copy("site/" + name, out / name)
 shutil.copytree("site/katex", out / "katex")
+shutil.copytree("site/editor", out / "editor")
 (out / "media").mkdir()
 posts = []
 for folder in ["articles", "posts"] + (["drafts"] if out.name == "preview" else []):
     for file in sorted(Path("content", folder).glob("*")):
         if file.suffix not in [".html", ".md"]:
             continue
-        header, body = file.read_text().split("\n", 1)
-        p = json.loads(header)
+        raw = file.read_text().lstrip()
+        if raw.startswith("+++"):
+            header, body = raw[3:].split("+++", 1)
+            p = json.loads(header)
+        else:
+            p, offset = json.JSONDecoder().raw_decode(raw)
+            body = raw[offset:].removeprefix("\n")
+        if not isinstance(p.get("title"), str) or not p["title"].strip():
+            raise ValueError(file)
+        if p.get("series"):
+            p["order"] = int(p.get("order", 1))
         p["slug"] = file.stem
         p["file"] = file.as_posix()
         if not re.fullmatch(r"[a-zA-Z0-9_-]+", file.stem):
@@ -105,6 +112,7 @@ for folder in ["articles", "posts"] + (["drafts"] if out.name == "preview" else 
                 + "</ul></details>"
             )
         p["search"] = " ".join(s.get_text(" ", strip=True).lower().split())
+        highlight_blocks(s, file.stem)
         p["body"] = str(s)
         posts.append(p)
 posts.sort(key=lambda p: (p["date"], p.get("order", 0)), reverse=True)
@@ -165,8 +173,9 @@ def layout(path, title, description, content, post=None):
     if post and post["category"] in ("ML", "Papers") and "$" in post["body"]:
         meta += '<link rel="stylesheet" href="/katex/katex.min.css"><script defer src="/katex/katex.min.js"></script><script defer src="/katex/auto-render.min.js"></script><script defer src="/math.js"></script>'
     if path == "/admin/":
-        meta += '<meta name="robots" content="noindex,nofollow">'
-    title = esc(title) + " · bolero2"
+        meta += """<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; base-uri 'none'; frame-src 'none'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="/editor/admin.css">"""
+    title = brand if path == "/" else esc(title) + " · " + brand
     nav = "".join(
         f'<a href="{link}"'
         + (' aria-current="page"' if path == link else "")
@@ -185,9 +194,9 @@ def layout(path, title, description, content, post=None):
         f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{esc(description)}"><link rel="canonical" href="{base + path}">
 <meta property="og:type" content="{"article" if post else "website"}"><meta property="og:title" content="{title}"><meta property="og:url" content="{base + path}"><meta property="og:description" content="{esc(description)}">
-<link rel="icon" href="/mark.svg"><link rel="alternate" type="application/rss+xml" title="bolero2" href="/feed.xml"><link rel="stylesheet" href="/style.css">{meta}</head>
-<body><header><a class="logo" href="/"><img src="/mark.svg" alt="">bolero2</a><nav>{nav}<a class="gh" href="https://github.com/bolero2">GitHub ↗</a></nav></header>
-<main>{content}</main><footer><span>© Dae-Cheol Noh</span><a href="/admin/">관리</a><a href="/feed.xml">RSS ↗</a><a href="#">맨 위로 ↑</a></footer></body></html>''',
+<link rel="icon" href="/mark.svg"><link rel="alternate" type="application/rss+xml" title="{brand}" href="/feed.xml"><link rel="stylesheet" href="/style.css">{meta}</head>
+<body><header><a class="logo" href="/"><img src="/mark.svg" alt="">{brand}</a><nav>{nav}<a class="gh" href="https://github.com/bolero2">GitHub ↗</a></nav></header>
+<main>{content}</main><footer><span>© Dae-Cheol Noh</span><a href="/admin/">로그인</a><a href="/feed.xml">RSS ↗</a><a href="#">맨 위로 ↑</a></footer></body></html>''',
     )
 
 
@@ -201,13 +210,11 @@ for post in posts:
         p["secondary"] = j > 0
         p["versions"] = [q for q in group if q is not p]
 listing = [p for p in posts if not p.get("secondary")]
-categories = {
-    "": "전체",
-    "ML": "AI · 연구",
-    "Systems": "인프라",
-    "Dev": "소프트웨어",
-    "Agents": "AI 에이전트",
-}
+categories = {"": "전체", **settings["categories"]}
+for key, label in categories.items():
+    if key and not re.fullmatch("[A-Za-z0-9_-]+", key):
+        raise ValueError(key)
+    categories[key] = esc(label)
 write(
     "search.json",
     json.dumps(
@@ -254,7 +261,7 @@ for p in posts:
         )
         idx = group.index(p)
         series = (
-            f"<details><summary>{p['series']} · {idx + 1} / {len(group)}</summary><ol>"
+            f"<details><summary>{esc(p['series'])} · {idx + 1} / {len(group)}</summary><ol>"
             + "".join(
                 f'<li><a href="{q["path"]}">{esc(q["title"])}</a></li>' for q in group
             )
@@ -273,7 +280,7 @@ for p in posts:
         p["path"],
         p["title"],
         p["summary"],
-        f"""<article><a class="k" href="/?category={c}">← {categories[c]} · {esc(p["topic"].replace("/", " › "))}</a><h1>{esc(p["title"])}</h1><div class="meta"><time>{p["date"]}</time> · 노대철{source}</div>{series}{p["toc"]}<div class="prose">{p["body"]}</div><hr>{bottom}<div class="actions"><a href="/">← 전체 글</a>{edit(p["file"], "이 글 수정")}</div></article>""",
+        f"""<article><a class="k" href="/?category={c}">← {categories[c]} · {esc(p["topic"].replace("/", " › "))}</a><h1>{esc(p["title"])}</h1><div class="meta"><time>{p["date"]}</time> · 노대철{source}</div>{series}{p["toc"]}<div class="prose">{p["body"]}</div><hr>{bottom}<div class="actions"><a href="/">← 전체 글</a></div></article>""",
         p,
     )
 for page, title in [
@@ -281,43 +288,34 @@ for page, title in [
     ("about", "소개"),
     ("profile", "노대철 · Dae-Cheol Noh"),
 ]:
-    body = live_links(markdown.markdown(Path("content/" + page + ".md").read_text()))
+    raw_body = Path("content/" + page + ".md").read_text()
+    for src in re.findall(r"/media/([A-Za-z0-9_-]+[.](?:jpg|png|gif|webp))", raw_body):
+        shutil.copy(Path("content/media") / src, out / "media" / src)
+    body = live_links(
+        markdown.markdown(raw_body, extensions=["tables", "fenced_code", "sane_lists"])
+    )
     layout(
         "/" + page + "/",
         title,
         BeautifulSoup(body, "html.parser").get_text(" ")[:130],
-        f'<article><div class="k">bolero2 / {page}</div><h1>{title}</h1>{body}<hr>{edit("content/" + page + ".md", "페이지 수정")}</article>',
+        f'<article><div class="k">{brand} / {page}</div><h1>{title}</h1>{body}</article>',
     )
-tools = "".join(
-    edit("content/" + name, label)
-    for name, label in [
-        ("settings.json", "홈 문구"),
-        ("about.md", "소개"),
-        ("profile.md", "프로필"),
-        ("projects.md", "프로젝트"),
-    ]
+# Only public source files reach the editor. No local draft is exported.
+published = [p["file"] for p in posts if not p["file"].startswith("content/drafts/")]
+published += [
+    "content/" + f for f in ("about.md", "projects.md", "profile.md", "settings.json")
+]
+write(
+    "editor/content.json",
+    json.dumps(
+        {name: Path(name).read_text() for name in published}, ensure_ascii=False
+    ),
 )
-manage = "".join(
-    f'''<div class="entry"><a href="{p["path"]}">{esc(p["title"])} <small>{esc(p.get("source", ""))}</small></a>{edit(p["file"])}{edit(p["file"], "삭제", "delete")}</div>'''
-    for p in posts
-)
-layout(
-    "/admin/",
-    "블로그 관리",
-    "글과 설정 편집",
-    f'''<article class="admin"><h1>블로그 관리</h1><p>저장소에 쓰기 권한이 있는 GitHub 계정으로 로그인하세요. 편집기에서 <b>Commit changes</b>로 master에 저장하면 자동으로 배포됩니다. <a href="{repo}/actions">배포 기록 ↗</a></p>
-<div class="tools">{tools}<a href="{repo}/upload/master/content/media">이미지 업로드 ↗</a></div>
-<h2>새 글</h2><form><label>제목<input required name="title" placeholder="글 제목"></label><label>주소<input name="slug" required pattern="[a-z0-9-]+" placeholder="my-new-post"></label>
-<label>대분류<select name="category">{"".join(f'<option value="{k}">{v}</option>' for k, v in categories.items() if k)}</select></label>
-<label>중분류<input name="middle" required pattern="[^/]+" placeholder="신경망"></label><label>소분류<input name="leaf" required pattern="[^/]+" placeholder="CNN"></label>
-<button>GitHub에서 본문 작성 ↗</button></form>
-<p>파일 첫 줄은 글 정보입니다. 그 아래에 Markdown으로 작성하세요. 그림은 <code>![설명](/media/example.png)</code>처럼 삽입합니다.</p>
-<h2>글 관리</h2><input type="search" aria-label="글 찾기" placeholder="제목으로 찾기">{manage}</article><script src="/admin.js"></script>''',
-)
+layout("/admin/", "블로그 관리", "글과 설정 편집", Path("site/admin.html").read_text())
 for old, target in [("/blog/", "/"), ("/resume/", "/profile/")]:
     write(
         old,
-        f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>bolero2</title><meta http-equiv="refresh" content="0;url={target}"><link rel="canonical" href="{base + target}"><a href="{target}">이동하기</a></html>',
+        f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>{brand}</title><meta http-equiv="refresh" content="0;url={target}"><link rel="canonical" href="{base + target}"><a href="{target}">이동하기</a></html>',
     )
 layout(
     "/404.html",
@@ -342,6 +340,6 @@ for p in posts:
     items += f"""<item><title>{esc(p["title"])}</title><link>{base + p["path"]}</link><guid>{base + p["path"]}</guid><pubDate>{date}</pubDate><description>{esc(p["summary"])}</description></item>"""
 write(
     "feed.xml",
-    f'<rss version="2.0"><channel><title>bolero2</title><link>{base}/</link><description>노대철의 개발 기록</description>{items}</channel></rss>',
+    f'<rss version="2.0"><channel><title>{brand}</title><link>{base}/</link><description>{esc(settings["description"])}</description>{items}</channel></rss>',
 )
 print(len(posts), "posts in", out)
