@@ -27,3 +27,15 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory preview
 ```
 
 공개 저장소입니다. 사내 자료와 비공개 메모는 저장소 밖에서 관리합니다. 공개 전 초안은 로컬의 content/drafts에 두고, 공개할 파일만 content/posts로 이동합니다. 공개한 글을 삭제해도 이전 커밋에는 남습니다.
+
+## Codex와 Claude Code에서 관리하기
+
+저장소 루트에서 세션을 시작합니다. Codex는 `$blog-maintain`, Claude Code는 `/blog-maintain`으로 호출합니다. 두 도구 모두 `blog-manager` 에이전트에게 작업을 요청할 수 있습니다. 공통 지침은 [AGENTS.md](AGENTS.md)와 [관리 스킬](.agents/skills/blog-maintain/SKILL.md)에서 관리합니다.
+
+```sh
+bash scripts/blog.sh sync
+bash scripts/blog.sh preview
+bash scripts/blog.sh check
+```
+
+sync는 원격을 조회하고 깨끗한 master에서만 fast-forward합니다. 작업 중인 파일을 덮어쓰지 않습니다. 위 명령은 커밋하거나 배포하지 않습니다.

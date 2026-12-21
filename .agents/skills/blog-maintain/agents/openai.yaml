@@ -1,0 +1,4 @@
+interface:
+  display_name: "bolero2.blog 관리"
+  short_description: "기술 블로그의 원문 대조, 집필, 분류, 빌드와 배포 검증"
+  default_prompt: "Use $blog-maintain to update bolero2.blog and verify the rendered pages."
