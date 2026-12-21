@@ -1,0 +1,16 @@
+{"title": "[ubuntu] .deb 파일 패키지 설치에 실패한다면?", "date": "2022-10-13", "category": "Systems", "source": "학습 기록", "path": "/posts/deb-packages/", "topic": "Linux/패키지 관리"}
+<p>• 만약 내가 TensorRT 설치를 위해 nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604.deb 파일을 nvidia official site에서 받은 상황이라고 하자.</p>
+<figure><img src="/media/dc0c64193398ad00513ae4.png"/><figcaption></figcaption></figure>
+<p>• 그래서 GPG 키 등록하고, sudo dpkg -i nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604.deb 명령어로 dpkg 까지 했는데, 설치가 안되었다.</p>
+<figure><img src="/media/1d07098702d073108e567f.png"/><figcaption></figcaption></figure>
+<p>• 위의 상황에서, 뒤도 돌아보지 말고 무조건 /var 폴더 가서 내가 dpkg 한 폴더가 있는지 확인한다.</p>
+<figure><img src="/media/1a4e7602329605b5cc21ff.png"/><figcaption></figcaption></figure>
+<p>• 패키지 설치 파일은 있다. 이제 저장소를 추가해줘야 되는데, 수동으로 해줘야 한다.</p>
+<p>• /etc/apt/sources.lists.d 로 가서, “{any_name}.list” 로 하나 만든다.<br/>(나는 nv-tensorrt-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604.list 로 만들었다.)</p>
+<figure><img src="/media/c3d4326202df6557e43caf.png"/><figcaption></figcaption></figure>
+<p>• 새로 만든 .list 파일 안에</p>
+<pre><code>deb file:///var/nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604 /
+</code></pre>
+<p>로 내용을 채운다.</p>
+<figure><img src="/media/72918e1641b171ae167519.png"/><figcaption></figcaption></figure>
+<p>• 마지막으로 sudo apt update 하면 저장소가 업데이트 된다.</p>

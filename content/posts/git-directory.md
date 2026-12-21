@@ -1,4 +1,4 @@
-{"title":"git -C로 commit 하면, 어느 Repository를 검사할까?","date":"2026-12-21","category":"Agents","series":"Agent Project Kit","order":2}
+{"title": "git -C로 commit 하면, 어느 Repository를 검사할까?", "date": "2026-12-21", "category": "Agents", "series": "Agent Project Kit", "order": 2, "topic": "개발 도구/Git Hook"}
 ## 0. Intro
 
 프로젝트에서 commit 하기 전에, commit 하면 안 되는 파일이 포함되어 있는지 검사하는 기능을 [agent-project-kit](https://github.com/bolero2/agent-project-kit)에 추가해 두었다.

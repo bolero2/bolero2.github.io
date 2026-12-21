@@ -1,0 +1,137 @@
+{"title": "밑바닥부터 시작하는 딥러닝 2권 : [5장] 순환 신경망(RNN)", "date": "2022-10-26", "category": "ML", "source": "학습 기록", "series": "밑바닥부터 시작하는 딥러닝", "order": 16, "path": "/posts/dl-rnn/", "topic": "자연어 처리/RNN"}
+<h2><strong>0. Overview</strong></h2>
+<hr/>
+<p>우리가 앞에서 살펴본 word2vec과 같은 신경망은 Feed-Forward 신경망입니다. </p>
+<p>Feed-Forward란, 단순히 앞으로만 넘어가는 신경망을 의미합니다.</p>
+<p>하지만 이 Feed-Forward 신경망은 시계열 데이터의 특징을 잘 이해하기 힘든 단점이 있습니다.</p>
+<p>여기서 등장한 네트워크가 RNN, 순환 신경망(Recurrent Neural Network)입니다.</p>
+<h2><strong>1. 확률과 언어 모델</strong></h2>
+<hr/>
+<p>이 챕터에서 살펴 볼 내용은 다음과 같습니다:</p>
+<p>• 자연어와 “확률”</p>
+<p>• 언어를 확률로 다루는 “언어 모델”</p>
+<h3><strong>5.1.1. word2vec을 확률 관점에서 바라보다.</strong></h3>
+<hr/>
+<p>앞 장에서 word2vec의 CBOW 모델은 어떠한 $t$ 번째 단어의 앞, 뒤 n개만큼을 “맥락”으로 활용했습니다.</p>
+<figure><img src="/media/ca9237400b18c9507b0eef.png"/><figcaption></figcaption></figure>
+<p>위의 그림은 $W_t$ 라는 $t$ 번째 단어로부터, window_size = 1 만큼의 단어를 맥락으로 사용한 예시입니다.</p>
+<p>이 상황에서, $W_{t-1}$ 과 $W_{t+1}$ 이 주어졌을 때, $W_t$ 가 될 확률은 다음과 같습니다:</p>
+<figure><img src="/media/3f5b3c738f981c6d7d861b.png"/><figcaption></figcaption></figure>
+<p>이 것을 “사후 확률, Posteriori Probability” 라고 합니다.</p>
+<p>우리가 흔히 얘기하는, </p>
+<blockquote>주사위를 던져서 3이 나올 확률은 얼마나 될까? </blockquote>
+<p>의 경우는 사전 확률, Prior Probability 라고 합니다. 사전에 이미 정보를 가지고 있을 때의 확률을 얘기합니다.</p>
+<p>(우리는 주사위의 눈이 총 6개라는 것을 알고 있습니다.)</p>
+<p>사후 확률은 베이즈 정리(Bayesian Rule)를 통해 구할 수 있습니다:</p>
+<figure><img src="/media/b14a86dcb9d89a35df66b7.png"/><figcaption></figcaption></figure>
+<p>(여기서 $P(A)$ 는 사전 확률입니다.)</p>
+<p>위의 $P(W_t|W_{t-1}, W_{t+1})$ 확률은 $W_t$ 를 대상으로 양 옆의 단어를 맥락으로 파악했을 때의 확률입니다.</p>
+<p>만약에, 맥락을 양 옆이 아닌 한 쪽만 본다면 확률이 어떻게 될까요?</p>
+<figure><img src="/media/cddea0279a944d1d63d6ff.png"/><figcaption></figcaption></figure>
+<p>신경망 입장에서 맥락의 구분은 초매개변수, Hyper-Parameter 입니다.</p>
+<p>기존에는 왼쪽 1, 오른쪽 1로 설정했지만 이번에는 왼쪽2, 오른쪽 0으로 설정했을 뿐입니다.</p>
+<p>위의 $P(W_t|W_{t-2}, W_{t-1})$ 을 사용하여 CBOW 모델의 손실 함수는 다음과 같이 표현 가능합니다:</p>
+<figure><img src="/media/ab28b317f245e5769533c5.png"/><figcaption></figcaption></figure>
+<p>우리는 앞으로 “언어 모델”을 살펴봄으로써 위의 확률에 대해 더 자세하게 알 수 있습니다.</p>
+<h3><strong>5.1.2. 언어 모델</strong></h3>
+<hr/>
+<p>언어 모델이 추구하는 것은, </p>
+<blockquote>“어떠한 단어가 나열되었을 때, 다음에 올 가장 자연스러운 단어를 찾자!”</blockquote>
+<p>입니다.</p>
+<p>이러한 언어 모델은 다음의 분야에서 주로 사용됩니다:</p>
+<p>• 기계 번역</p>
+<p>• 음성 인식</p>
+<p>만약 컴퓨터가 $w_{1}... w_{m}$ 까지 $m$ 개의 모든 단어를 본다면, </p>
+<p>이러한 단어의 구성이 “얼마나 자연스러운지” 확률적으로 표현 가능합니다.</p>
+<p>이를 확률로 나타내면 다음과 같습니다:</p>
+<figure><img src="/media/ac17def6c7db6e83af3881.png"/><figcaption>식 5.4ALT</figcaption></figure>
+<p>단어가 $w_1$부터 $w_m$ 까지의 순서로 출현할 확률을 $P(w_1, ..., w_m)$ 이라고 보고, </p>
+<p>이를 “동시 확률” 로 볼 수 있습니다.</p>
+<p>즉, 다시 말해서, 동시 확률은 사후 확률의 총 곱으로 나타낼 수 있습니다.</p>
+<p>우리가 위에 베이즈 정리에서 본 것 처럼, $P(A, B) = P(A|B)P(B)$ 라는 것을 알고 있습니다.</p>
+<p>이를 확률의 “곱셈 정리” 라고 합니다.</p>
+<p>위 $P(A,B)$의 의미는 </p>
+<p>“$A$, $B$가 모두 발생할 확률은 </p>
+<p>• $B$가 일어날 확률 $P(B)$와 </p>
+<p>• $B$가 일어난 후에 $A$가 일어날 확률 $P(A|B)$를 곱한 것과 같다.”</p>
+<p>라는 의미입니다. </p>
+<p>이 곱셈 정리를 이용하면 식을 변형할 수 있습니다.</p>
+<figure><img src="/media/2d3969ff19173c26b92c80.png"/><figcaption></figcaption></figure>
+<p>이를 반복하다 보면, 위의 식 5.4 의 유도가 가능합니다.</p>
+<p>우리가 위에서 언급한 동시 확률은 $w_1$ 부터 $w_{t-1}$ 까지의 왼쪽 단어들만 맥락으로 사용한 것입니다.</p>
+<figure><img src="/media/3be00aab85df329424e038.png"/><figcaption></figcaption></figure>
+<h3><strong>5.1.3. CBOW 모델을 언어 모델로?</strong></h3>
+<hr/>
+<p>CBOW 모델을 언어 모델로 재구성하고자 합니다.</p>
+<p>• 맥락의 크기를 특정 값으로 한정하여 근사적으로 나타낼 수 있다.</p>
+<figure><img src="/media/0cf3da0f0ad776a7ae10d3.png"/><figcaption>우리가 위에서  본 t 개의 단어를 2개의 맥락 단어로 근사할 수 있습니다.ALT</figcaption></figure>
+<p>• 맥락의 크기는 임의 길이로 설정할 수 있지만 결국 특정 길이로 고정된다.</p>
+<p>• 은닉층 내에서, 단어의 순서가 무시된다 → 입력과 가중치 행렬의 행렬곱을 “더해주기” 때문에.</p>
+<p>마지막 특징은 다음 그림으로 설명 가능합니다:</p>
+<figure><img src="/media/2d57afc7ec419d16c3c60a.png"/><figcaption></figcaption></figure>
+<p>이렇게 단어의 순서를 무시해버리는 행렬곱과 은닉층을 유도하는데, 순서를 고려하면 맥락에 비해 모델의 파라미터가 굉장히 비대해지게 됩니다.</p>
+<figure><img src="/media/31e5d93f3fe3bce2c3e1fe.png"/><figcaption></figcaption></figure>
+<p>여기서 등장하는 것이 RNN 입니다. </p>
+<p>RNN은 위의 CBOW 처럼 고정 길이의 맥락을 볼 필요가 없고, 맥락이 길더라도 모델의 파라미터가 커질 걱정이 없는 모델입니다.</p>
+<h2><strong>5.2. RNN이란</strong></h2>
+<h3><strong>5.2.1. 순환하는 신경망</strong></h3>
+<hr/>
+<p>RNN의 R은 Recurrent, 순환을 의미합니다.</p>
+<figure><img src="/media/b887ecf9bcb45f4112055c.png"/><figcaption></figcaption></figure>
+<p>일반적인 모델이라면 $X_t$ 에서 나와서 $h_t$ 로 들어가지만, RNN은 순환하는 경로가 포함됩니다.</p>
+<p>위의 특징으로 인해, 과거의 정보를 기억하며 최신 데이터로 갱신될 수 있습니다.</p>
+<h3><strong>5.2.2. 순환 구조 펼치기</strong></h3>
+<hr/>
+<p>위의 RNN 모듈을 이어붙이면 다음 그림이 됩니다:</p>
+<figure><img src="/media/1678d3f9c651149a2f4773.png"/><figcaption></figcaption></figure>
+<p>($X_0$ 부터 $X_t$ 는 우리가 앞에서 본 $t$ 개의 맥락입니다.)</p>
+<p>RNN 계층은 그림에서 볼 수 있듯이, 입력이 2개입니다.</p>
+<p>• 현재 입력 정보 $X_t$​</p>
+<p>• 이전 계층의 정보 $h_{t-1}$​</p>
+<p>이 두 정보를 활용하여 현재의 출력을 계산할 수 있습니다.</p>
+<figure><img src="/media/d01c07457f12571cebb334.png"/><figcaption></figcaption></figure>
+<p>$h_t$ 는 </p>
+<p>• 현재 입력 정보와 이전 계층 정보에 대해 행렬곱을 수행한 뒤</p>
+<p>• 편향을 더하고</p>
+<p>• tanh(하이퍼볼릭 탄젠트) 함수를 씌움으로써</p>
+<p>도출됩니다.</p>
+<p>기존의 신경망과 다른 점은, 현재의 입력과 가중치($W$) 뿐 만 아니라, 이전 계층의 정보($h_{t-1}$)도 있어야 한다는 점입니다. 이로 인해 RNN 계층을 “상태를 갖는 계층” 이라고 얘기합니다. </p>
+<h3><strong>5.2.3. BPTT</strong></h3>
+<hr/>
+<p>BPTT는 RNN에서 사용하는 오차역전파법입니다.</p>
+<p>대신, $X_0$ 부터 $X_t$ 까지 시간 순서대로 진행되기 때문에 </p>
+<blockquote>BackPropagation Through Time, BPTT</blockquote>
+<p>라고 얘기합니다.</p>
+<figure><img src="/media/cb1b1dcd3d7971571f361e.png"/><figcaption>회색 선이 순전파, 빨간 선이 역전파 진행 방향입니다.ALT</figcaption></figure>
+<p>BPTT는 위처럼 RNN 계층을 모두 통과하기 때문에, 각 계층의 정보를 모두 담고 있습니다.</p>
+<p>이는 2가지의 단점이 존재합니다:</p>
+<p>• 비대해지는 컴퓨팅 자원</p>
+<p>• 역전파 시의 기울기가 불안정해짐 (Vanishing Gradient Issue)</p>
+<p>이를 해결하기 위해 Truncated BPTT가 등장하게 됩니다.</p>
+<h3><strong>5.2.4. Truncated BPTT</strong></h3>
+<hr/>
+<p>위에서 BPTT의 컴퓨팅 자원이 너무 많이 들어가기 때문에, BPTT의 스텝을 Truncated, 절단해주는 방식입니다.</p>
+<figure><img src="/media/7e2c8fcd20b15bee8bd5c8.png"/><figcaption></figcaption></figure>
+<p>위 그림은 Truncated BPTT의 그림입니다.</p>
+<p>• 순전파는 그대로 유지합니다 → 입력은 반드시 순서대로(Sequential) 들어가야 합니다.</p>
+<p>• 역전파는 10개의 단위로 절단합니다.</p>
+<p>역전파의 연결을 절단함으로써 각각의 블록에 독립적으로 오차역전파 알고리즘을 적용할 수 있습니다.</p>
+<p>학습 구조에 대해 살펴보겠습니다.</p>
+<figure><img src="/media/21a2c02668ad3f2cf1e97d.png"/><figcaption></figcaption></figure>
+<p>• $X_0$ 부터 $X_9$ 까지 순전파를 수행하고 $h_9$는 넘어가지만, 역전파에서는 $dx_9$ 부터 $dx_0$ 까지만 독립적으로 수행됩니다.</p>
+<figure><img src="/media/fa4ceac9e6f0187d85b1e3.png"/><figcaption></figcaption></figure>
+<p>• 이전 계층에서 $h_9$를 가져와서 $X_{10}$ 부터 $X_{19}$ 까지 순전파를 이어서 수행합니다. 역전파는 이전과 마찬가지로 독립적으로 수행됩니다.</p>
+<p>이런 방식으로 계속 반복 수행하게 됩니다.</p>
+<figure><img src="/media/dbf1bac051d0603c10de98.png"/><figcaption></figcaption></figure>
+<p>이를 한번에 보게 된다면, 이렇게 10개로 시계열 데이터를 쪼개어 Backpropagation을 단계적으로 수행합니다.</p>
+<h3><strong>5.2.5. Truncated BPTT의 미니배치 학습</strong></h3>
+<hr/>
+<p>지금까지 우리가 살펴본 것은 배치 사이즈가 1일 때의 경우입니다.</p>
+<p>우리가 이미지 학습시에도 미니 배치를 사용해서 효율적으로 학습했었는데, 이를 RNN에 적용하면 어떻게 될까요?</p>
+<p>RNN은 입력을 순서대로(Sequential) 넣어줘야 한다는 특징이 있습니다.</p>
+<p>이미지 학습 시에는 무작위로 N 개의 데이터를 가져왔지만, RNN에서는 순서가 보장되어야 하기 때문에 무작위로 가져올 수 없습니다.</p>
+<p>만약 미니 배치의 크기를 2로 놓게 된다면, 무작위로 시작점을 설정합니다.</p>
+<p>아래 그림은 batch_size = 2 의 경우에서 시작점이 0과 500인 경우입니다.</p>
+<figure><img src="/media/ce507d462454c5a96e1181.png"/><figcaption></figcaption></figure>
+<p>위의 그림처럼, 시작점이 0과 500으로 설정되면서 반복적으로, 순차적으로 학습이 진행될 것입니다.</p>
+<p>이 상태에서 끝까지 학습이 종료되면 다시 처음부터 데이터를 입력해주면 됩니다.</p>

@@ -1,2 +1,48 @@
-{"title": "Install CUDA & cuDNN in Ubuntu20.04 OS", "date": "2023-07-05", "category": "Systems", "source": "Medium", "url": "https://bolero2.medium.com/install-cuda-cudnn-in-ubuntu20-04-os-245c6d151b17"}
-<h3>1. Remove All !</h3><ul><li>Remove all of cuda* and nvidia* files</li></ul><pre>sudo apt purge nvidia*<br/>sudo apt remove nvidia-*<br/>sudo rm /etc/apt/sources.list.d./cuda*<br/>sudo apt autoremove<br/>sudo apt autoclean<br/>sudo rm -rf /usr/local/cuda*</pre><h3>2. Installation</h3><p>We should</p><ol><li>nvidia graphic driver</li><li>CUDA</li><li>cuDNN</li></ol><p>First, When entering the nvidia-smi command, <strong>an error should occur.<br/></strong>Because we removed graphic driver.</p><h4>2–1. Install build dependencies</h4><pre>sudo apt-get install g++ freeglut3-dev build-essential libx11-dev libxmu-dev libxi-dev libglu1-mesa libglu1-mesa-dev</pre><h4>2–2. Install nvidia driver dependencies</h4><p>(If you need this packages)</p><pre>#!/bin/bash<br/><br/>sudo apt install -y libnvidia-extra-515<br/>sudo apt install -y nvidia-compute-utils-515<br/>sudo apt install -y libnvidia-decode-515<br/>sudo apt install -y libnvidia-encode-515<br/>sudo apt install -y nvidia-utils-515</pre><h4>2–3. Install Nvidia Driver</h4><pre>#!/bin/bash<br/><br/># Check VGA<br/>lshw -numeric -C display<br/>lspci | grep -i nvidia<br/><br/>ubuntu-drivers devices<br/>sudo ubuntu-drivers autoinstall<br/><br/>sudo reboot</pre><h4>2–3–1. nvidia-smi command error issue</h4><p>(After installation of nvidia driver)<br/><em>Failed to initialize NVML: Driver/library version mismatch</em></p><pre>lsmod|grep nvidia<br/><br/>sudo rmmod nvidia_drm<br/>sudo rmmod nvidia_uvm<br/>sudo rmmod nvidia_modeset<br/>sudo rmmod nvidia<br/><br/>lsmod|grep nvidia</pre><h3>2–4. Install CUDA</h3><p>I will install 11.7 version of CUDA</p><ol><li>Visit <strong>site</strong> : <a href="https://developer.nvidia.com/cuda-toolkit-archive">https://developer.nvidia.com/cuda-toolkit-archive</a></li></ol><p>2. Click <strong>Version</strong></p><figure><img alt="" loading="lazy" src="/media/8a61682c4f84e086af.png"/></figure><p>3. <strong>check environment</strong> of your machine, and <strong>copy commands below</strong>.</p><figure><img alt="" loading="lazy" src="/media/28b7508dd8fcb38b6f.png"/></figure><p>4. make <strong>bash shell script (below script is about CUDA 11.5 ver.)</strong></p><pre>#!/bin/bash<br/><br/>wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/cuda-ubuntu2004.pin<br/>sudo mv cuda-ubuntu2004.pin /etc/apt/preferences.d/cuda-repository-pin-600<br/>wget https://developer.download.nvidia.com/compute/cuda/11.5.0/local_installers/cuda-repo-ubuntu2004-11-5-local_11.5.0-495.29.05-1_amd64.deb<br/>sudo dpkg -i cuda-repo-ubuntu2004-11-5-local_11.5.0-495.29.05-1_amd64.deb<br/>sudo apt-key add /var/cuda-repo-ubuntu2004-11-5-local/7fa2af80.pub<br/>sudo apt-get update<br/>sudo apt-get -y install cuda</pre><p>(tip) if the sudo apt update doesn’t work?</p><pre>ubuntu@host:/etc/apt/sources.list.d$ cat cuda-ubuntu2004-11-5-local.list<br/>deb file:///var/cuda-repo-ubuntu2004-11-5-local /</pre><p>Check if the file exists in the /var/cuda-repo-ubuntu2004–11–5-local location and create a .list file with the above file name.</p><h3>2–5. Install cuDNN</h3><ol><li>Download cudnn .tar.gz file : <a href="https://developer.nvidia.com/rdp/cudnn-archive">https://developer.nvidia.com/rdp/cudnn-archive</a></li><li>change directory which have cudnn lib/include files</li></ol><pre>ubuntu@host:~/cudnn-linux-x86_64-8.4.1.50_cuda11.6-archive$ ls<br/>LICENSE  include  lib</pre><p>3. Enter this command :</p><blockquote>sudo cp -P include/cudnn* /usr/local/cuda/include/</blockquote><blockquote>sudo cp -P lib/libcudnn* /usr/local/cuda/lib{64?}/</blockquote><blockquote>sudo chmod a+r /usr/local/cuda/lib64/libcudnn*</blockquote><h3>3. PATH setting in ~/.bashrc</h3><p>1. write this paths in ~/.bashrc file</p><p>export PATH=/usr/local/cuda-11.5/bin:$PATH export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH export LD_LIBRARY_PATH=/usr/local/cuda-11.5/lib64:$LD_LIBRARY_PATH export LD_LIBRARY_PATH=/usr/local/cuda-11/lib64:$LD_LIBRARY_PATH</p><p>2. Apply changes</p><pre>source ~/.bashrc</pre><p>3. Install nvidia-cuda-toolkit</p><pre>sudo apt install nvidia-cuda-toolkit</pre><p>4. check command : nvcc -V</p><pre>ubuntu@host:~/bolero$ nvcc -V<br/>nvcc: NVIDIA (R) Cuda compiler driver<br/>Copyright (c) 2005-2022 NVIDIA Corporation<br/>Built on Tue_May__3_18:49:52_PDT_2022<br/>Cuda compilation tools, release 11.7, V11.7.64<br/>Build cuda_11.7.r11.7/compiler.31294372_0</pre><h3>4. References</h3><ul><li>Reference 1 : <a href="https://lapina.tistory.com/131">https://lapina.tistory.com/131</a></li><li>Reference 2 : <a href="https://ottuging.tistory.com/23">https://ottuging.tistory.com/23</a></li></ul>
+{"title": "Install CUDA & cuDNN in Ubuntu20.04 OS", "date": "2023-07-05", "category": "Systems", "source": "Medium", "url": "https://bolero2.medium.com/install-cuda-cudnn-in-ubuntu20-04-os-245c6d151b17", "topic": "GPU/CUDA"}
+<h3>1. Remove All !</h3>
+<ul><li>Remove all of cuda* and nvidia* files</li></ul>
+<pre>sudo apt purge nvidia*<br/>sudo apt remove nvidia-*<br/>sudo rm /etc/apt/sources.list.d./cuda*<br/>sudo apt autoremove<br/>sudo apt autoclean<br/>sudo rm -rf /usr/local/cuda*</pre>
+<h3>2. Installation</h3>
+<p>We should</p>
+<ol><li>nvidia graphic driver</li><li>CUDA</li><li>cuDNN</li></ol>
+<p>First, When entering the nvidia-smi command, <strong>an error should occur.<br/></strong>Because we removed graphic driver.</p>
+<h4>2–1. Install build dependencies</h4>
+<pre>sudo apt-get install g++ freeglut3-dev build-essential libx11-dev libxmu-dev libxi-dev libglu1-mesa libglu1-mesa-dev</pre>
+<h4>2–2. Install nvidia driver dependencies</h4>
+<p>(If you need this packages)</p>
+<pre>#!/bin/bash<br/><br/>sudo apt install -y libnvidia-extra-515<br/>sudo apt install -y nvidia-compute-utils-515<br/>sudo apt install -y libnvidia-decode-515<br/>sudo apt install -y libnvidia-encode-515<br/>sudo apt install -y nvidia-utils-515</pre>
+<h4>2–3. Install Nvidia Driver</h4>
+<pre>#!/bin/bash<br/><br/># Check VGA<br/>lshw -numeric -C display<br/>lspci | grep -i nvidia<br/><br/>ubuntu-drivers devices<br/>sudo ubuntu-drivers autoinstall<br/><br/>sudo reboot</pre>
+<h4>2–3–1. nvidia-smi command error issue</h4>
+<p>(After installation of nvidia driver)<br/><em>Failed to initialize NVML: Driver/library version mismatch</em></p>
+<pre>lsmod|grep nvidia<br/><br/>sudo rmmod nvidia_drm<br/>sudo rmmod nvidia_uvm<br/>sudo rmmod nvidia_modeset<br/>sudo rmmod nvidia<br/><br/>lsmod|grep nvidia</pre>
+<h3>2–4. Install CUDA</h3>
+<p>I will install 11.7 version of CUDA</p>
+<ol><li>Visit <strong>site</strong> : <a href="https://developer.nvidia.com/cuda-toolkit-archive">https://developer.nvidia.com/cuda-toolkit-archive</a></li></ol>
+<p>2. Click <strong>Version</strong></p>
+<figure><img alt="" loading="lazy" src="/media/8a61682c4f84e086af.png"/></figure>
+<p>3. <strong>check environment</strong> of your machine, and <strong>copy commands below</strong>.</p>
+<figure><img alt="" loading="lazy" src="/media/28b7508dd8fcb38b6f.png"/></figure>
+<p>4. make <strong>bash shell script (below script is about CUDA 11.5 ver.)</strong></p>
+<pre>#!/bin/bash<br/><br/>wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/cuda-ubuntu2004.pin<br/>sudo mv cuda-ubuntu2004.pin /etc/apt/preferences.d/cuda-repository-pin-600<br/>wget https://developer.download.nvidia.com/compute/cuda/11.5.0/local_installers/cuda-repo-ubuntu2004-11-5-local_11.5.0-495.29.05-1_amd64.deb<br/>sudo dpkg -i cuda-repo-ubuntu2004-11-5-local_11.5.0-495.29.05-1_amd64.deb<br/>sudo apt-key add /var/cuda-repo-ubuntu2004-11-5-local/7fa2af80.pub<br/>sudo apt-get update<br/>sudo apt-get -y install cuda</pre>
+<p>(tip) if the sudo apt update doesn’t work?</p>
+<pre>ubuntu@host:/etc/apt/sources.list.d$ cat cuda-ubuntu2004-11-5-local.list<br/>deb file:///var/cuda-repo-ubuntu2004-11-5-local /</pre>
+<p>Check if the file exists in the /var/cuda-repo-ubuntu2004–11–5-local location and create a .list file with the above file name.</p>
+<h3>2–5. Install cuDNN</h3>
+<ol><li>Download cudnn .tar.gz file : <a href="https://developer.nvidia.com/rdp/cudnn-archive">https://developer.nvidia.com/rdp/cudnn-archive</a></li><li>change directory which have cudnn lib/include files</li></ol>
+<pre>ubuntu@host:~/cudnn-linux-x86_64-8.4.1.50_cuda11.6-archive$ ls<br/>LICENSE  include  lib</pre>
+<p>3. Enter this command :</p>
+<blockquote>sudo cp -P include/cudnn* /usr/local/cuda/include/</blockquote>
+<blockquote>sudo cp -P lib/libcudnn* /usr/local/cuda/lib{64?}/</blockquote>
+<blockquote>sudo chmod a+r /usr/local/cuda/lib64/libcudnn*</blockquote>
+<h3>3. PATH setting in ~/.bashrc</h3>
+<p>1. write this paths in ~/.bashrc file</p>
+<p>export PATH=/usr/local/cuda-11.5/bin:$PATH export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH export LD_LIBRARY_PATH=/usr/local/cuda-11.5/lib64:$LD_LIBRARY_PATH export LD_LIBRARY_PATH=/usr/local/cuda-11/lib64:$LD_LIBRARY_PATH</p>
+<p>2. Apply changes</p>
+<pre>source ~/.bashrc</pre>
+<p>3. Install nvidia-cuda-toolkit</p>
+<pre>sudo apt install nvidia-cuda-toolkit</pre>
+<p>4. check command : nvcc -V</p>
+<pre>ubuntu@host:~/bolero$ nvcc -V<br/>nvcc: NVIDIA (R) Cuda compiler driver<br/>Copyright (c) 2005-2022 NVIDIA Corporation<br/>Built on Tue_May__3_18:49:52_PDT_2022<br/>Cuda compilation tools, release 11.7, V11.7.64<br/>Build cuda_11.7.r11.7/compiler.31294372_0</pre>
+<h3>4. References</h3>
+<ul><li>Reference 1 : <a href="https://lapina.tistory.com/131">https://lapina.tistory.com/131</a></li><li>Reference 2 : <a href="https://ottuging.tistory.com/23">https://ottuging.tistory.com/23</a></li></ul>

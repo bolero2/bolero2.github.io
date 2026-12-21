@@ -1,2 +1,66 @@
-{"title": "Segmentation Transformer: Object-Contextual Representations for Semantic Segmentation", "date": "2023-07-10", "category": "Papers", "source": "Medium", "url": "https://bolero2.medium.com/segmentation-transformer-object-contextual-representations-for-semantic-segmentation-38f01108a4a6"}
-<p>(paper link : <a href="https://arxiv.org/pdf/1909.11065v6.pdf">https://arxiv.org/pdf/1909.11065v6.pdf</a>)</p><figure><img alt="" loading="lazy" src="/media/5ca506e0ba77fd4939.png"/><figcaption>OCR이라는 모듈을 사용하면 성능을 올릴 수 있음을 나타낸 표. (papers with code 참조)</figcaption></figure><h3>0. Abstract</h3><p>Semantic Segmentation → 픽셀 위치에 Class Index가 매겨져 있다.</p><p>이는 곧, 픽셀과 Object Class의 연관성(=Context)을 찾으면 성능을 올릴 수 있음을 의미한다.</p><p>알고리즘은 다음과 같다:</p><ol><li>Semantic Segmentation 학습을 수행한다. = Object Region을 학습한다 → 자동차는 창문이 있고, 앞에 헤드라이트가 있고, 평평한 바닥 같은 것 위에 있다 등등…</li><li>객체 영역(ex. colormap)에 있는 실제 픽셀 값의 표현을 수집(aggregation) → <strong>“Object region representation”</strong> 을 학습할 수 있음.</li><li>각각의 Object 영역 ↔ 각 Pixel 간의 relation 을 계산한다. 각 픽셀의 representation을 수집, 해당 Object 별로 가중치를 다르게 준다(weighted).</li></ol><h3>0–1. HRNet</h3><p>High-Resolution Network</p><figure><img alt="" loading="lazy" src="/media/f9eefff0c5cc54dd25.png"/><figcaption>ref : <a href="https://paperswithcode.com/method/hrnet">https://paperswithcode.com/method/hrnet</a></figcaption></figure><p>엄청 예전에 나온 모델. 고해상도 feature map을 network end-to-end 까지 끌고가는 모델이다.</p><p>Pose Estimation, Object Detection, Semantic/Instance Segmentation 각종 영역에서 사용되는 Backbone network 중 하나이다.</p><h3>1. Introduction</h3><figure><img alt="" loading="lazy" src="/media/8e8994843a904b52a2.png"/><figcaption>OCR 모듈을 사용했을 때의 성능 향상 수준 그래프</figcaption></figure><p>기존에 Semantic Segmentation 에서 유명한 FCN 이후로 Deep Convolution Network가 Image Semantic Segmentation 영역에서 효과가 있음을 입증하여 지금까지 사용되고 있다.</p><p>또한, DeepLab Network는 ASPP(Atrous Spatial Pyramid Pooling) 모듈을 사용하여 <strong>Receptive Field</strong> 를 늘려 Object in Image의 Context를 파악하는 것이 중요하다는 것을 알렸다.</p><figure><img alt="" loading="lazy" src="/media/9c083e30ffe2ee3a1d.png"/><figcaption>ref : <a href="https://towardsdatascience.com/review-deeplabv3-atrous-convolution-semantic-segmentation-6d818bfd1d74">https://towardsdatascience.com/review-deeplabv3-atrous-convolution-semantic-segmentation-6d818bfd1d74</a></figcaption></figure><p>맨 왼쪽은 일반적인 Convolution 연산(rate=1)인데, 이는 image 내에서 객체의 문맥적 특성을 파악하는 데 별 도움이 되지 않기 때문에 중간/오른쪽 처럼 padding을 줌으로써, receptive field 를 넓혀 contextual feature를 파악할 수 있다.</p><figure><img alt="" loading="lazy" src="/media/f5fb552a6ddab1e364.png"/><figcaption>빨간 지점이 포커싱하고자 하는 부분.</figcaption></figure><p>만약 일반적인 dillation convolution(= atrous convolution) 이라면 왼쪽 이미지처럼 빨간색-살색 혹은 빨간색-파란색 관계에서 문맥적 특성을 파악하게 된다.</p><p>하지만 OCR(Object-Contextual Representation) 기법으로는 Object 내의 Pixel 을 Aggregation 하여 pixel-object 사이의 relation을 파악하게 된다.</p><h3>2. Related Works</h3><p>OCR 관련 연구로는 4개를 꼽을 수 있다.</p><ol><li>Multi-Scale Context</li><li>Relational Context</li><li>Coarse-to-fine Segmentation</li><li>Region-wise Segmentation</li></ol><h4>2–1. Multi-Scale Context</h4><ul><li>PSPNet(Pyramid Scene Parsing Network) : 다양한 해상도의 Multi-scale feature map을 활용하여 기존의 눈에 안보이는/헷갈리는 영역을 잘 잡아냈었다 (CVPR, 2017)</li><li>DeepLab : 다양한 rate를 적용한 dilated Convolution을 활용하여 multi-scale feature map을 추출하였다.</li><li>Encoder-Decoder : multi-resolution feature 를 활용하여 multi-scale 에 대응하였다.</li></ul><h4>2–2. Relational Context</h4><p>여기서 relation 은 similarity와 동치이다.</p><h3>3. Approach</h3><p>Semantic Segmentation은 이미지 내에서 하나의 픽셀 $P_i$ 이 $K$ 개의 Class 중 $K_n$ 번째 클래스에 매핑되는 것을 판별하는 문제이다.</p><figure><img alt="" loading="lazy" src="/media/c670d3a853a340181e.png"/></figure><h4>3–1. Background</h4><h4>3–1–1. Multi-Scale Context</h4><figure><img alt="" loading="lazy" src="/media/7c9a7aaa5356f0c89b.png"/></figure><p>Dilation Convolution 관련 식이다.</p><ul><li>$d$ : dilation convolution에서의 rate(12, 24, 36, …)</li><li>$t$ : convolution 연산에서의 position index</li><li>$y_{i}^{d}$ : rate=$d$ 일 때 $p_{i}$ 에 대한 output representation</li><li>$K_{t}^{d}$ : $t, d$ 에서의 Kernel parameter</li><li>$p_s$ : dilation convolution에서 $s$번째 sampled position</li></ul><h4>3–1–2. Relational Context</h4><figure><img alt="" loading="lazy" src="/media/cf52adda9d200c0dc4.png"/></figure><ul><li>$\delta$, $\rho$ : 서로 다른 transform function (ex. self-attention)</li><li>$\Iota$ : pixel 값의 집합</li><li>$w_{is}$ : $x_i$ 와 $x_s$ 의 relation → $<strong>x_i$에서 추론되거나</strong> 또는 $<strong>x_i$ 와 $x_s$ 사이의 연산</strong>으로 도출된다.</li><li>$y_i$ : output</li></ul><h4>3–2. Formulation</h4><p>pixel $p_i$에 대응하는 라벨 $l_i$는 pixel $p_i$ 의 object의 라벨이다 → <strong>OCR(Object-Contextual Representation)의 접근법</strong></p><ol><li>structurize all the pixels in image $I$ into $K$ soft object regions</li><li>represent each object region as $f_k$ by aggregating the representations of all the pixels in the $k$th object region</li><li>augment the representation for each pixel by aggregating the $K$ object region representations with consideration of its relations with all the object regions</li></ol><h4>3–2–1. Soft Object Regions</h4><p>$K$는 Class 개수를 의미한다. 즉, $K$ object region은 (example)Dog 가 있는 영역을 의미한다.</p><p>(OCR 자체가 이미지 내에서 전체적으로 Receptive field 넓혀서 문맥 파악하는 것이 아니라, Object 자체에 집중하기 때문임.)</p><p>이미지 $I$는 $K$개의 클래스로 이루어져 있으므로, $\{ M_1, M_2, M_3, … , M_k\}$ 로 이루어져 있다고 볼 수 있다.</p><p>$M_k$ 는 2D map 형태이며, coarse segmentation map 형태이다.</p><p><em>(</em> coarse segmentation map : 정확하지 않은(not fine details) segmentation color map)*</p><p>이는 ResNet, HRNet 과 같은 Backbone network의 output 이며, CE Loss 를 통해 학습된다.</p><h4>3–2–2. Object Region Representation</h4><p>그러면, 위에서 Object Region에 대한 2D Map 정보를 알고 있으니, 이에 해당하는(=매칭되는) pixel 값을 알 수 있다.</p><p>이를 모아서(aggregate) 아래 식을 적용하여 representation을 도출한다.</p><figure><img alt="" loading="lazy" src="/media/98783d39f7e1b1e918.png"/></figure><h4>3–3. Architecture</h4><h4>3–3–1. Backbone</h4><p>dilated ResNet-101, HRNet-W48 사용</p><ul><li>dilated ResNet-101 : stage 3과 4에 OCR 모듈을 붙임</li><li>HRNet-W48 : final layer 에 OCR 모듈을 붙임.</li></ul><h4>3–3–2. OCR Module</h4><p>Linear function (1*1 conv → BN → ReLU) 사용.</p><h3>4. Experiments</h3><h4>4–1. Datasets</h4><p>본 논문에서는 다음과 같은 데이터셋을 타겟으로 하여 실험을 진행했다.</p><ul><li>Cityscapes</li><li>ADE20K</li><li>LIP</li><li>PASCAL-Context</li><li>COCO-Stuff</li></ul><figure><img alt="" loading="lazy" src="/media/f2d793f4d360670516.png"/></figure><figure><img alt="" loading="lazy" src="/media/1abaeefc013ba755c0.png"/></figure>
+{"title": "Segmentation Transformer: Object-Contextual Representations for Semantic Segmentation", "date": "2023-07-10", "category": "ML", "source": "Medium", "url": "https://bolero2.medium.com/segmentation-transformer-object-contextual-representations-for-semantic-segmentation-38f01108a4a6", "topic": "논문 리뷰/Segmentation"}
+<p>(paper link : <a href="https://arxiv.org/pdf/1909.11065v6.pdf">https://arxiv.org/pdf/1909.11065v6.pdf</a>)</p>
+<figure><img alt="" loading="lazy" src="/media/5ca506e0ba77fd4939.png"/><figcaption>OCR이라는 모듈을 사용하면 성능을 올릴 수 있음을 나타낸 표. (papers with code 참조)</figcaption></figure>
+<h3>0. Abstract</h3>
+<p>Semantic Segmentation → 픽셀 위치에 Class Index가 매겨져 있다.</p>
+<p>이는 곧, 픽셀과 Object Class의 연관성(=Context)을 찾으면 성능을 올릴 수 있음을 의미한다.</p>
+<p>알고리즘은 다음과 같다:</p>
+<ol><li>Semantic Segmentation 학습을 수행한다. = Object Region을 학습한다 → 자동차는 창문이 있고, 앞에 헤드라이트가 있고, 평평한 바닥 같은 것 위에 있다 등등…</li><li>객체 영역(ex. colormap)에 있는 실제 픽셀 값의 표현을 수집(aggregation) → <strong>“Object region representation”</strong> 을 학습할 수 있음.</li><li>각각의 Object 영역 ↔ 각 Pixel 간의 relation 을 계산한다. 각 픽셀의 representation을 수집, 해당 Object 별로 가중치를 다르게 준다(weighted).</li></ol>
+<h3>0–1. HRNet</h3>
+<p>High-Resolution Network</p>
+<figure><img alt="" loading="lazy" src="/media/f9eefff0c5cc54dd25.png"/><figcaption>ref : <a href="https://paperswithcode.com/method/hrnet">https://paperswithcode.com/method/hrnet</a></figcaption></figure>
+<p>엄청 예전에 나온 모델. 고해상도 feature map을 network end-to-end 까지 끌고가는 모델이다.</p>
+<p>Pose Estimation, Object Detection, Semantic/Instance Segmentation 각종 영역에서 사용되는 Backbone network 중 하나이다.</p>
+<h3>1. Introduction</h3>
+<figure><img alt="" loading="lazy" src="/media/8e8994843a904b52a2.png"/><figcaption>OCR 모듈을 사용했을 때의 성능 향상 수준 그래프</figcaption></figure>
+<p>기존에 Semantic Segmentation 에서 유명한 FCN 이후로 Deep Convolution Network가 Image Semantic Segmentation 영역에서 효과가 있음을 입증하여 지금까지 사용되고 있다.</p>
+<p>또한, DeepLab Network는 ASPP(Atrous Spatial Pyramid Pooling) 모듈을 사용하여 <strong>Receptive Field</strong> 를 늘려 Object in Image의 Context를 파악하는 것이 중요하다는 것을 알렸다.</p>
+<figure><img alt="" loading="lazy" src="/media/9c083e30ffe2ee3a1d.png"/><figcaption>ref : <a href="https://towardsdatascience.com/review-deeplabv3-atrous-convolution-semantic-segmentation-6d818bfd1d74">https://towardsdatascience.com/review-deeplabv3-atrous-convolution-semantic-segmentation-6d818bfd1d74</a></figcaption></figure>
+<p>맨 왼쪽은 일반적인 Convolution 연산(rate=1)인데, 이는 image 내에서 객체의 문맥적 특성을 파악하는 데 별 도움이 되지 않기 때문에 중간/오른쪽 처럼 padding을 줌으로써, receptive field 를 넓혀 contextual feature를 파악할 수 있다.</p>
+<figure><img alt="" loading="lazy" src="/media/f5fb552a6ddab1e364.png"/><figcaption>빨간 지점이 포커싱하고자 하는 부분.</figcaption></figure>
+<p>만약 일반적인 dillation convolution(= atrous convolution) 이라면 왼쪽 이미지처럼 빨간색-살색 혹은 빨간색-파란색 관계에서 문맥적 특성을 파악하게 된다.</p>
+<p>하지만 OCR(Object-Contextual Representation) 기법으로는 Object 내의 Pixel 을 Aggregation 하여 pixel-object 사이의 relation을 파악하게 된다.</p>
+<h3>2. Related Works</h3>
+<p>OCR 관련 연구로는 4개를 꼽을 수 있다.</p>
+<ol><li>Multi-Scale Context</li><li>Relational Context</li><li>Coarse-to-fine Segmentation</li><li>Region-wise Segmentation</li></ol>
+<h4>2–1. Multi-Scale Context</h4>
+<ul><li>PSPNet(Pyramid Scene Parsing Network) : 다양한 해상도의 Multi-scale feature map을 활용하여 기존의 눈에 안보이는/헷갈리는 영역을 잘 잡아냈었다 (CVPR, 2017)</li><li>DeepLab : 다양한 rate를 적용한 dilated Convolution을 활용하여 multi-scale feature map을 추출하였다.</li><li>Encoder-Decoder : multi-resolution feature 를 활용하여 multi-scale 에 대응하였다.</li></ul>
+<h4>2–2. Relational Context</h4>
+<p>여기서 relation 은 similarity와 동치이다.</p>
+<h3>3. Approach</h3>
+<p>Semantic Segmentation은 이미지 내에서 하나의 픽셀 $P_i$ 이 $K$ 개의 Class 중 $K_n$ 번째 클래스에 매핑되는 것을 판별하는 문제이다.</p>
+<figure><img alt="" loading="lazy" src="/media/c670d3a853a340181e.png"/></figure>
+<h4>3–1. Background</h4>
+<h4>3–1–1. Multi-Scale Context</h4>
+<figure><img alt="" loading="lazy" src="/media/7c9a7aaa5356f0c89b.png"/></figure>
+<p>Dilation Convolution 관련 식이다.</p>
+<ul><li>$d$ : dilation convolution에서의 rate(12, 24, 36, …)</li><li>$t$ : convolution 연산에서의 position index</li><li>$y_{i}^{d}$ : rate=$d$ 일 때 $p_{i}$ 에 대한 output representation</li><li>$K_{t}^{d}$ : $t, d$ 에서의 Kernel parameter</li><li>$p_s$ : dilation convolution에서 $s$번째 sampled position</li></ul>
+<h4>3–1–2. Relational Context</h4>
+<figure><img alt="" loading="lazy" src="/media/cf52adda9d200c0dc4.png"/></figure>
+<ul><li>$\delta$, $\rho$ : 서로 다른 transform function (ex. self-attention)</li><li>$\Iota$ : pixel 값의 집합</li><li>$w_{is}$ : $x_i$ 와 $x_s$ 의 relation → $<strong>x_i$에서 추론되거나</strong> 또는 $<strong>x_i$ 와 $x_s$ 사이의 연산</strong>으로 도출된다.</li><li>$y_i$ : output</li></ul>
+<h4>3–2. Formulation</h4>
+<p>pixel $p_i$에 대응하는 라벨 $l_i$는 pixel $p_i$ 의 object의 라벨이다 → <strong>OCR(Object-Contextual Representation)의 접근법</strong></p>
+<ol><li>structurize all the pixels in image $I$ into $K$ soft object regions</li><li>represent each object region as $f_k$ by aggregating the representations of all the pixels in the $k$th object region</li><li>augment the representation for each pixel by aggregating the $K$ object region representations with consideration of its relations with all the object regions</li></ol>
+<h4>3–2–1. Soft Object Regions</h4>
+<p>$K$는 Class 개수를 의미한다. 즉, $K$ object region은 (example)Dog 가 있는 영역을 의미한다.</p>
+<p>(OCR 자체가 이미지 내에서 전체적으로 Receptive field 넓혀서 문맥 파악하는 것이 아니라, Object 자체에 집중하기 때문임.)</p>
+<p>이미지 $I$는 $K$개의 클래스로 이루어져 있으므로, $\{ M_1, M_2, M_3, … , M_k\}$ 로 이루어져 있다고 볼 수 있다.</p>
+<p>$M_k$ 는 2D map 형태이며, coarse segmentation map 형태이다.</p>
+<p><em>(</em> coarse segmentation map : 정확하지 않은(not fine details) segmentation color map)*</p>
+<p>이는 ResNet, HRNet 과 같은 Backbone network의 output 이며, CE Loss 를 통해 학습된다.</p>
+<h4>3–2–2. Object Region Representation</h4>
+<p>그러면, 위에서 Object Region에 대한 2D Map 정보를 알고 있으니, 이에 해당하는(=매칭되는) pixel 값을 알 수 있다.</p>
+<p>이를 모아서(aggregate) 아래 식을 적용하여 representation을 도출한다.</p>
+<figure><img alt="" loading="lazy" src="/media/98783d39f7e1b1e918.png"/></figure>
+<h4>3–3. Architecture</h4>
+<h4>3–3–1. Backbone</h4>
+<p>dilated ResNet-101, HRNet-W48 사용</p>
+<ul><li>dilated ResNet-101 : stage 3과 4에 OCR 모듈을 붙임</li><li>HRNet-W48 : final layer 에 OCR 모듈을 붙임.</li></ul>
+<h4>3–3–2. OCR Module</h4>
+<p>Linear function (1*1 conv → BN → ReLU) 사용.</p>
+<h3>4. Experiments</h3>
+<h4>4–1. Datasets</h4>
+<p>본 논문에서는 다음과 같은 데이터셋을 타겟으로 하여 실험을 진행했다.</p>
+<ul><li>Cityscapes</li><li>ADE20K</li><li>LIP</li><li>PASCAL-Context</li><li>COCO-Stuff</li></ul>
+<figure><img alt="" loading="lazy" src="/media/f2d793f4d360670516.png"/></figure>
+<figure><img alt="" loading="lazy" src="/media/1abaeefc013ba755c0.png"/></figure>

@@ -1,0 +1,81 @@
+{"title": "GAN 첫걸음 : [5장] GAN 개념", "date": "2022-12-15", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 0, "path": "/posts/gan-basics/", "topic": "생성 모델/GAN"}
+<h2><strong>1. 이미지 생성하기</strong></h2>
+<p>우리가 밑바닥부터 시작하는 딥러닝 책에서 아래와 같은 그림을 봤습니다.</p>
+<figure><img src="/media/b36ae4fc8a1d4203bd86e8.png"/><figcaption></figcaption></figure>
+<p>합성곱 신경망에서 Convolution Layer를 지나게 되면 그 결과가 점점 추상적으로 바뀐다 라는 것입니다.</p>
+<p>그리고, 입력 데이터(224 * 224 * 3)의 데이터 양보다 마지막 Affine Layer에서의 데이터 양(=1000)이 훨씬 더 적습니다.</p>
+<p>MNIST 데이터셋으로 볼까요? MNIST Dataset은 28*28 크기를 가진, 1채널 이미지입니다.</p>
+<p>MNIST Dataset을 784 크기의 vector로 변환하여 , Linear Layer를 거쳐 크기 10의 vector로 만들 수 있습니다.</p>
+<p>그리고, Softmax 값에 따라서 “5”라고 판단할 수 있습니다.</p>
+<figure><img src="/media/bae34b40ecf9343a69985e.png"/><figcaption></figcaption></figure>
+<p>이를 반대로 한다면 어떻게될까요? </p>
+<p>“5” 라는 입력을 받으면 MNIST Dataset중 5가 그려진 그림을 뱉을 수 있습니다.</p>
+<figure><img src="/media/6f7452f44fd2ec2ff1c53b.png"/><figcaption></figcaption></figure>
+<p>이를 백쿼리(Backquery, 역질의) 라고 부릅니다.</p>
+<p>백쿼리는 다음과 같은 특징을 가집니다:</p>
+<p>• 같은 원-핫 인코딩 벡터면 같은 결과를 출력한다.</p>
+<p>• 그 레이블을 나타내는 모든 훈련 데이터의 뭔가 평균적인 이미지가 나온다.</p>
+<p>다시 말해서, 나오긴 나오지만 다양성은 전혀 없는 데이터가 나오게 된다는 의미입니다.</p>
+<p>(생각해보면, 우리가 다시 통과시키는 네트워크는 고정된 가중치를 가지고 있기 때문입니다. 입력은 무조건 원-핫 인코딩 벡터이기 때문에, 다양하게 나올 수 없습니다.)</p>
+<p>하지만 우리가 저렇게 뭔가로 복원하는 것은 의미가 있겠지만, 다양한 데이터를 뽑을 필요가 있습니다.</p>
+<p>그래서 생성 모델을 사용하였을 때의 목표는 다음과 같습니다.</p>
+<p>• 서로 다른 이미지 생성</p>
+<p>• 평균처럼 애매모호한 이미지가 아니고, 훈련 샘플처럼 확실한 이미지 생성</p>
+<p>이를 위해, 적대적 훈련을 사용한 GAN 이 등장하게 됩니다.</p>
+<h2><strong>2. 적대적 훈련</strong></h2>
+<p>2014년에 Ian Goodfellow는 GAN 논문을 발표했습니다. (Generative Adversarial Nets)</p>
+<p><a href="https://arxiv.org/pdf/1406.2661.pdf">arxiv.org</a></p>
+<p>이제부터 GAN의 알고리즘을 살펴보겠습니다.</p>
+<p>고양이를 분류하는 Classifier 모델이 있다고 하겠습니다.</p>
+<figure><img src="/media/3a41b46e2ce7308e779e83.png"/><figcaption></figcaption></figure>
+<p>처음에 Classifier를 학습했을 때, 실제 고양이가 들어오면 1이 되게 학습을 했고, 고양이가 아닌 이미지가 들어오면 0이 되게 학습을 했습니다 (→ Binary Classification)</p>
+<p>우리는 이 Classifier를 Discriminator, 판별기 라고 부르게 됩니다. 판별기는 들어오는 이미지를 이진 분류를 거쳐 진짜 이미지인지, 가짜 이미지인지를 판별하게 됩니다.</p>
+<p>그러면, 아래 쪽 “고양이 아님” 의 이미지를 다르게 표현해 보겠습니다.</p>
+<figure><img src="/media/ffdcea58e5c9ef4bc33fef.png"/><figcaption></figcaption></figure>
+<p>“고양이 아님”을 생성하는 Generator, 생성기 를 만들었습니다.</p>
+<p>저 생성기는 고양이가 아닌, 가짜 고양이 이미지를 만들어 낼 것입니다.</p>
+<p>Discriminator와 Generator는 각각 무엇을 목표로 하는지 추측할 수 있습니다.</p>
+<p>이것은 각 모델의 Loss Function, 손실 함수의 정의와 완벽하게 대응됩니다.</p>
+<p>(여기서 $z$는 Latent라고 부르는, 랜덤 값의 벡터입니다.)</p>
+<p>• Discriminator는 고양이를 잘 구분하도록(True/False) 학습됩니다.</p>
+<p>• 진짜 고양이가 들어오면, 1(=True)을 도출해야 합니다.</p>
+<p>• 가짜 고양이가 들어오면, 0(=True)을 도출해야 합니다.</p>
+<p>• $Loss_{D} = BCE(D(x), 1) + BCE(D(G(z)), 0)$​</p>
+<p>• Generator는 고양이를 만들어냅니다.</p>
+<p>• Generator가 만들어내는 고양이가 Discriminator의 입력으로 들어갔을 때, <br/>진짜(= 1)라고 속여야 합니다.</p>
+<p>• Generator가 고양이랑 비슷하지 않은 이미지를 만들어내면, Discriminator는 0으로 분류할 것이고, Generator의 가중치가 변경됩니다.</p>
+<p>• $Loss_{G} = BCE(D(G(z)), 1)$​</p>
+<p>우리가 Loss 값에서 살펴보았듯이, Generator는 Discriminator를 잘 속여야 하고, Discriminator는 진짜 이미지와 Generator에서 나온 이미지($G(z)$)를 잘 구별해야 합니다.</p>
+<p>시간이 지날수록 Generator는 Discriminator가 구별할 수 없는 정도의 “진짜같은” 이미지를 만들어 낼 것이고, Discriminator는 진짜 고양이를 학습했기 때문에 Generator가 진짜같은 고양이 이미지를 만들어낸다면 그것도 “진짜라고” 분류할 것입니다.</p>
+<p>이렇게 서로 적대적인 관계에 있는 네트워크가 서로 상호보완적으로 학습을 하기 때문에 적대적 학습 이라고 부릅니다.</p>
+<h2><strong>3. GAN 훈련</strong></h2>
+<p>GAN은 우리가 위에서 보았듯이, Discriminator와 Generator를 모두 학습합니다.</p>
+<p>• Discriminator는 진짜 이미지를 학습합니다.</p>
+<p>• Generator는 Discriminator를 잘 속일 수 있는 이미지를 만들어내는 것을 학습합니다.</p>
+<p>여기서 중요한 부분은, 어느 한쪽이 우세해서는 절대 안된다는 것입니다. </p>
+<p>즉, pre-trained discriminator를 가져온다면 Generator를 절대 학습시킬 수 없습니다.</p>
+<p>이를 위해 학습을 3단계로 분리할 수 있습니다:</p>
+<p>• (D) 판별기에 실제 데이터를 보여주고, 1.0 이라는 값이어야 함을 알려준다.</p>
+<p>• (D) 판별기에 생성기로부터 만들어진 가짜 데이터를 보여주고 0.0 이어야 함을 알려준다.</p>
+<p>• (G) 판별기에 생성기의 결과를 보여주고, 생성기에 결과가 1.0 이어야 함을 알려준다.</p>
+<p>사실, 이 3단계는 우리가 위에서 살펴본 Loss value에 대응되는 내용들입니다.</p>
+<p>• 판별기에 실제 데이터를 보여주기</p>
+<figure><img src="/media/9f060d54a0029d874c898a.png"/><figcaption></figcaption></figure>
+<p>판별기에 실제 데이터를 보여주고, 1.0(=True)임을 알려줍니다.</p>
+<p>이에 맞춰서, Discriminator의 가중치를 갱신합니다.</p>
+<p>(일반적인 분류 모델 학습 방법과 완전히 동일합니다.)</p>
+<p>• 판별기에 생성기가 만들어낸 가짜 데이터를 보여주기</p>
+<figure><img src="/media/9f34ee3c77b6b64607f57c.png"/><figcaption></figcaption></figure>
+<p>이번에는 생성기가 만들어낸 가짜 이미지를 보여주고, 판별기에게 “이건 가짜야!”(=0.0, False) 라고 말해줍니다.</p>
+<p>이에 맞춰서 Discriminator의 가중치를 갱신합니다.</p>
+<p>핵심은, 생성기의 데이터를 사용했다고 해서 생성기를 갱신해서는 안됩니다. </p>
+<p>지금 단계에서는 판별기가 잘 판별하게 만드는 것이 목적입니다.</p>
+<p>(판별기의 성능이 신뢰성이 없다면, Generator가 오만방자해 질 수 있습니다.)</p>
+<p>• 판별기에 생성기의 결과를 보여주고 생성기 갱신하기</p>
+<figure><img src="/media/413ff7da8838fbda2b7a84.png"/><figcaption></figcaption></figure>
+<p>마지막으로, 생성기를 훈련합니다.</p>
+<p>생성기는 Discriminator가 분류할 이미지를 생성하는 역할을 하고, 그 목적은 생성한 이미지에 대해 Discriminator의 결과가 1.0이 되도록 하는 것입니다.</p>
+<h2><strong>4. 훈련하기 어려운 GAN</strong></h2>
+<p>GAN은 위에서도 언급했듯이, 두 네트워크(Discriminator, Generator)가 서로 “균형있게 잘” 학습되어야 합니다.</p>
+<p>• 판별기가 너무 빨리 학습되면 : Generator가 시무룩해짐, 따라잡을 수 없음.</p>
+<p>• 판별기가 너무 늦게 학습되면 : Discriminator를 무시하게 됨(=오만방자)</p>

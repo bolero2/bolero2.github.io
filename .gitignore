@@ -5,3 +5,6 @@ private/
 __pycache__/
 .venv/
 .jekyll-cache/
+
+docs/
+.ruff_cache/

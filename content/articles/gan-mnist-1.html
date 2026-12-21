@@ -1,0 +1,472 @@
+{"title": "GAN 첫걸음 : [7장] 손으로 쓴 숫자 훈련 - 1", "date": "2022-12-20", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 2, "path": "/posts/gan-mnist-1/", "topic": "생성 모델/GAN"}
+<p>(전체 실험 : https://github.com/bolero2/gan-pytorch)</p>
+<h2><strong>1. 복습</strong></h2>
+<p>5장에서는 GAN의 기본 개념을, 6장에서는 랜덤 값에서 1010 패턴으로 만들어주는 Generator를 구현해보았습니다.</p>
+<figure><img src="/media/e6b1ef040cdc08e94d0421.png"/><figcaption></figcaption></figure>
+<p>이번 장에서는 실제 Image Data를 학습시켜서, Generator가 이미지 데이터를 생성하는 것을 구현해보도록 하겠습니다.</p>
+<figure><img src="/media/28fb76935bc03b27706cec.png"/><figcaption>학습되는 데이터가 달라짐으로써 Generator가 생성할 수 있는 영역(=데이터 분포)을 바꿀 수 있습니다.ALT</figcaption></figure>
+<h2><strong>2. 데이터셋 클래스</strong></h2>
+<p>MNIST 데이터의 경우에는 튜토리얼로 자주 사용되기 때문에 자체적인 DataLoader 가 구현되어 있습니다.</p>
+<p>하지만, MNIST 뿐만 아니라 우리는 앞으로도 이러한 DataLoader 클래스와 Dataset 클래스를 알아야 합니다.</p>
+<p>우리가 지난 시간에 1010 이라는 패턴을 생성하기 위해, generate_real 이라는 함수와 generate_random 이라는 함수를 정의했습니다.</p>
+<pre><code>def generate_real():
+    real_data = torch.FloatTensor(
+        [random.uniform(0.8, 1.0),
+         random.uniform(0.0, 0.2),
+         random.uniform(0.8, 1.0),
+         random.uniform(0.0, 0.2)])
+
+    return real_data
+</code></pre>
+<pre><code>def generate_random(size):
+    random_data = torch.rand(size)
+    return random_data
+</code></pre>
+<p>그리고 나중에는, Generator 모델이 generate_random 이라는 함수를 대체할 것이다. 라고 얘기를 했었습니다.</p>
+<p>이번에도 역시 이에 해당하는 것이 있습니다.</p>
+<p>• generate_real 함수는 DataLoader 클래스가 담당합니다.</p>
+<p>• generate_random 함수는 Generator 모델이 담당합니다. 단, 처음에는 generate_random 함수를 그대로 씁니다.</p>
+<p>우리는 이로 인해서 PyTorch 의 Dataset 클래스와 DataLoader 클래스를 살펴봐야 합니다.</p>
+<p>• Dataset 클래스 : __getitem__ 메서드에 index 값을 넣어서, 특정 index의 이미지와 라벨 정보를 리턴해주어야 합니다.<br/>(단, GAN 은 Unsupervised Learning 이기 때문에 Image Data만 반환하면 됩니다.)</p>
+<pre><code>import torch
+from torch.utils.data import Dataset
+import numpy as np
+from PIL import Image
+from torchvision import transforms 
+
+
+def tensor_transform(tensor, img_size, mean, std):
+    tensor = tensor.unsqueeze(0)
+    tensor = tensor.type(torch.float32) 
+
+    _transforms = torch.nn.Sequential(
+        transforms.Normalize(mean, std),
+    )
+
+    # tensor = _transforms(tensor)
+    tensor = tensor.reshape([-1, img_size[0] * img_size[1]])
+    return tensor
+
+
+class CustomDataset(Dataset):
+    def __init__(self, datapack, img_size):
+        super(CustomDataset, self).__init__()
+        self.mean = [0.485, 0.456, 0.406]
+        self.std  = [0.229, 0.224, 0.225]
+
+        self.datapack = datapack
+        self.img_size = img_size
+
+    def __len__(self):
+        return len(self.datapack)
+
+    def __getitem__(self, index):
+        self.index = index
+        imgpath = self.datapack[index]
+
+        img = Image.open(imgpath).convert('L')
+        img = img.resize(self.img_size)
+        img = np.array(img)
+        img = img / 255.0
+        img = torch.from_numpy(img)
+
+        img = tensor_transform(img, self.img_size, self.mean, self.std)
+
+        return img
+</code></pre>
+<p>• DataLoader 클래스 : 우리가 구현한 Dataset 클래스를 wrapping 하여, Dataset 클래스에 index 정보를 주어 iterable하게 데이터를 가져올 수 있습니다.<br/>(이는 training 당시에 사용하는 코드 블럭입니다.)</p>
+<pre><code>dataset = CustomDataset(datapack=imgfiles, img_size=config['DATASET']['img_size'])
+dataloader = DataLoader(dataset=dataset, batch_size=config['TRAIN']['batch_size'], drop_last=True)
+</code></pre>
+<h2><strong>3. MNIST 판별기</strong></h2>
+<p>판별기는 진짜 데이터를 True, 가짜 데이터를 False로 구분하는 역할을 합니다.</p>
+<p>지난 시간에 우리가 4개의 random 숫자를 판별하기 위해 입력의 크기를 4로 설정했지만,</p>
+<p>이번에 실습할 이미지 데이터인 MNIST 데이터셋은 28 * 28의 해상도를 가지고, 이를 1-D Vector로 펼치면 28*28=784의 크기를 가지기 때문에 입력이 784가 되어야 합니다.</p>
+<figure><img src="/media/75cca72e747b7047b6169b.png"/><figcaption>지난 번에 사용한 Discriminator는 4의 입력을 가집니다.ALT</figcaption></figure>
+<p>• Discriminator</p>
+<pre><code>import torch
+from torch import nn
+
+
+class Discriminator(nn.Module):
+    def __init__(self):
+        super(Discriminator, self).__init__()
+
+        self.linear1 = nn.Linear(784, 512)
+        self.linear2 = nn.Linear(512, 256)
+        self.linear3 = nn.Linear(256, 128)
+        self.linear4 = nn.Linear(128, 1)
+        self.relu = nn.ReLU()
+        self.sigmoid = nn.Sigmoid()
+    
+    def forward(self, x):
+        x = self.linear1(x)
+        x = self.relu(x)
+        x = self.linear2(x)
+        x = self.relu(x)
+        x = self.linear3(x)
+        x = self.relu(x)
+        x = self.linear4(x)
+        x = self.sigmoid(x)
+
+        return x
+</code></pre>
+<p>self.linear1 변수는 784 크기의 벡터를 입력으로 받아서 512 크기의 벡터를 출력해줍니다.</p>
+<p>판별기는 True, False 만 판단하기 때문에 최종 출력의 크기는 1 입니다.</p>
+<h2><strong>4. 판별기 테스트하기</strong></h2>
+<p>판별기가 제대로 학습이 되는지 “판별기만” 테스트 해보겠습니다.</p>
+<p>판별기 테스트를 위해 generate_random 함수를 조금 수정해야 합니다.</p>
+<pre><code>def generate_random(batch_size, depth):
+    random_data = np.random.normal(size=[batch_size, depth]).astype(np.float32)
+    random_data = torch.from_numpy(random_data)
+    return random_data
+</code></pre>
+<p>기존의 generate_random 함수는 batch_size 개념이 없었지만, 이번에는 mini batch 학습을 하기 때문에 batch_size 개념을 추가하였습니다.</p>
+<p>그리고 이 generate_random 함수와 위에서 제작한 Dataset+DataLoader 클래스를 활용하여 Discriminator를 학습해보겠습니다.</p>
+<p>• 학습 코드</p>
+<pre><code>import yaml
+import os
+import sys
+import time
+import numpy as np
+from glob import glob
+from math import log
+from utils import *
+
+import torch
+from torch import nn
+from torch.utils.data import DataLoader
+from torchvision.utils import save_image
+
+from models import Discriminator, Generator
+from custom import CustomDataset
+from matplotlib import pyplot as plt
+
+
+def generate_random(batch_size, depth):
+    random_data = np.random.normal(size=[batch_size, depth]).astype(np.float32)
+    random_data = torch.from_numpy(random_data)
+    return random_data
+
+
+if __name__ == "__main__":
+    with open("config.yaml", 'r') as config:
+        config = yaml.load(config, Loader=yaml.FullLoader)
+
+    _device = torch.device('cpu')
+
+    d_model = Discriminator()
+    d_model = d_model.to(_device)
+
+    print("===== Discriminator ====")
+    print(d_model)
+
+    datapath = config['DATASET']['path']
+    imgfiles = glob(os.path.join(datapath, "*.png"))
+
+    dataset = CustomDataset(datapack=imgfiles, img_size=config['DATASET']['img_size'])
+    dataloader = DataLoader(dataset=dataset, batch_size=config['TRAIN']['batch_size'], drop_last=True)
+
+    criterion = nn.BCELoss()    # Binary Cross Entropy Loss (h(x), y)
+
+    d_optimizer = torch.optim.Adam(d_model.parameters(), lr=float(config['TRAIN']['lr']))
+
+    total_train_iter = len(dataloader)
+    d_loss_list, g_loss_list = [], []
+    epochs = int(config['TRAIN']['epochs'])
+
+    for epoch in range(epochs):
+        epoch_start = time.time()
+        train_d_loss = []
+
+        d_model = d_model.train()
+
+        for step, data in enumerate(dataloader):
+            iter_start = time.time()
+            data = data.reshape([config['TRAIN']['batch_size'], -1])
+            data = data.to(_device)
+
+            true_target = torch.ones(config['TRAIN']['batch_size'], 1).to(_device)      # True  = 1
+            fake_target = torch.zeros(config['TRAIN']['batch_size'], 1).to(_device)     # False = 0
+
+            d_output_real = d_model(data)
+            d_output_fake = d_model(generate_random(config['TRAIN']['batch_size'], 784))
+
+            d_loss = criterion(d_output_real, true_target) + criterion(d_output_fake, fake_target)
+            
+            d_optimizer.zero_grad()
+            d_loss.backward()
+            d_optimizer.step()
+
+            d_loss = d_loss.detach().cpu().numpy()
+
+            train_d_loss.append(d_loss)
+            
+            if step % 100 == 0:
+                print("[train %s/%3s] Epoch: %3s | Time: %6.2fs/it | discriminator_loss: %6.4f" % (
+                        step + 1, total_train_iter, epoch + 1, time.time() - iter_start, np.round(d_loss, 2)))
+        
+        train_d_loss = np.round(sum(train_d_loss) / total_train_iter, 2)
+
+        d_loss_list.append(train_d_loss)
+
+        print("\n[Epoch {} training Ended] &gt; Time: {:.2}s/epoch | Discriminator Loss: {:.4f}\n".format(
+                epoch + 1, time.time() - epoch_start, train_d_loss))
+
+        get_losses_graph(x=[x for x in range(len(d_loss_list))], y=[d_loss_list], labels=['Discriminator Loss'])
+</code></pre>
+<p>• 결과</p>
+<pre><code>[Epoch 157 training Ended] &gt; Time: 1.8s/epoch | Discriminator Loss: 0.0000
+
+[train 1/365] Epoch: 158 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 101/365] Epoch: 158 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 201/365] Epoch: 158 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 301/365] Epoch: 158 | Time:   0.00s/it | discriminator_loss: 0.0000
+
+[Epoch 158 training Ended] &gt; Time: 1.8s/epoch | Discriminator Loss: 0.0000
+
+[train 1/365] Epoch: 159 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 101/365] Epoch: 159 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 201/365] Epoch: 159 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 301/365] Epoch: 159 | Time:   0.00s/it | discriminator_loss: 0.0000
+
+[Epoch 159 training Ended] &gt; Time: 1.8s/epoch | Discriminator Loss: 0.0000
+
+[train 1/365] Epoch: 160 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 101/365] Epoch: 160 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 201/365] Epoch: 160 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 301/365] Epoch: 160 | Time:   0.00s/it | discriminator_loss: 0.0000
+
+[Epoch 160 training Ended] &gt; Time: 1.8s/epoch | Discriminator Loss: 0.0000
+
+[train 1/365] Epoch: 161 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 101/365] Epoch: 161 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 201/365] Epoch: 161 | Time:   0.00s/it | discriminator_loss: 0.0000
+[train 301/365] Epoch: 161 | Time:   0.00s/it | discriminator_loss: 0.0000</code></pre>
+<p>Training Loss 가 거의 0에 수렴하는 것을 볼 수 있습니다. 이를 그래프로 나타내보면</p>
+<figure><img src="/media/afbcaddaab2f785c7cc2e2.png"/><figcaption></figcaption></figure>
+<p>• 일반적인 손 글씨 이미지를 넣으면 1(=True)이 나오고</p>
+<p>• 랜덤 값(shape=[16, 784])을 넣으면 0(=False)가 나옵니다.</p>
+<p>실제로 데이터를 넣어보겠습니다. 정말로 잘 학습이 되었다면 1과 0에 수렴하는 값이 나와야 합니다.</p>
+<p>여기서 사용하는 이미지는 training시에 사용하지 않은 데이터입니다.</p>
+<pre><code>def read_inference_images(imagelist:list):
+    ret = []
+    img_size = [28, 28]
+
+    for imgname in imagelist:
+        img = Image.open(imgname).convert('L')
+        img = img.resize(img_size)
+        img = np.array(img).astype(np.float32)
+        img = img / 255.0
+        img = torch.from_numpy(img)
+        img = img.unsqueeze(0)
+        tensor = img.reshape([-1, img_size[0] * img_size[1]])
+
+        ret.append(tensor)
+
+    return ret
+
+target_real = read_inference_images(shuffle(glob('/Users/{username}/dc/dataset/mnist_png/testing/8/*.png'))[0:4])
+target_random = [generate_random(1, 784) for x in range(0, 4)]
+
+for elems in zip(target_real, target_random):
+    realval, randval = elems
+
+    output_real = d_model.forward(realval)
+    output_fake = d_model.forward(randval)
+
+    print(f"Output Real : {output_real} | Output Random : {output_fake}\n\n")
+</code></pre>
+<p>• 결과</p>
+<pre><code>Output Real : tensor([[1.]], grad_fn=&lt;SigmoidBackward0&gt;) | Output Random : tensor([[6.1383e-09]], grad_fn=&lt;SigmoidBackward0&gt;)
+
+Output Real : tensor([[1.]], grad_fn=&lt;SigmoidBackward0&gt;) | Output Random : tensor([[2.8185e-08]], grad_fn=&lt;SigmoidBackward0&gt;)
+
+Output Real : tensor([[1.]], grad_fn=&lt;SigmoidBackward0&gt;) | Output Random : tensor([[3.4011e-08]], grad_fn=&lt;SigmoidBackward0&gt;)
+
+Output Real : tensor([[1.]], grad_fn=&lt;SigmoidBackward0&gt;) | Output Random : tensor([[1.2507e-08]], grad_fn=&lt;SigmoidBackward0&gt;)
+</code></pre>
+<p>Real data를 넣었을 때는 1에 수렴하고, Fake data를 넣었을 때는 0에 수렴하는 것을 볼 수 있습니다.</p>
+<h2><strong>5. MNIST 생성기</strong></h2>
+<p>생성기는 판별기의 역순입니다. 입력이 출력이 되고, 출력이 입력이 됩니다.</p>
+<p>대신, 판별기는 True/False 를 구분하기 위해 최종 출력이 1로 고정되어있지만 생성기는 100 크기의 1-D Random Vector를 입력으로 받습니다.</p>
+<p>우선, 1개 값을 입력으로 하는 Generator 모델을 만들어보겠습니다. (생성기의 출력이 1 크기이므로)</p>
+<p>• Generator</p>
+<pre><code>class Generator(nn.Module):
+    def __init__(self):
+        super(Generator, self).__init__()
+
+        self.linear1 = nn.Linear(1, 128)
+        self.linear2 = nn.Linear(128, 256)
+        self.linear3 = nn.Linear(256, 512)
+        self.linear4 = nn.Linear(512, 784)
+        self.relu = nn.ReLU()
+        self.tanh = nn.Tanh()
+    
+    def forward(self, x):
+        x = self.linear1(x)
+        x = self.relu(x)
+        x = self.linear2(x)
+        x = self.relu(x)
+        x = self.linear3(x)
+        x = self.relu(x)
+        x = self.linear4(x)
+        x = self.tanh(x)
+
+        return x
+</code></pre>
+<p>생성기의 목표는 다음과 같습니다.</p>
+<p>• Discriminator 를 속일 수 있는 “진짜같은” 이미지를 생성해야 합니다.</p>
+<p>• 하나의 이미지 타입(ex. 숫자 5)만 생성해서는 안됩니다.</p>
+<p>• 어떠한 입력은 어떠한 출력을 내뱉어야 합니다. 예를 들어, 0.1을 넣었을 때는 9라는 숫자가 생성되고, 0.3을 넣었을 때는 7이라는 숫자가 생성되어야 합니다.</p>
+<p>여기서 2번째 요소의 경우에, 크기 1의 무작위 값을 다르게 준다면 가능할 것입니다.</p>
+<p>네트워크에 어떤 행위가 있는지는 잘 모르더라도, 어떠한 값 $n$ 을 Generator에 해당하는 $G$ 함수를 거쳤을 때 입력 값에 따라 다른 결과가 나올 것이라고는 예측할 수 있습니다.</p>
+<p>일단, 위 Generator 클래스가 정상적으로 random한 이미지를 생성하는지 확인해봐야 합니다.</p>
+<pre><code>g = Generator()
+
+output = g.forward(generate_random(1, 1))
+img = output.detach().numpy().reshape(28, 28)
+plt.imshow(img, interpolation='none', cmap='Blues')
+plt.show()
+</code></pre>
+<p>• 결과</p>
+<figure><img src="/media/691e4b859d5171e6cb9e6f.png"/><figcaption></figcaption></figure>
+<p>Generator가 random한 패턴의 이미지를 잘 생성하는 것을 확인할 수 있습니다.</p>
+<h2><strong>6. GAN 훈련하기</strong></h2>
+<p>우리는 지금까지 Discriminator 구현 &amp; 테스트, Generator 구현 &amp; 테스트 를 해보았습니다.</p>
+<p>이제 이를 이용해서 GAN 학습을 진행해보겠습니다.</p>
+<p>학습과 추가적으로 Discriminator loss, generator loss, 그리고 Generator test 결과 이미지를 볼 수 있도록 했습니다.</p>
+<p>(대상 데이터는 0~9 까지의 모든 손 글씨 이미지 데이터입니다.)</p>
+<pre><code>import yaml
+import os
+import sys
+import time
+import numpy as np
+from glob import glob
+from math import log
+from utils import *
+import torch
+from torch.utils.data import Dataset
+import numpy as np
+from PIL import Image
+from torchvision import transforms 
+import torch
+from random import shuffle
+from torch import nn
+from torch.utils.data import DataLoader
+from torchvision.utils import save_image
+
+from models import Discriminator, Generator
+from custom import CustomDataset
+from matplotlib import pyplot as plt
+from tqdm import tqdm
+import pandas
+
+
+def get_losses_graph(x, y:list, labels=[], savename=''):
+    plt.figure(dpi=300, figsize=(24, 8))
+
+    color = ['b', 'g', 'r', 'c', 'm', 'y', 'k', 'w']
+    _handles = []
+
+    for i, _y in enumerate(y):
+        ret, = plt.plot(x, _y, color[i], label=labels[i])
+        _handles.append(ret)
+
+    plt.xlabel('Epochs')
+    plt.ylabel('Losses')
+
+    plt.legend(handles=_handles, bbox_to_anchor=(0, -0.3), loc='lower left')
+
+    plt.title("Loss Graph")
+    plt.savefig(f"losses_{savename}.png" if savename != '' else "losses.png", format="png", bbox_inches="tight")
+
+def generate_random(batch_size, depth):
+    random_data = np.random.normal(size=[batch_size, depth]).astype(np.float32)
+    random_data = torch.from_numpy(random_data)
+    return random_data
+    
+def read_inference_images(imagelist:list):
+    ret = []
+    img_size = [28, 28]
+
+    for imgname in imagelist:
+        img = Image.open(imgname).convert('L')
+        img = img.resize(img_size)
+        img = np.array(img).astype(np.float32)
+        img = img / 255.0
+        img = torch.from_numpy(img)
+        img = img.unsqueeze(0)
+        tensor = img.reshape([-1, img_size[0] * img_size[1]])
+
+        ret.append(tensor)
+
+    return ret
+
+if __name__ == "__main__":
+    with open("config.yaml", 'r') as config:
+        config = yaml.load(config, Loader=yaml.FullLoader)
+
+    batch_size = config['TRAIN']['batch_size']
+
+    d = Discriminator()
+    g = Generator()
+
+    datapath = config['DATASET']['path']
+    imgfiles = glob(os.path.join(datapath, "*.png"), recursive=True)
+
+    dataset = CustomDataset(datapack=imgfiles, img_size=config['DATASET']['img_size'])
+    dataloader = DataLoader(dataset=dataset, batch_size=batch_size, drop_last=True)
+
+    criterion = nn.BCELoss()    # Binary Cross Entropy Loss (h(x), y)
+
+    d_optimizer = torch.optim.Adam(d.parameters(), lr=float(config['TRAIN']['lr']))
+    g_optimizer = torch.optim.Adam(g.parameters(), lr=float(config['TRAIN']['lr']))
+
+    train_d_loss, train_g_loss = [], []
+
+    for step, data in tqdm(enumerate(dataloader), total=len(dataloader)):
+        data = data.reshape([batch_size, -1])
+        d_output = d(data)
+
+        true_target = torch.ones(batch_size, 1)      # True  = 1
+        fake_target = torch.zeros(batch_size, 1)     # False = 0
+
+        d_loss = criterion(d_output, true_target) + criterion(d(g.forward(generate_random(batch_size, 1))), fake_target)
+        d_optimizer.zero_grad()
+        d_loss.backward()
+        d_optimizer.step()
+
+        g_loss = criterion(d(g(generate_random(batch_size, 1))), true_target)
+        g_optimizer.zero_grad()
+        g_loss.backward()
+        g_optimizer.step()
+
+        d_loss = d_loss.detach().cpu().numpy()
+        g_loss = g_loss.detach().cpu().numpy()
+
+        train_d_loss.append(d_loss)
+        train_g_loss.append(g_loss)
+    
+    d_losses = get_losses_graph(x=[x for x in range(len(train_d_loss))], y=[train_d_loss], labels='D Loss', savename='D_loss')
+    g_losses = get_losses_graph(x=[x for x in range(len(train_g_loss))], y=[train_g_loss], labels='G Loss', savename='G_loss')
+
+    plt.figure(dpi=300)
+    f, axarr = plt.subplots(2, 3, figsize=(16, 8))
+    for i in range(2):
+        for j in range(3):
+            output = g.forward(generate_random(1, 1))
+            img = output.detach().numpy().reshape(28, 28)
+            axarr[i, j].imshow(img, interpolation='none', cmap='Blues')
+
+    plt.show()
+</code></pre>
+<p>우선, Discriminator 와 Generator의 Loss 변화를 살펴보면 다음과 같습니다.</p>
+<figure><img src="/media/1db0dc0fbcfd67cef2f07d.png"/><figcaption>Discriminator LossALT</figcaption></figure>
+<figure><img src="/media/cb6bf2dfe335d1e01d81c6.png"/><figcaption>Generator LossALT</figcaption></figure>
+<p>추세를 살펴 본다면</p>
+<p>• Discriminator Loss 는 처음에는 상승하지만, 이내 쭉 0과 유사하게 유지합니다.</p>
+<p>• Generator Loss 는 처음에는 살짝 감소하지만, 그 이후에는 Discriminator 에 밀리는 모습을 보입니다.</p>
+<p>그리고, 추가적으로 학습이 완료된 Generator에 랜덤한 값을 집어넣은 결과는 다음과 같습니다.</p>
+<figure><img src="/media/5604321e8582e9b4137232.png"/><figcaption></figcaption></figure>
+<p>뭔가, 위에서와 같이 무작위의 결과가 나오기보다는 어떠한 패턴이 보이기는 하지만, 다양하다고 볼 수는 없습니다.</p>

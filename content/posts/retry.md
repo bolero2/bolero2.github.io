@@ -1,4 +1,4 @@
-{"title":"Timeout이 나서 다시 요청했는데, 왜 2번 저장될까?","date":"2026-12-21","category":"Dev"}
+{"title": "Timeout이 나서 다시 요청했는데, 왜 2번 저장될까?", "date": "2026-12-21", "category": "Dev", "topic": "백엔드/API 설계"}
 ## 0. Intro
 
 Python에서 requests를 사용하여 서버에 이미지 한 장을 올린다고 하자.

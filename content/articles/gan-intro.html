@@ -1,0 +1,58 @@
+{"title": "1시간만에 GAN 완전 정복하기", "date": "2022-10-07", "category": "ML", "source": "학습 기록", "path": "/posts/gan-intro/", "topic": "생성 모델/GAN"}
+<h2><strong>1. GAN Theory</strong></h2>
+<p>💡Youtube</p>
+<p><a href="https://www.youtube.com/watch?v=odpjk7_tGY0">1시간만에 GAN(Generative Adversarial Network) 완전 정복하기</a></p>
+<p>GAN = Unsupervised Learning</p>
+<p>Discriminative Model이 Supervised Learning 쪽이다.</p>
+<p>그러면, GAN은? Unsupervised Learning인데? → Generative Model : 데이터의 분포를 학습함.</p>
+<p>확률 분포, 확률 밀도.</p>
+<p><a href="https://ko.wikipedia.org/wiki/%ED%99%95%EB%A5%A0_%EB%B0%80%EB%8F%84_%ED%95%A8%EC%88%98">확률 밀도 함수 - 위키백과, 우리 모두의 백과사전</a></p>
+<p>학습 데이터의 확률 분포를 근사하게(approximately) 따라하는 것이 Generative model의 목표이다.</p>
+<p>두 범주의 확률 분포의 차이를 줄이는 것이 목표.</p>
+<p>GAN = Discriminative Model + Generative Model(training target model)</p>
+<figure><img src="/media/27f5e318bb8f1bf90e16a4.png"/><figcaption></figcaption></figure>
+<p>소스코드</p>
+<pre><code>import torch
+import torch.nn as nn
+
+D = nn.Sequential(
+    nn.Linear(784, 128),    # Generative model의 결과물인 784의 벡터(28*28)가 입력임
+    nn.ReLU(),
+    nn.Linear(128, 1),      # 0(가짜) 인지, 1(진짜) 인지 Binary Classification 타겟임.
+    nn.Sigmoid()
+)
+
+G = nn.Sequential(
+    nn.Linear(100, 128),    # 길이 100 짜리 벡터(Latent=Random vector) 가 입력임.
+    nn.ReLU(),
+    nn.Linear(128, 784),
+    nn.Tanh()               # 이미지를 -1 ~ +1 사이로 normalization. 
+                            # 이것도 학습되니까 굳이 안해도된다?
+)
+
+criterion = nn.BCELoss()    # Binary Cross Entropy Loss (h(x), y)
+# -y * logh(x) - ( 1 - y ) * log(1 - h(x))
+
+# 두 모델이 충돌하기 때문에, optimizer를 따로 구현함.
+d_optimizer = torch.optim.Adam(D.parameters(), lr=0.01)
+g_optimizer = torch.optim.Adam(G.parameters(), lr=0.01)
+
+# x is a tensor of shape (batch_size, 784)
+# z is a tensor of shape (batch_size, 100=latent)
+
+while True:
+    # Training D model
+    loss = criterion(D(x), 1) + criterion(D(G(z)), 0)
+    # 앞에 term은 1이 나와야 됌. (진짜인줄로 알아야 하니까)
+    # 뒤에 term은 0이 나와야 함. (log 1 - D(G(z)) 에서 0이어야 최대값이니까)
+    loss.backward()         # 모든 가중치에 대해 gradient 계산 들어감.
+    d_optimizer.step()      # gradient descent 학습 부분임.
+
+    # training G model
+    loss = criterion(D(G(z)), 1)
+    loss.backward()
+    g_optimizer.step()      # G model에 대해서만 학습하게끔.
+</code></pre>
+<p>💡sample code : <a href="https://github.com/yunjey/pytorch-tutorial">https://github.com/yunjey/pytorch-tutorial</a></p>
+<h2><strong>2. DCGAN</strong></h2>
+<figure><img src="/media/01d6f638d09aad0e966aab.png"/><figcaption></figcaption></figure>

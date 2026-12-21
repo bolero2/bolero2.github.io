@@ -1,4 +1,4 @@
-{"title":"Claude Code로 작업하던 것을 Codex에서 이어서 하려면?","date":"2026-12-21","category":"Agents","series":"Agent Project Kit","order":1}
+{"title": "Claude Code로 작업하던 것을 Codex에서 이어서 하려면?", "date": "2026-12-21", "category": "Agents", "series": "Agent Project Kit", "order": 1, "topic": "개발 도구/세션 인수인계"}
 ## 0. Intro
 
 Claude Code로 개발하다가 중간에 Codex로 넘어가서 작업을 해야할 경우가 있다.

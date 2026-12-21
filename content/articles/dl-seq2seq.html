@@ -1,0 +1,356 @@
+{"title": "밑바닥부터 시작하는 딥러닝 2권 : [7장] RNN을 사용한 문장 생성 - 코드 구현", "date": "2022-11-24", "category": "ML", "source": "학습 기록", "series": "밑바닥부터 시작하는 딥러닝", "order": 18, "path": "/posts/dl-seq2seq/", "topic": "자연어 처리/Seq2seq"}
+<h2><strong>7.3 seq2seq 구현</strong></h2>
+<p>seq2seq 모델은 Encoder RNN 과 Decoder RNN을 합친 신경망입니다.</p>
+<h3><strong>7.3.1 Encoder 클래스</strong></h3>
+<p>Encoder 클래스는 다음 그림처럼 문자열을 받아서 벡터 $h$로 변환해줍니다.</p>
+<figure><img src="/media/14af85aed3ea967ce86f10.png"/><figcaption></figcaption></figure>
+<p>Encoder 클래스는 Embedding 계층과 LSTM 계층으로 구성됩니다.</p>
+<p>• Embedding 계층 : 문자 ID → 문자 Vector</p>
+<p>• LSTM 계층 : 문자 Vector → Hidden State $h$​</p>
+<p>이를 우리가 앞에서 구현한 Time LSTM으로 표현하면 다음 그림처럼 됩니다.</p>
+<figure><img src="/media/fe8d6b32f73335f644f8e3.png"/><figcaption></figcaption></figure>
+<p>그리고 이를 하나의 모듈로 압축하면</p>
+<figure><img src="/media/643b675f2919f8b5833c58.png"/><figcaption></figcaption></figure>
+<p>로 표현이 가능합니다.</p>
+<p>Encoder 계층을 python 코드로 표현하면 다음과 같습니다:</p>
+<pre><code>import sys
+sys.path.append('..')
+from common.time_layers import *
+from common.base_model import BaseModel
+
+
+class Encoder:
+    def __init__(self, vocab_size, wordvec_size, hidden_size):
+				"""
+				vocab_size : 어휘 수
+				wordvec_size : 문자 벡터의 차원 수
+				hidden_size : LSTM 계층의 은닉 상태 벡터의 차원 수
+				"""
+
+        V, D, H = vocab_size, wordvec_size, hidden_size
+        rn = np.random.randn
+
+        embed_W = (rn(V, D) / 100).astype('f')
+        lstm_Wx = (rn(D, 4 * H) / np.sqrt(D)).astype('f')
+        lstm_Wh = (rn(H, 4 * H) / np.sqrt(H)).astype('f')
+        lstm_b = np.zeros(4 * H).astype('f')
+
+        self.embed = TimeEmbedding(embed_W)
+        self.lstm = TimeLSTM(lstm_Wx, lstm_Wh, lstm_b, stateful=False)
+
+        self.params = self.embed.params + self.lstm.params
+        self.grads = self.embed.grads + self.lstm.grads
+        self.hs = None
+
+    def forward(self, xs):
+        xs = self.embed.forward(xs)
+        hs = self.lstm.forward(xs)
+        self.hs = hs
+        return hs[:, -1, :]
+
+    def backward(self, dh):
+        dhs = np.zeros_like(self.hs)
+        dhs[:, -1, :] = dh
+
+        dout = self.lstm.backward(dhs)
+        dout = self.embed.backward(dout)
+        return dout
+</code></pre>
+<h3><strong>7.3.2 Decoder 클래스</strong></h3>
+<p>앞에서 Encoder 클래스의 출력으로 은닉 상태 $h$ 를 내보내주었습니다.</p>
+<p>Decoder 클래스는 이 $h$ 를 받아서 다른 문자열로 내보내줍니다.</p>
+<figure><img src="/media/0851cefaaf43b1cf382070.png"/><figcaption></figcaption></figure>
+<p>Decoder 역시 Encoder 처럼 LSTM 계층을 사용합니다.</p>
+<figure><img src="/media/87235c5d0631ddba8bc1dc.png"/><figcaption></figcaption></figure>
+<blockquote>이전 Encoder 에서는 _ 없이 “5 7 + 5”를 그대로 넣어주었지만, <br/>Decoder 층에서는 “학습 시에” _ 를 넣고 문자를 하나 샘플링하여 그 문자를 다음의 입력으로 사용하게 됩니다.</blockquote>
+<p>💡 7.1 장에서 학습이 아닌 단어를 생성할 때는 Softmax로 샘플링을 수행함으로써 확률에 따라 생성되는 문장이 달라졌지만, 이번에는 “57 + 5”라는 덧셈식이므로 Softmax 대신 Affine layer를 넣어서 결정적으로 단어를 선택하게 해줍니다.</p>
+<p>위의 내용들을 바탕으로해서, Decoder가 문장을 만드는 순서를 다음 그림처럼 나타낼 수 있습니다.</p>
+<figure><img src="/media/2c925cb03562eb354f86f3.png"/><figcaption>Softmax 대신 Affine layer와 argmax를 통해 가장 큰 값을 가져오도록 합니다.ALT</figcaption></figure>
+<p>위에서 Decoder 학습 시에는 Softmax 를 사용하였지만, 추론(단어 생성) 시에는 Affine layer + argmax의 조합을 사용하였습니다.</p>
+<p>그러므로, 다시 말해서, Decoder 모듈은 Time Softmax 이전까지라고 볼 수 있습니다.</p>
+<figure><img src="/media/c65359630c2475ccb5c772.png"/><figcaption></figcaption></figure>
+<p>Decoder 클래스는 다음과 같이 구현할 수 있습니다:</p>
+<pre><code>class Decoder:
+    def __init__(self, vocab_size, wordvec_size, hidden_size):
+        V, D, H = vocab_size, wordvec_size, hidden_size
+        rn = np.random.randn
+
+        embed_W = (rn(V, D) / 100).astype('f')
+        lstm_Wx = (rn(D, 4 * H) / np.sqrt(D)).astype('f')
+        lstm_Wh = (rn(H, 4 * H) / np.sqrt(H)).astype('f')
+        lstm_b = np.zeros(4 * H).astype('f')
+        affine_W = (rn(H, V) / np.sqrt(H)).astype('f')
+        affine_b = np.zeros(V).astype('f')
+
+        self.embed = TimeEmbedding(embed_W)
+        self.lstm = TimeLSTM(lstm_Wx, lstm_Wh, lstm_b, stateful=True)
+        self.affine = TimeAffine(affine_W, affine_b)
+
+        self.params, self.grads = [], []
+        for layer in (self.embed, self.lstm, self.affine):
+            self.params += layer.params
+            self.grads += layer.grads
+
+    def forward(self, xs, h):
+        self.lstm.set_state(h)
+
+        out = self.embed.forward(xs)
+        out = self.lstm.forward(out)
+        score = self.affine.forward(out)
+        return score
+
+    def backward(self, dscore):
+        dout = self.affine.backward(dscore)
+        dout = self.lstm.backward(dout)
+        dout = self.embed.backward(dout)
+        dh = self.lstm.dh
+        return dh
+</code></pre>
+<p>추가적으로, 문장 생성을 담당하는 generate() 함수도 살펴보겠습니다.</p>
+<pre><code>def generate(self, h, start_id, sample_size):
+        sampled = []
+        sample_id = start_id
+        self.lstm.set_state(h)
+
+        for _ in range(sample_size):
+            x = np.array(sample_id).reshape((1, 1))
+            out = self.embed.forward(x)
+            out = self.lstm.forward(out)
+            score = self.affine.forward(out)
+
+            sample_id = np.argmax(score.flatten())
+            sampled.append(int(sample_id))
+
+        return sampled
+</code></pre>
+<p>우리가 위에서 얘기한 것처럼, argmax를 통해 가장 큰 id(=index)를 가져올 수 있습니다.</p>
+<h3><strong>7.3.3 seq2seq 클래스</strong></h3>
+<p>Seq2seq 클래스는 Encoder 클래스와 Decoder 클래스를 연결하고, Time Softmax with Loss 계층을 이용해 손실 값을 계산합니다.</p>
+<pre><code>class Seq2seq(BaseModel):
+    def __init__(self, vocab_size, wordvec_size, hidden_size):
+        V, D, H = vocab_size, wordvec_size, hidden_size
+        self.encoder = Encoder(V, D, H)
+        self.decoder = Decoder(V, D, H)
+        self.softmax = TimeSoftmaxWithLoss()
+
+        self.params = self.encoder.params + self.decoder.params
+        self.grads = self.encoder.grads + self.decoder.grads
+
+    def forward(self, xs, ts):
+        decoder_xs, decoder_ts = ts[:, :-1], ts[:, 1:]
+
+        h = self.encoder.forward(xs)
+        score = self.decoder.forward(decoder_xs, h)
+        loss = self.softmax.forward(score, decoder_ts)
+        return loss
+
+    def backward(self, dout=1):
+        dout = self.softmax.backward(dout)
+        dh = self.decoder.backward(dout)
+        dout = self.encoder.backward(dh)
+        return dout
+
+    def generate(self, xs, start_id, sample_size):
+        h = self.encoder.forward(xs)
+        sampled = self.decoder.generate(h, start_id, sample_size)
+        return sampled
+</code></pre>
+<h3><strong>7.3.4 seq2seq 평가</strong></h3>
+<p>seq2seq 학습은 기본적인 신경망의 학습과 같은 흐름으로 이루어집니다.</p>
+<p>• 미니배치 선택</p>
+<p>• 기울기 계산</p>
+<p>• 매개변수 갱신</p>
+<p>위의 규칙을 적용하여 seq2seq 신경망의 학습 코드는 다음처럼 구성할 수 있습니다:</p>
+<pre><code>import sys
+sys.path.append('..')
+import numpy as np
+import matplotlib.pyplot as plt
+from dataset import sequence
+from common.optimizer import Adam
+from common.trainer import Trainer
+from common.util import eval_seq2seq
+from seq2seq import Seq2seq
+from peeky_seq2seq import PeekySeq2seq
+
+
+# 데이터셋 읽기
+(x_train, t_train), (x_test, t_test) = sequence.load_data('addition.txt')
+char_to_id, id_to_char = sequence.get_vocab()
+
+# 하이퍼파라미터 설정
+vocab_size = len(char_to_id)
+wordvec_size = 16
+hideen_size = 128
+batch_size = 128
+max_epoch = 25
+max_grad = 5.0
+
+model = Seq2seq(vocab_size, wordvec_size, hideen_size)
+optimizer = Adam()
+trainer = Trainer(model, optimizer)
+
+acc_list = []
+for epoch in range(max_epoch):
+    trainer.fit(x_train, t_train, max_epoch=1,
+                batch_size=batch_size, max_grad=max_grad)
+
+    correct_num = 0
+    for i in range(len(x_test)):
+        question, correct = x_test[[i]], t_test[[i]]
+        verbose = i &lt; 10
+        correct_num += eval_seq2seq(model, question, correct,
+                                    id_to_char, verbose, is_reverse)
+
+    acc = float(correct_num) / len(x_test)
+    acc_list.append(acc)
+    print('검증 정확도 %.3f%%' % (acc * 100))
+</code></pre>
+<p>학습이 잘 되고 있는지는 Accuracy를 통해 살펴보려고 합니다.</p>
+<p>초기의 학습에서는 아래 그림처럼 정답을 잘 맞추지 못합니다.</p>
+<figure><img src="/media/04cad6b0525a1161d00d8a.png"/><figcaption></figcaption></figure>
+<p>하지만 시간이 지나게 되면, 정답률이 다음 그래프처럼 올라갑니다.</p>
+<figure><img src="/media/c6f5165992318001775329.png"/><figcaption></figcaption></figure>
+<h2><strong>7.4 Seq2seq 개선</strong></h2>
+<p>이번 절에서는 학습 ‘속도’를 개선하는 2가지 방법에 대해서 알아보려고 합니다.</p>
+<p>• 입력 데이터 반전(Reverse)</p>
+<p>• 엿보기(Peeky)</p>
+<h3><strong>7.4.1 입력 데이터 반전(Reverse)</strong></h3>
+<p>입력 데이터 반전 기법은 단순합니다.</p>
+<figure><img src="/media/ba4a743e9531a46c62f4e6.png"/><figcaption></figcaption></figure>
+<p>위 그림처럼, 단순히 역방향으로 입력 데이터를 변경해주면 됩니다.</p>
+<pre><code>x_train, x_test = x_train[:, ::-1], x_test[:, ::-1]
+</code></pre>
+<p>이 경우에서는 많은 경우에 학습 진행이 빨라져서 최종 정확도가 좋아진다고 합니다.</p>
+<p>직관적으로는 “기울기 전파가 원활해지기 때문에” 학습이 잘 된다고 합니다.</p>
+<p>예를 들어, “나는 사과를 먹고싶다.” 라는 단어를 “I want to eat a apple.” 로 학습시키고자 한다면, </p>
+<p>“나” 라는 단어 자체가 “I” 라는 출력 단어와 매치되려면 “사과를”, “먹고싶다”, “.” 노드를 반드시 지나야 합니다.</p>
+<p>그래서 입력 문장 순서를 바꿔서 “.먹고싶다 사과를 나는” 으로 바꾸면, “나는”의 위치와 “I”의 위치가 가까워지기 떄문에 기울기 전파가 확실하고 원활해진다고 생각할 수 있습니다.</p>
+<blockquote>“.먹고싶다 사과를 나는” ↔ ”I want to eat a apple.”</blockquote>
+<figure><img src="/media/6ac28f8cee45f7d05679b3.png"/><figcaption></figcaption></figure>
+<p>눈에 띄는 상승곡선을 볼 수 있습니다!</p>
+<h3><strong>7.4.2 엿보기(Peeky)</strong></h3>
+<p>우리가 Encoder 에서 나온 출력 $h$, hidden state 벡터는 Decoder의 입력으로 들어갈 때 최초 처음의 LSTM 모듈에만 사용됩니다.</p>
+<figure><img src="/media/07c36746d9739bb363d854.png"/><figcaption></figcaption></figure>
+<p>이 hidden state vector를 다른 LSTM 모듈도 사용하고자 합니다.</p>
+<figure><img src="/media/92768f8b36b21789dcd480.png"/><figcaption></figcaption></figure>
+<p>이렇게 되면, LSTM Layer 와 Affine Layer에 2개의 입력이 들어오게 됩니다.</p>
+<p>이 경우에서, 입력을 Concatenate 하여 Layer에 통과시켜줄 수 있습니다.</p>
+<figure><img src="/media/559883daf9dc26752d4722.png"/><figcaption></figcaption></figure>
+<p>이를 Peeky, 엿보기 기법이라고 하고 이 기법을 추가한 Decoder 를 Peeky Decoder라고 합니다.</p>
+<pre><code>class PeekyDecoder:
+    def __init__(self, vocab_size, wordvec_size, hidden_size):
+        V, D, H = vocab_size, wordvec_size, hidden_size
+        rn = np.random.randn
+
+        embed_W = (rn(V, D) / 100).astype('f')
+        lstm_Wx = (rn(H + D, 4 * H) / np.sqrt(H + D)).astype('f')
+        lstm_Wh = (rn(H, 4 * H) / np.sqrt(H)).astype('f')
+        lstm_b = np.zeros(4 * H).astype('f')
+        affine_W = (rn(H + H, V) / np.sqrt(H + H)).astype('f')
+        affine_b = np.zeros(V).astype('f')
+
+        self.embed = TimeEmbedding(embed_W)
+        self.lstm = TimeLSTM(lstm_Wx, lstm_Wh, lstm_b, stateful=True)
+        self.affine = TimeAffine(affine_W, affine_b)
+
+        self.params, self.grads = [], []
+        for layer in (self.embed, self.lstm, self.affine):
+            self.params += layer.params
+            self.grads += layer.grads
+        self.cache = None
+
+    def forward(self, xs, h):
+        N, T = xs.shape
+        N, H = h.shape
+
+        self.lstm.set_state(h)
+
+        out = self.embed.forward(xs)
+        hs = np.repeat(h, T, axis=0).reshape(N, T, H)
+        out = np.concatenate((hs, out), axis=2)
+
+        out = self.lstm.forward(out)
+        out = np.concatenate((hs, out), axis=2)
+
+        score = self.affine.forward(out)
+        self.cache = H
+        return score
+
+    def backward(self, dscore):
+        H = self.cache
+
+        dout = self.affine.backward(dscore)
+        dout, dhs0 = dout[:, :, H:], dout[:, :, :H]
+        dout = self.lstm.backward(dout)
+        dembed, dhs1 = dout[:, :, H:], dout[:, :, :H]
+        self.embed.backward(dembed)
+
+        dhs = dhs0 + dhs1
+        dh = self.lstm.dh + np.sum(dhs, axis=1)
+        return dh
+
+    def generate(self, h, start_id, sample_size):
+        sampled = []
+        char_id = start_id
+        self.lstm.set_state(h)
+
+        H = h.shape[1]
+        peeky_h = h.reshape(1, 1, H)
+        for _ in range(sample_size):
+            x = np.array([char_id]).reshape((1, 1))
+            out = self.embed.forward(x)
+
+            out = np.concatenate((peeky_h, out), axis=2)
+            out = self.lstm.forward(out)
+            out = np.concatenate((peeky_h, out), axis=2)
+            score = self.affine.forward(out)
+
+            char_id = np.argmax(score.flatten())
+            sampled.append(char_id)
+
+        return sampled
+
+class PeekySeq2seq(Seq2seq):
+    def __init__(self, vocab_size, wordvec_size, hidden_size):
+        V, D, H = vocab_size, wordvec_size, hidden_size
+        self.encoder = Encoder(V, D, H)
+        self.decoder = PeekyDecoder(V, D, H)
+        self.softmax = TimeSoftmaxWithLoss()
+
+        self.params = self.encoder.params + self.decoder.params
+        self.grads = self.encoder.grads + self.decoder.grads
+</code></pre>
+<p>모델 호출 시에 클래스를 변경하여 호출해주면 됩니다.</p>
+<pre><code>model = PeekySeq2seq(vocab_size, wordvec_size, hideen_size)
+</code></pre>
+<p>Peeky Decoder를 사용하면 다음과 같은 성능을 보여줍니다:</p>
+<figure><img src="/media/e2a840aa113b996868e6d6.png"/><figcaption></figcaption></figure>
+<p>입력 문장을 반전시키는 Reverse 기법과, Encoder의 정보를 널리 퍼뜨리는 Peeky 기법을 합치면 드라마틱한 성능 향상을 가져올 수 있습니다.</p>
+<h2><strong>7.5 seq2seq를 이용하는 애플리케이션</strong></h2>
+<p>seq2seq는 시계열 데이터를 또 다른 시계열 데이터로 변환해주는 역할을 합니다.</p>
+<p>이 신경망은 다음과 같은 분야에서 사용됩니다.</p>
+<p>• 기계 번역</p>
+<p>• 자동 요약</p>
+<p>• 질의응답</p>
+<p>• 메일 자동 응답</p>
+<h3><strong>7.5.1 챗봇</strong></h3>
+<p>챗봇은 사람과 컴퓨터가 텍스트로 대화를 나누는 프로그램입니다.</p>
+<p>대화라는 것은 상대의 말과 자신의 말로 구성되기 때문에 상대의 말을 자신의 말로 변환하는 문제로 볼 수 있습니다. 즉, 대화의 텍스트 데이터가 준비되면 그것으로 seq2seq 를 학습시킬 수 있습니다.</p>
+<figure><img src="/media/d10e82d7c919e67479c9a7.png"/><figcaption></figcaption></figure>
+<h3><strong>7.5.2 알고리즘 학습</strong></h3>
+<p>소스 코드 역시 문자로 쓰여진 시계열 데이터입니다.</p>
+<p>즉, 소스 코드를 시계열 데이터로 받아서 또 다른 시계열 데이터(=정답)로 내보낼 수 있습니다.</p>
+<figure><img src="/media/8356ac3df97d6c2b6da394.png"/><figcaption></figcaption></figure>
+<h3><strong>7.5.3 이미지 캡셔닝</strong></h3>
+<p>이미지 캡셔닝은 이미지를 문장으로 변환해줍니다.</p>
+<figure><img src="/media/fb4f42860387b3a5e5660a.png"/><figcaption></figcaption></figure>
+<p>우리가 앞에서 살펴본 Encoder는 시계열 데이터를 받아서 hidden state $h$ 로 내보냈지만,</p>
+<p>이미지 캡셔닝 분야에서는 Encoder 대신 CNN 이 들어갑니다.</p>
+<p>im2txt 라는 모델은 이미지 캡셔닝 분야의 모델입니다. 이를 활용한 결과물들 입니다.</p>
+<figure><img src="/media/1560fc8f1399969ec88af1.png"/><figcaption></figcaption></figure>
+<h2><strong>7.6 정리</strong></h2>
+<p>이번 장에서는 seq2seq 모델의 구성인 Encoder와 Decoder에 대해서 살펴보고, 각각의 클래스를 구현함으로써 seq2seq 모델을 완성시켰습니다.</p>
+<p>또한, seq2seq 개선을 위한 2가지 아이디어:</p>
+<p>• Reverse</p>
+<p>• Peeky</p>
+<p>에 대해서 살펴보았습니다.</p>

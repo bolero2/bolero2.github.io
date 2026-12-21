@@ -1,4 +1,4 @@
-{"title": "Semantic Segmentation에서 Label Image 생성하기", "date": "2022-10-07", "category": "ML", "source": "Notion", "url": "https://bolero2.notion.site/Semantic-Segmentation-Label-Image-cbc97b2281a84b5db3c6e768fdb041bc"}
+{"title": "Semantic Segmentation에서 Label Image 생성하기", "date": "2022-10-07", "category": "ML", "source": "학습 기록", "path": "/posts/notion-cbc97b2281/", "topic": "Computer Vision/Segmentation", "editions": ["2022-09-27-deep-learning-Semantic-Segmentation-Create-Label-Image"]}
 <h2><strong>0. Intro</strong></h2>
 <p>Semantic Segmentation Task를 학습하는데는 2가지 데이터가 필요합니다:<br/>(Input) X Data : 학습할 Image dataset<br/>(Input) Y Data : 학습할 Image에 대응되는 Color Map Image file</p>
 <p>특히, Y Data 의 경우에 “JPG” 포맷이 아닌 “PNG” 포맷을 사용하게 됩니다.</p>
@@ -13,30 +13,31 @@
 import torch.nn as nn
 
 class SegmentationLosses(object):
-def __init__(self, weight=None, batch_average=True, ignore_index=255, cuda=False):
+    def __init__(self, weight=None, batch_average=True, ignore_index=255, cuda=False):
         self.ignore_index = ignore_index
         self.weight = weight
         self.batch_average = batch_average
         self.cuda = cuda
 
     def build_loss(self, mode='ce'):
-"""Choices: ['ce' or 'focal']"""
-if mode == 'ce':
-return self.CrossEntropyLoss
+        """Choices: ['ce' or 'focal']"""
+        if mode == 'ce':
+            return self.CrossEntropyLoss
         elif mode == 'focal':
-return self.FocalLoss
+            return self.FocalLoss
         else:
-raise NotImplementedError
+            raise NotImplementedError
 
     def CrossEntropyLoss(self, logit, target):
         n, c, h, w = logit.size()
         criterion = nn.CrossEntropyLoss(weight=self.weight, ignore_index=self.ignore_index,
                                         reduction='mean')
-if self.cuda:
+        if self.cuda:
             criterion = criterion.cuda()
 
         loss = criterion(logit, target.long())
-if self.batch_average:
+
+        if self.batch_average:
             loss /= n
 
         return loss
@@ -45,12 +46,12 @@ if self.batch_average:
         n, c, h, w = logit.size()
         criterion = nn.CrossEntropyLoss(weight=self.weight, ignore_index=self.ignore_index,
                                         reduction='mean')
-if self.cuda:
+        if self.cuda:
             criterion = criterion.cuda()
 
         logpt = -criterion(logit, target.long())
         pt = torch.exp(logpt)
-if alpha is not None:
+        if alpha is not None:
             logpt *= alpha
         loss = -((1 - pt) ** gamma) * logpt
 
@@ -104,16 +105,18 @@ if alpha is not None:
 <pre><code>import numpy as np
 
 def make_colormap(num=256):
-def bit_get(val, idx):
-return (val &gt;&gt; idx) &amp; 1
+   def bit_get(val, idx):
+       return (val &gt;&gt; idx) &amp; 1
 
    colormap = np.zeros((num, 3), dtype=int)
    ind = np.arange(num, dtype=int)
-for shift in reversed(list(range(8))):
-for channel in range(3):
+
+   for shift in reversed(list(range(8))):
+       for channel in range(3):
            colormap[:, channel] |= bit_get(ind, channel) &lt;&lt; shift
        ind &gt;&gt;= 3
-return colormap
+
+   return colormap
 
 cmap = make_colormap(256).tolist()
 palette = [value for color in cmap for value in color]
@@ -138,10 +141,12 @@ from PIL import Image
 
 # Image data to save = image_data(numpy.ndarray)
 label_img = np.array(image_data)
+
 # if image array has BGR order
 label_img = cv2.cvtColor(label_img, cv2.COLOR_BGR2RGB)
 # Create an unsigned-int (8bit) empty numpy.ndarray of the same size (shape)
 img_png = np.zeros((label_img.shape[0], label_img.shape[1]), np.uint8)
+
 # Assign index to empty ndarray. Finding pixel location using np.where.
 # If you don't use np.where, you have to run a double for-loop for each row/column.
 for index, val_col in enumerate(cmap):

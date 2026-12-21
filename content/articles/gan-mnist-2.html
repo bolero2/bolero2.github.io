@@ -1,0 +1,266 @@
+{"title": "GAN 첫걸음 : [7장] 손으로 쓴 숫자 훈련 - 2", "date": "2022-12-28", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 3, "path": "/posts/gan-mnist-2/", "topic": "생성 모델/GAN"}
+<h2><strong>7. 모드 붕괴</strong></h2>
+<blockquote>모드 붕괴(Mode Collapse) : Generator 가 동일한, 유사한 형태의 output을 출력하는 것. GAN 학습에서 가장 골치 아픈 문제로 받아들여진다.<br/>(참고 : <a href="http://dl-ai.blogspot.com/2017/08/gan-problems.html">http://dl-ai.blogspot.com/2017/08/gan-problems.htmlhttp://dl-ai.blogspot.com/2017/08/gan-problems.html</a>)</blockquote>
+<p>원래 GAN 학습 이후 Generating 시에는 목표가 있었습니다.</p>
+<p>• Discriminator 를 속일 수 있는 “진짜같은” 이미지를 생성해야 합니다.</p>
+<p>• 하나의 이미지 타입(ex. 숫자 5)만 생성해서는 안됩니다.</p>
+<p>• 어떠한 입력은 어떠한 출력을 내뱉어야 합니다. 예를 들어, 0.1을 넣었을 때는 9라는 숫자가 생성되고, 0.3을 넣었을 때는 7이라는 숫자가 생성되어야 합니다.</p>
+<p>모드 붕괴는 아래 2개를 위반한 것이 됩니다.</p>
+<figure><img src="/media/7c4949e6c02cbd188cff10.png"/><figcaption>모드 붕괴의 예시.ALT</figcaption></figure>
+<p>쉽게 생각해보면, Generator는 Discriminator 라는 판별기를 통과하기 위한 목적을 가지고 “진짜같은” 이미지를 생성하는데, 이 생성하는 방식 자체가 “통과만을 목적으로 하는” 것에 초점을 갖게 된 것입니다.</p>
+<p>즉, 날로 먹으려는 Generator가 되어버린 것입니다.</p>
+<p>하지만 실제 Generator 모델 개발자의 시점에서는 완전 틀린 생성기가 나와버리게 됩니다.</p>
+<p>이 모드 붕괴를 해결하기 위해서 몇 가지 방법들이 존재합니다.</p>
+<h2><strong>8. GAN 훈련 성능 향상하기</strong></h2>
+<p>모드 붕괴를 해결하기 위해서는 다양한 방법이 존재합니다.</p>
+<p>• Loss Function 개선 : MSELoss() → BCELoss()</p>
+<p>• Activation Function 개선 : ReLU() → LeakyReLU()</p>
+<p>• latent space 확장 : random(1) → random(100)</p>
+<p>• Normalization 확장 : nn.LayerNorm or nn.BatchNorm</p>
+<p>이 방법 외에도 모드 붕괴를 해결하기 위해서는 여전히 연구가 진행 중에 있습니다.</p>
+<p>위의 방법들을 적용하여 Discriminator와 Generator 모델의 코드를 수정해야 합니다.</p>
+<pre><code>import torch
+from torch import nn
+
+
+class Discriminator(nn.Module):
+    def __init__(self):
+        super(Discriminator, self).__init__()
+
+        # self.linear1 = nn.Linear(784, 512)
+				self.linear1 = nn.Linear(784, 200)
+        self.norm1 = nn.LayerNorm(200)
+
+#         self.linear2 = nn.Linear(512, 256)
+#         self.norm2 = nn.LayerNorm(256)
+
+#         self.linear3 = nn.Linear(256, 128)
+#         self.norm3 = nn.LayerNorm(128)
+
+#         self.linear4 = nn.Linear(128, 1)
+        self.linear4 = nn.Linear(200, 1)
+
+        self.activation = nn.LeakyReLU(0.02)
+        self.sigmoid = nn.Sigmoid()
+    
+    def forward(self, x):
+        x = self.linear1(x)
+        x = self.activation(x)
+        x = self.norm1(x)
+
+#         x = self.linear2(x)
+#         x = self.activation(x)
+#         x = self.norm2(x)
+
+#         x = self.linear3(x)
+#         x = self.activation(x)
+#         x = self.norm3(x)
+
+        x = self.linear4(x)
+
+        x = self.sigmoid(x)
+
+        return x
+
+
+class Generator(nn.Module):
+    def __init__(self):
+        super(Generator, self).__init__()
+
+        # self.linear1 = nn.Linear(100, 128)
+				self.linear1 = nn.Linear(100, 200)
+        self.norm1 = nn. LayerNorm(200)
+
+#         self.linear2 = nn.Linear(128, 256)
+#         self.norm2 = nn.LayerNorm(256)
+
+#         self.linear3 = nn.Linear(256, 512)
+#         self.norm3 = nn.LayerNorm(512)
+
+# 				self.linear4 = nn.Linear(512, 784)
+        self.linear4 = nn.Linear(200, 784)
+    
+        self.activation = nn.LeakyReLU(0.02)
+        self.tanh = nn.Tanh()
+    
+    def forward(self, x):
+        x = self.linear1(x)
+        x = self.activation(x)
+        x = self.norm1(x)
+
+#         x = self.linear2(x)
+#         x = self.activation(x)
+#         x = self.norm2(x)
+
+#         x = self.linear3(x)
+#         x = self.activation(x)
+#         x = self.norm3(x)
+
+        x = self.linear4(x)
+
+        x = self.tanh(x)
+
+        return x
+</code></pre>
+<p>그리고, train code에서 Loss function을 BCELoss()로, Optimizer 를 Adam Optimizer로 바꿔줍니다.</p>
+<pre><code>criterion = nn.BCELoss()    # Binary Cross Entropy Loss (h(x), y)
+
+d_optimizer = torch.optim.Adam(d.parameters(), lr=float(config['TRAIN']['lr']))
+g_optimizer = torch.optim.Adam(g.parameters(), lr=float(config['TRAIN']['lr']))
+</code></pre>
+<p>마지막으로, 입력을 다르게 해줍니다.</p>
+<p>• Discriminator 에는 실제 이미지와 같이 값을 고르게 넣어줍니다.</p>
+<p>• Generator 에는 표준 정규분포에 맞는 값을 넣어줍니다. (평균=0, 분산=1)</p>
+<p>이를 각각 다른 함수로 선언해줍니다.</p>
+<pre><code>def generate_random_image(batch_size, depth):
+    random_data = np.random.rand(batch_size, depth).astype(np.float32)
+    random_data = torch.from_numpy(random_data)
+    return random_data
+
+def generate_random_seed(batch_size, depth):
+    random_data = np.random.randn(batch_size, depth).astype(np.float32)
+    random_data = torch.from_numpy(random_data)
+    return random_data
+</code></pre>
+<p>generate_random_image 라는 함수는 정규 </p>
+<p>그리고, 원래는 depth=1 이 들어갔지만, 이제는 100이라는 크기로 넣어줄 것입니다.</p>
+<p>또한, Epoch 개념도 넣어서 다중 Epoch로 학습해보겠습니다.</p>
+<p>수정된 전체 학습 코드는 다음과 같습니다:</p>
+<pre><code>import yaml
+import os
+import sys
+import time
+import numpy as np
+from glob import glob
+from math import log
+import torch
+from torch.utils.data import Dataset
+import numpy as np
+from PIL import Image
+from torchvision import transforms 
+import torch
+from random import shuffle
+from torch import nn
+from torch.utils.data import DataLoader
+from torchvision.utils import save_image
+
+# from models import Discriminator, Generator
+from matplotlib import pyplot as plt
+from tqdm import tqdm
+from random import shuffle
+import pandas
+
+
+def generate_random_image(batch_size, depth):
+    random_data = np.random.rand(batch_size, depth).astype(np.float32)
+    random_data = torch.from_numpy(random_data)
+    return random_data
+
+def generate_random_seed(batch_size, depth):
+    random_data = np.random.randn(batch_size, depth).astype(np.float32)
+    random_data = torch.from_numpy(random_data)
+    return random_data
+    
+def read_inference_images(imagelist:list):
+    ret = []
+    img_size = [28, 28]
+
+    for imgname in imagelist:
+        img = Image.open(imgname).convert('L')
+        img = img.resize(img_size)
+        img = np.array(img).astype(np.float32)
+        img = img / 255.0
+        img = torch.from_numpy(img)
+        img = img.unsqueeze(0)
+        tensor = img.reshape([-1, img_size[0] * img_size[1]])
+
+        ret.append(tensor)
+
+    return ret
+
+if __name__ == "__main__":
+    with open("config.yaml", 'r') as config:
+        config = yaml.load(config, Loader=yaml.FullLoader)
+
+    _device = torch.device('cuda')
+    epochs = config['TRAIN']['epochs']
+    batch_size = config['TRAIN']['batch_size']
+
+    d = Discriminator().to(_device)
+    g = Generator().to(_device)
+
+    datapath = config['DATASET']['path']
+    imgfiles = glob(os.path.join(datapath, "*.png"), recursive=True)
+    shuffle(imgfiles)
+    print("Image count :", len(imgfiles))
+    print(imgfiles[0:10])
+
+    dataset = CustomDataset(datapack=imgfiles, img_size=config['DATASET']['img_size'])
+    dataloader = DataLoader(dataset=dataset, batch_size=batch_size, drop_last=True)
+
+    criterion = nn.BCELoss()    # Binary Cross Entropy Loss (h(x), y)
+    print("\nLearning Rate :", config['TRAIN']['lr'])
+
+    d_optimizer = torch.optim.Adam(d.parameters(), lr=float(config['TRAIN']['lr']))
+    g_optimizer = torch.optim.Adam(g.parameters(), lr=float(config['TRAIN']['lr']))
+
+    train_d_loss, train_g_loss = [], []
+
+    for epoch in range(0, epochs):
+        
+        d = d.train()
+        g = g.train()
+
+        print(f"\nEpoch : {epoch + 1}/{epochs}")
+        for step, data in tqdm(enumerate(dataloader), total=len(dataloader)):
+	            data = data.reshape([batch_size, -1]).to(_device)
+            d_output = d(data)
+
+            true_target = torch.ones(batch_size, 1).to(_device)      # True  = 1
+            fake_target = torch.zeros(batch_size, 1).to(_device)     # False = 0
+
+            d_loss = criterion(d_output, true_target) + criterion(d(g.forward(generate_random_image(batch_size, 100).to(_device))), fake_target)
+            d_optimizer.zero_grad()
+            d_loss.backward()
+            d_optimizer.step()
+
+            g_loss = criterion(d(g(generate_random_seed(batch_size, 100).to(_device))), true_target)
+            g_optimizer.zero_grad()
+            g_loss.backward()
+            g_optimizer.step()
+
+            d_loss = d_loss.detach().cpu().numpy()
+            g_loss = g_loss.detach().cpu().numpy()
+
+            train_d_loss.append(d_loss)
+            train_g_loss.append(g_loss)
+    
+    d_losses = get_losses_graph(x=[x for x in range(len(train_d_loss))], y=[train_d_loss], labels='D Loss', savename='D_loss')
+    g_losses = get_losses_graph(x=[x for x in range(len(train_g_loss))], y=[train_g_loss], labels='G Loss', savename='G_loss')
+    
+    torch.save(g.state_dict(), "generator.pt")
+
+    plt.show()
+
+    """
+    # load
+    
+    g = Generator()
+    g.load_state_dict(torch.load('generator.pt'))
+    g.eval()
+    """
+</code></pre>
+<p>Loss Graph와 실제 Generator의 출력 결과를 살펴보겠습니다.</p>
+<p>• Loss Graph</p>
+<figure><img src="/media/e9d6f9cec86095b7e45f91.png"/><figcaption>Discriminator Loss GraphALT</figcaption></figure>
+<figure><img src="/media/50afaec77a7083d2ebc8fe.png"/><figcaption>Generator Loss GraphALT</figcaption></figure>
+<p>• 출력 결과</p>
+<figure><img src="/media/58ee47028082e1ae4244fa.png"/><figcaption></figcaption></figure>
+<p>모드 붕괴가 어느정도 사라진 것을 볼 수 있습니다. 2도 보이는 것 같고, 7, 3, 1, 5 이런 패턴이 보이기는 합니다.</p>
+<p>원래는 모든 이미지에서 유사한 패턴이 보였었는데, 이제 모든 이미지가 동일한 패턴을 가지고 있지는 않습니다.</p>
+<p>(아래는 모드 붕괴 시의 이미지입니다.)</p>
+<figure><img src="/media/89b56771ebd046433b1bd5.png"/><figcaption></figcaption></figure>
+<p>하지만, 이렇다고 해서 손 글씨와 아주 유사한 형태는 보이지 않습니다.</p>
+<p>현재 epoch는 4로 설정하고 했지만, 추후에 epoch를 늘려서 더욱 여러 번 훈련해본 결과도 의미가 있어보입니다.</p>
+<p>이번에는 epoch를 8로 해서 해보았습니다.</p>
+<figure><img src="/media/7d1bb1ff0751d1f53be4a5.png"/><figcaption></figcaption></figure>

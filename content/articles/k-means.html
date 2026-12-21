@@ -1,0 +1,127 @@
+{"title": "2차원 K-Means Clustering 구현하기", "date": "2022-10-07", "category": "ML", "source": "학습 기록", "path": "/posts/k-means/", "topic": "머신러닝/군집화"}
+<h2>0. Intro</h2>
+<p>Kmeans Clustering은 정말 유명한 군집화(Clustering) 기법 중 하나이다.</p>
+<p>일반적인 회귀 분석(Regression), 분류 분석(Classification) 등과 다르게, 군집 분석의 경우는 정답 값이 주어지지 않는다.</p>
+<p>이를 비지도 학습 이라고 하며, 머신 러닝에서는 대표적으로 군집 분석 또는 이상 탐지(Anomaly Detection)를 위한 Auto-Encoder, 이미지 딥러닝에서는 대표적으로 적대적 생성 모델(=GAN 모델들)이 있다.</p>
+<p>이번 포스팅에서는, K-Means Clustering을 활용하여 이미지 픽셀 색상 정보들을 군집화하는 색상 양자화(Color Quantization)에 대해서 살펴보자.</p>
+<blockquote>💡 실제로 Opencv-python 패키지에는 cv2.kmeans 함수를 제공해줍니다.</blockquote>
+<blockquote>💡 본 포스팅에서는 해당 함수를 사용하지 않고, scikit-learn의 K-means 모델을 직접 사용하여 색상 양자화(Color Quantization)를 진행해 보겠습니다.</blockquote>
+<hr/>
+<h3><strong>1. K-Means Clustering</strong></h3>
+<p><a href="https://ko.wikipedia.org/wiki/K-%ED%8F%89%EA%B7%A0_%EC%95%8C%EA%B3%A0%EB%A6%AC%EC%A6%98">k-평균 알고리즘 - 위키백과, 우리 모두의 백과사전k-평균 알고리즘(K-means clustering algorithm)은 주어진 데이터를 k개의 클러스터로 묶는 알고리즘으로, 각 클러스터와 거리 차이의 분산을 최소화하는 방식으로 동작한다. 이 알고리즘은 자율 학습의 일종으로, 레이블이 달려 있지 않은 입력 데이터에 레이블을 달아주는 역할을 수행한다. 이 알고리즘은 EM 알고리즘 을 이용한 클러스터링과 비슷한 구조를 가지고 있다.https://ko.wikipedia.org/wiki/K-평균_알고리즘</a></p>
+<p>(출처 : 위키피디아)</p>
+<p>Color Quantization을 진행하기에 앞서, 양자화에 필요한 Clustering 기법 중 하나인 K-Means Clustering에 대해서 알아야 한다.</p>
+<p>K-means Clustering은 우리말로 K-평균 군집화라고 볼 수 있다.</p>
+<p>각 데이터들(여기서는 픽셀의 색상 값이라고 할 수 있음)을 K개의 군집으로 나눈다고 할 때, 각 데이터의 거리를 최소화 하는 방향으로 K 개의 Centroid를 만든다.</p>
+<p>• 초기에 랜덤한 위치에 K개의 Centroid가 생김.</p>
+<p>• 각 데이터를 바탕으로 하여, Centroid의 위치를 조정함.</p>
+<p>• 더 이상 Centroid의 정보를 조절할 필요가 없을 때, 비지도 학습이 종료되고 각 데이터가 어떤 Cluster에 속하는지 결정됨.</p>
+<p>의 순서로 진행된다.(여기서 Centroid란, Cluster의 중심점을 의미한다.)</p>
+<p>위키피디아를 보니까, 해당 알고리즘의 핵심 부분을 설명했다.</p>
+
+<p>해당 알고리즘을 참고하여, K-means Clustering을 구현해보았다. (K = 5)</p>
+<pre><code>from matplotlib import pyplot as plt
+import matplotlib.colors as mcolors
+import random
+from scipy.spatial import distance
+import numpy as np
+import copy
+
+#COLORS = list(mcolors.BASE_COLORS.keys())
+COLORS = list(mcolors.CSS4_COLORS.keys())
+# COLORS = ['blue', 'green', 'cyan', 'peru', 'fuchsia', 'aqua', 'dimgray', 'lime', 'salmon']
+#try:
+#    del COLORS[COLORS.index('b')]
+#except:
+#    pass
+#try:
+#    del COLORS[COLORS.index('r')]
+#except:
+#    pass
+
+
+if __name__ == "__main__":
+    K = 5
+    COUNT = 200
+    RANGE = 1000
+    color_samples = random.sample(range(0, len(COLORS)), K)
+    color = [COLORS[x] for x in color_samples]
+
+    x_scatter = [random.randint(1, RANGE) for x in range(0, COUNT)]
+    y_scatter = [random.randint(1, RANGE) for y in range(0, COUNT)]
+
+    xy_coords = []
+    for co in zip(x_scatter, y_scatter):
+        plt.scatter(*list(co), marker= 'o', color='black')
+        xy_coords.append(list(co))
+
+    now_cluster = [-1 for x in range(len(xy_coords))]
+
+    centroids = [[random.randint(1, RANGE), random.randint(1, RANGE)] for c in range(0, K)]
+    for c in centroids:
+        plt.scatter(*c, marker='*', color='red')
+        pass
+    plt.show()
+
+
+    try_count = 0
+    before_cluster = copy.deepcopy(now_cluster)
+
+    print("\n\n===== scatter points =====")
+    print(xy_coords)
+
+    while True:
+        try_count += 1
+        print("\nTry Count :", try_count)
+        print(" ===== centroids =====")
+        print(centroids)
+
+        # Set cluster for each point
+        for ixy, xy in enumerate(xy_coords):
+            min_dist_index = 0
+            min_dist = np.inf
+
+            for ict, ct in enumerate(centroids):
+                dist = distance.euclidean(xy, ct)
+                # print(f"Centroid {ct} &lt;-&gt; Point {xy} distance : {dist}")
+                if dist &lt; min_dist:
+                    min_dist_index = ict
+                    min_dist = dist
+            plt.scatter(x=xy[0], y=xy[1], marker='o', color=color[min_dist_index])
+            now_cluster[ixy] = min_dist_index
+        print("\n ===== now cluster =====")
+        print(now_cluster)
+        
+        # Move centroids 
+        for ict, ct in enumerate(centroids):
+            min_x = np.inf
+            min_y = np.inf
+            max_x = -np.inf
+            max_y = -np.inf
+            for inc, nc in enumerate(now_cluster):
+                if nc == ict:
+                    coord = xy_coords[inc]
+                    if coord[0] &lt; min_x:
+                        min_x = coord[0]
+                    elif coord[0] &gt; max_x:
+                        max_x = coord[0]
+                    if coord[1] &lt; min_y:
+                        min_y = coord[1]
+                    elif coord[1] &gt; max_y:
+                        max_y = coord[1]
+            new_x = min_x + ((max_x - min_x) / 2)
+            new_y = min_y + ((max_y - min_y) / 2)
+            centroids[ict] = [new_x if new_x not in [np.inf, -np.inf] else centroids[ict][0],
+                              new_y if new_y not in [np.inf, -np.inf] else centroids[ict][1]]
+
+            plt.scatter(x=centroids[ict][0], y=centroids[ict][1], marker="*", color='red')
+            
+        plt.show()
+
+        if before_cluster == now_cluster:
+            break
+        else:
+            before_cluster = now_cluster
+            now_cluster = [-1 for x in range(len(xy_coords))]
+</code></pre>
+<hr/>

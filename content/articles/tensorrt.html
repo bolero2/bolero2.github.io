@@ -1,0 +1,274 @@
+{"title": "[nvidia] TensorRT를 사용하여 모델 경량화하기", "date": "2022-10-11", "category": "Systems", "source": "학습 기록", "path": "/posts/tensorrt/", "topic": "GPU/TensorRT"}
+<h2><strong>0. Intro</strong></h2>
+<p>모델 추론 속도 개선을 위한 TensorRT 설치 방법</p>
+<h2><strong>1. Environment</strong></h2>
+<pre><code>ubuntu==20.04
+cuda==11.7
+cudnn==8.4.1.5</code></pre>
+<p>Ubuntu는 20.04.3 LTS 버전을 사용하고, CUDA 는 11.7, cuDNN은 8.4.1 버전을 사용하고 있다.</p>
+<p>현재 ubuntu gpuserver에 설치되어 있는 GPU Processor는 NVIDIA GeForce RTX 3090 을 사용 중이다.</p>
+<p>• VGA 확인</p>
+<pre><code>(base) ubuntu@host:~$ nvidia-smi --query | fgrep 'Product Name'
+    Product Name                          : NVIDIA GeForce RTX 3090
+</code></pre>
+<p>• CUDA 확인 (/usr/local 경로에서 확인 가능)</p>
+<figure><img src="/media/b4431a4eee34ee262ba319.png"/><figcaption></figcaption></figure>
+<p>또는 nvcc -V 로 확인 가능</p>
+<pre><code>(base) ubuntu@host:~$ nvcc -V
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2022 NVIDIA Corporation
+Built on Wed_Jun__8_16:49:14_PDT_2022
+Cuda compilation tools, release 11.7, V11.7.99
+Build cuda_11.7.r11.7/compiler.31442593_0
+</code></pre>
+<p>• cuDNN 버전 확인<br/>→ cudnn 8.X 이상에서 <br/>cat /usr/local/cuda/include/cudnn_version.h | grep CUDNN_MAJOR -A 2</p>
+<pre><code>(base) ubuntu@host:~$ cat /usr/local/cuda/include/cudnn_version.h | grep CUDNN_MAJOR -A 2
+#define CUDNN_MAJOR 8
+#define CUDNN_MINOR 4
+#define CUDNN_PATCHLEVEL 1
+--
+#define CUDNN_VERSION (CUDNN_MAJOR * 1000 + CUDNN_MINOR * 100 + CUDNN_PATCHLEVEL)
+
+#endif /* CUDNN_VERSION_H */
+</code></pre>
+<hr/>
+<h2><strong>2. Installation</strong></h2>
+<h3><strong>2-1. Download .deb file</strong></h3>
+<p>설치를 하기 위해서, 아래 사이트에서 .deb 파일을 다운로드 받아야 한다.</p>
+<p>TensorRT 7.X 버전에서는 ubuntu 18.04 까지만 지원하기 때문에, 8.X 버전으로 들어가서 다운로드 하였다.</p>
+<p><a href="https://developer.nvidia.com/nvidia-tensorrt-8x-download">developer.nvidia.com</a></p>
+<figure><img src="/media/7e0346ba7959a2e6ba39bb.png"/><figcaption></figcaption></figure>
+<p>License 에 동의하고,</p>
+<figure><img src="/media/c2def439b67e9341ecb6e3.png"/><figcaption></figcaption></figure>
+<p>위의 빨간색으로 박스친 </p>
+<p><br/><a href="https://developer.nvidia.com/compute/machine-learning/tensorrt/secure/8.4.1/local_repos/nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604_1-1_amd64.deb">TensorRT 8.4 GA for Ubuntu 20.04 and CUDA 11.0, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6 and 11.7 DEB local repo Package</a></p>
+<p>을 클릭하여 .deb 파일을 다운로드 하자.</p>
+<blockquote>💡 cuDNN 버전과 TensorRT의 버전은 “반드시” 동일해야 한다.</blockquote>
+<h3><strong>2-2. Install TensorRT</strong></h3>
+<p>.deb 파일의 다운로드가 완료되었으면, 실제 설치를 진행해야 한다.</p>
+<p>설치는 아래의 Documentation과 Medium blog를 참조하였다.</p>
+<p><a href="https://docs.nvidia.com/deeplearning/tensorrt/archives/tensorrt-841/install-guide/index.html">Installation Guide :: NVIDIA Deep Learning TensorRT DocumentationThis NVIDIA TensorRT 8.4.3 Installation Guide provides the installation requirements, a list of what is included in the TensorRT package, and step-by-step instructions for installing TensorRT.</a></p>
+<p><a href="https://medium.com/@moshiur.faisal01/install-tensorrt-with-command-line-wrapper-trtexec-on-ununtu-20-04-lts-3e44f4f36a2b">Install TensorRT with Command-Line Wrapper: trtexec on Ubuntu 20.04 LTSUbuntu 20.04 LTS only supports TensorRT v8. To Install TensorRT, recommended CUDA versions are 11.3-11.7. CUDA 11.3 is the most stable one. To Install CUDA 11.3 &amp; CUDNN 8.2.1.32 follow this link: https://medium.com/@moshiur.faisal01/install-cuda-cudnn-in-ubuntu-20-04-lts-b3db7134b9af After Installing CUDA &amp; CUDNN follow this steps to install TensorRT.</a></p>
+<p>dpkg -i 명령어를 사용하여, deb 파일을 먼저 설치해준다.<br/>(dpkg 명령어는 .deb 파일을 설치하는 데비안 패키지 관리자이다.)</p>
+<pre><code>sudo dpkg -i nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604_1-1_amd64.deb
+</code></pre>
+<p>그러면, 아래와 같은 화면이 나올텐데, GPG 키가 등록되어있지 않다고 한다.</p>
+<figure><img src="/media/e881766e4859db37205125.png"/><figcaption></figcaption></figure>
+<p>GPG 키를 등록해주어야 한다. apt-key add 명령어로 GPG 키를 등록해주자.</p>
+<pre><code>sudo apt-key add /var/nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604/9a60d8bf.pub
+</code></pre>
+<p>등록이 잘 되었으면 아래처럼 OK 응답이 올 것이다.</p>
+<pre><code>(base) ubuntu@host:~$ sudo apt-key add /var/nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604/9a60d8bf.pub
+OK
+</code></pre>
+<p>이제 다시, sudo dpkg -i nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604_1-1_amd64.deb 로 deb 파일을 설치하면 다음과 같은 응답이 온다.</p>
+<pre><code>(base) ubuntu@host:~$ sudo dpkg -i nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604_1-1_amd64.deb
+(Reading database ... 234426 files and directories currently installed.)
+Preparing to unpack nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604_1-1_amd64.deb ...
+Unpacking nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604 (1-1) over (1-1) ...
+Setting up nv-tensorrt-repo-ubuntu2004-cuda11.6-trt8.4.1.5-ga-20220604 (1-1) ...
+</code></pre>
+<p>이제 update 를 해주고, tensorrt 를 설치하자.</p>
+<pre><code>sudo apt update
+sudo apt install tensorrt
+</code></pre>
+<p>💡 (중요) 만약, 8.4.1 버전의 tensorrt를 설치해야 하는데 이 외의 버전이 설치된다면?</p>
+<p>응답 (click)</p>
+<p>나는 Python3.X 에서 PyTorch 모델을 변환하는 것이 목표이기 때문에, 추가적인 python 3.X 관련 패키지를 설치해주었다.<br/>(위에서 Shell Script로 설치했으면, 아래 단계는 스킵 가능함.)</p>
+<pre><code>sudo apt install python3-libnvinfer-dev
+</code></pre>
+<p>응답 (click)</p>
+<h3><strong>2-3. Verification</strong></h3>
+<p>위 과정까지가 TensorRT 설치 과정이었고, 이제 설치가 잘 되었는지 확인해보아야 한다.</p>
+<p>Documentation 에서 말하기를, 설치가 잘 되었으면 아래와 같이 출력된다고 했다:</p>
+<figure><img src="/media/50963bc6e571b7c476e432.png"/><figcaption></figcaption></figure>
+<p>• gpuserver 상에서 실행 결과 :</p>
+<pre><code>(base) ubuntu@host:~$ dpkg -l | grep TensorRT
+ii  libnvinfer-bin                                              8.4.3-1+cuda11.6                    amd64        TensorRT binaries
+ii  libnvinfer-dev                                              8.4.3-1+cuda11.6                    amd64        TensorRT development libraries and headers
+ii  libnvinfer-plugin-dev                                       8.4.3-1+cuda11.6                    amd64        TensorRT plugin libraries
+ii  libnvinfer-plugin8                                          8.4.3-1+cuda11.6                    amd64        TensorRT plugin libraries
+ii  libnvinfer-samples                                          8.4.3-1+cuda11.6                    all          TensorRT samples
+ii  libnvinfer8                                                 8.4.3-1+cuda11.6                    amd64        TensorRT runtime libraries
+ii  libnvonnxparsers-dev                                        8.4.3-1+cuda11.6                    amd64        TensorRT ONNX libraries
+ii  libnvonnxparsers8                                           8.4.3-1+cuda11.6                    amd64        TensorRT ONNX libraries
+ii  libnvparsers-dev                                            8.4.3-1+cuda11.6                    amd64        TensorRT parsers libraries
+ii  libnvparsers8                                               8.4.3-1+cuda11.6                    amd64        TensorRT parsers libraries
+ii  python3-libnvinfer                                          8.4.3-1+cuda11.6                    amd64        Python 3 bindings for TensorRT
+ii  python3-libnvinfer-dev                                      8.4.3-1+cuda11.6                    amd64        Python 3 development package for TensorRT
+ii  tensorrt                                                    8.4.3.1-1+cuda11.6                  amd64        Meta package for TensorRT
+(base) ubuntu@host:~$
+</code></pre>
+<h3><strong>2-4. </strong>tensorrt<strong> package install</strong></h3>
+<p>python 내에서 사용할 tensorrt 패키지를 설치해주어야 한다.</p>
+<p>• pip upgrade를 해준다 : pip install —upgrade pip</p>
+<p>• 다음 명령어로 설치를 진행한다 : pip install —upgrade nvidia-tensorrt</p>
+<p>• pycuda 역시 설치해준다 : pip install pycuda</p>
+<p>• 설치가 잘 되었으면, python prompt에 다음과 같이 입력해준다:</p>
+<pre><code>(base) ubuntu@host:~$ python
+Python 3.9.12 (main, Apr  5 2022, 06:56:58)
+&gt;&gt;&gt; import tensorrt
+&gt;&gt;&gt; print(tensorrt.__version__)
+8.4.1.5
+&gt;&gt;&gt; assert tensorrt.Builder(tensorrt.Logger())
+&gt;&gt;&gt;
+</code></pre>
+<p>• AssertionError 가 발생하지 않았으면, 정상 설치된 것이다.</p>
+<h3><strong>2-5. Build </strong>trtexec<strong> command</strong></h3>
+<p>ubuntu shell 에서 trtexec 라는 명령어가 있다.</p>
+<p>우리가 위 과정까지 했을 때는 $ trtexec 하면 아무것도 뜨지 않고, command not found 에러만 뜰 텐데,</p>
+<p>여기서는 trtexec 명령어를 빌드해보자.</p>
+<p>• /usr/src/tensorrt/samples/trtexec 경로로 간다.</p>
+<p>• ls|grep Makefile 명령어로 Makefile 이 있는지 확인한다.</p>
+<p>• $ sudo make 명령어로, trtexec 명령어를 build 한다.</p>
+<p>응답 (click)</p>
+<p>• /usr/src/tensorrt/bin 경로에 trtexec 명령어가 rwxr-xr-x 권한으로 들어있는지 확인한다.</p>
+<p>• 해당 trtexec 명령어 파일을 /usr/local/bin 경로에 복사한다: <br/>sudo cp ./trtexec /usr/local/bin</p>
+<p>• home 디렉토리에서 trtexec 커맨드를 실행해본다.</p>
+<p>응답 (click)</p>
+<p>• Shell Script</p>
+<pre><code>#!/bin/bash
+
+cd /usr/src/tensorrt/samples/trtexec
+ls|grep Makefile
+sudo make
+cd /usr/src/tensorrt/bin
+sudo cp ./trtexec /usr/local/bin
+</code></pre>
+<p>TensorRT에 관련된 모든 설치는 다 한 것 같다.</p>
+<p>할 수 있는 설치는 다 했으니, 변환 과정에 대해서 살펴보자.</p>
+<hr/>
+<h2><strong>3. Experiment</strong></h2>
+<p>테스트를 해보아야 한다.</p>
+<p>나는 Semantic Segmentation의 PIDNet 모델을 변환하려고 한다.</p>
+<p><a href="https://github.com/XuJiacong/PIDNet">PIDNet</a><a href="https://github.com/XuJiacong/PIDNet">XuJiacong</a><a href="https://github.com/XuJiacong/PIDNet">•</a><a href="https://github.com/XuJiacong/PIDNet">1년 전에 업데이트됨</a></p>
+<p>Github Repository - PIDNet </p>
+<p><a href="https://arxiv.org/pdf/2206.02066.pdf">arxiv.org</a></p>
+<h3><strong>3-1. Model 불러오기</strong></h3>
+<p>변환할 모델을 먼저 불러오자.</p>
+<p>다음과 같은 python script로 모델 객체를 가져왔다.<br/>(reference : PIDNet Github)</p>
+<pre><code>import torch
+import models
+
+
+def load_pretrained(model, pretrained):
+    pretrained_dict = torch.load(pretrained, map_location='cpu')
+    if 'state_dict' in pretrained_dict:
+        pretrained_dict = pretrained_dict['state_dict']
+    model_dict = model.state_dict()
+    pretrained_dict = {k[6:]: v for k, v in pretrained_dict.items() if (k[6:] in model_dict and v.shape == model_dict[k[6:]].shape)}
+    msg = 'Loaded {} parameters!'.format(len(pretrained_dict))
+    print('Attention!!!')
+    print(msg)
+    print('Over!!!')
+    model_dict.update(pretrained_dict)
+    model.load_state_dict(model_dict, strict = False)
+
+    return model
+
+if __name__ == '__main__':
+    weight_file = "output/CustomDataset/custom_640480/best.pt"
+    model = models.pidnet.get_pred_model('pidnet-s', 7)
+    model = load_pretrained(model, weight_file).cuda()
+    model.eval()
+
+    print(model)
+</code></pre>
+<p>• 응답:</p>
+<pre><code>Attention!!!
+Loaded 453 parameters!
+Over!!!
+PIDNet(
+  (conv1): Sequential(
+    (0): Conv2d(3, 32, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1))
+    (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (2): ReLU(inplace=True)
+    (3): Conv2d(32, 32, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1))
+    (4): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (5): ReLU(inplace=True)
+  )
+  (relu): ReLU(inplace=True)
+  (layer1): Sequential(
+    (0): BasicBlock(
+      (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (bn1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (relu): ReLU(inplace=True)
+      (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (bn2): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    )
+    (1): BasicBlock(
+      (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (bn1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (relu): ReLU(inplace=True)
+      (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (bn2): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    )
+  )
+
+	...
+	...
+	...
+
+  (final_layer): segmenthead(
+    (bn1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (conv1): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+    (bn2): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (relu): ReLU(inplace=True)
+    (conv2): Conv2d(128, 7, kernel_size=(1, 1), stride=(1, 1))
+  )
+)
+</code></pre>
+<p>모델이 잘 불러와졌으니, 이제 변환 작업을 알아보자.</p>
+<h3><strong>3-2. ONNX로 변환하기</strong></h3>
+<p>(참고 : <a href="https://tutorials.pytorch.kr/advanced/super_resolution_with_onnxruntime.html">https://tutorials.pytorch.kr/advanced/super_resolution_with_onnxruntime.html</a>)</p>
+<p><a href="https://tutorials.pytorch.kr/advanced/super_resolution_with_onnxruntime.html">(선택) PyTorch 모델을 ONNX으로 변환하고 ONNX 런타임에서 실행하기이 튜토리얼에서는 어떻게 PyTorch에서 정의된 모델을 ONNX 형식으로 변환하고 또 어떻게 그 변환된 모델을 ONNX 런타임에서 실행할 수 있는지에 대해 알아보도록 하겠습니다. ONNX 런타임은 ONNX 모델을 위한 엔진으로서 성능에 초점을 맞추고 있고 여러 다양한 플랫폼과 하드웨어(윈도우, 리눅스, 맥을 비롯한 플랫폼 뿐만 아니라 CPU, GPU 등의 하드웨어)에서 효율적인 추론을 가능하게 합니다.</a></p>
+<p>TensorRT 변환 전에, ONNX 모델로 변환해주어야 한다.</p>
+<p>ONNX 모델로 변환하기 위해서는, dummy input을 넣어줘야 하는데, <br/>이는 그냥 input tensor의 shape만 맞춰서 네트워크에 forwarding 시켜주면 된다.</p>
+<p>내가 사용하는 모델의 shape를 살펴보기 위해, inference를 한 번 돌려보았다.</p>
+<figure><img src="/media/d30fa7c9b9aa770a3f839d.png"/><figcaption></figcaption></figure>
+<p>torch.Size([1, 3, 480, 640]) 의 shape로 dummy input tensor을 만들어서, <br/>network에 흘려보내 준다.</p>
+<pre><code>dummy_input = torch.as_tensor(np.ones([1, 3, 480, 640]), dtype=torch.float32).cuda()
+
+torch.onnx.export(
+    model,
+    dummy_input,
+    'sample.onnx',
+    input_names=['inputs'],
+    output_names=['outputs'],
+    export_params=True,
+    opset_version=11,
+    dynamic_axes={
+        'inputs' : {0 : "batch_size"},
+        'outputs' : {0 : "batch_size"}}
+    )
+</code></pre>
+<p>• opset version Error 발생 시에, parameter의 opset_version 값을 바꿔주도록 하자. </p>
+<p>• opset_version parameter의 default 값은 10이다.</p>
+<p>• dynamic_axes 에 0번 인덱스의 값은 batch_size 임을 명시해주었다. 이는 가변 길이의 축에 대해서만 작성해주도록 하자.<br/>(예를 들어, batch_size 같은 값은 가변적인 값이기 때문에, dynamic_axes 에 적어주어야 한다.)</p>
+<p>나는 sample.onnx 라는 이름으로 저장했기 때문에, 위 스크립트 실행 시에 sample.onnx 파일이 제대로 생성되었음을 확인했다.</p>
+<p>💡 모델의 graph architecture를 보고 싶다면?</p>
+<h3><strong>3-3. Converting TensorRT from ONNX using </strong>trtexec</h3>
+<p>onnx 로 변환에 성공했다면, 이제 onnx 파일을 사용하여 tensorrt 파일로 변환해야 한다.</p>
+<p>(reference : <a href="https://github.com/NVIDIA/TensorRT/blob/7d2a70a18bb0e5cf76b9a82eb0db0fb20e89b034/demo/BERT/builder.py">https://github.com/NVIDIA/TensorRT/blob/7d2a70a18bb0e5cf76b9a82eb0db0fb20e89b034/demo/BERT/builder.py</a>)</p>
+<p><a href="https://github.com/NVIDIA/TensorRT/blob/7d2a70a18bb0e5cf76b9a82eb0db0fb20e89b034/demo/BERT/builder.py">TensorRT/builder.py at 7d2a70a18bb0e5cf76b9a82eb0db0fb20e89b034 · NVIDIA/TensorRTYou can't perform that action at this time. You signed in with another tab or window. You signed out in another tab or window. Reload to refresh your session. Reload to refresh your session.</a></p>
+<p><a href="#part-1">2장, installation</a> 에서 설치한 trtexec 명령어를 사용하여 변환할 것이다.</p>
+<p>• Shell Script 작성</p>
+<pre><code>#!/bin/bash
+
+trtexec --onnx=sample.onnx --saveEngine=sample.engine --workspace=1024 --fp16
+</code></pre>
+<p>• —onnx : 변환해 줄 onnx 파일</p>
+<p>• —saveEngine : TensorRT로 변환될 엔진 파일의 이름</p>
+<p>• —workspace : 1024(=1GB) 로 설정… 이건 그냥 어디선가 보고 따라서 적었음.</p>
+<p>• —fp16 : float32 precision에서 float16 으로 변환할 것임을 명시</p>
+<p>• Script 실행</p>
+<pre><code>bash trtconverter.sh &gt; trtlog.log
+</code></pre>
+<p>$ cat trtlog.log 로 log 살펴보기 (click)</p>
+<p>• .engine 파일 확인</p>
+<pre><code>(base) ubuntu@host:~/PIDNet$ ls|grep .engine
+sample.engine
+</code></pre>
+<p>변환이 잘 된 것 같다.</p>
+<h3><strong>3-4. Using torch2trt </strong></h3>
+<p><a href="https://github.com/NVIDIA-AI-IOT/torch2trt">torch2trt</a><a href="https://github.com/NVIDIA-AI-IOT/torch2trt">NVIDIA-AI-IOT</a><a href="https://github.com/NVIDIA-AI-IOT/torch2trt">•</a><a href="https://github.com/NVIDIA-AI-IOT/torch2trt">1년 전에 업데이트됨</a></p>
