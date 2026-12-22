@@ -4,7 +4,7 @@
 
 로그인 복원을 선택하면 최초 로그인부터 1시간 동안 같은 탭에서 새로고침할 때 GitHub 계정과 쓰기 권한을 다시 확인합니다. 암호화된 토큰은 세션 저장소에, 내보낼 수 없는 복호화 키는 IndexedDB에 보관합니다. 같은 출처에서 실행되는 스크립트는 두 저장소에 접근할 수 있습니다. 공용 기기에서는 복원을 해제하고 사용 후 로그아웃하세요. 로그아웃해도 암호화된 초안은 유지됩니다.
 
-관리 화면은 bolero2 계정의 GitHub 사용자 ID와 저장소 권한을 확인한 뒤 열립니다. GitHub에서 fine-grained personal access token을 만들 때 bolero2.github.io만 선택하고 Contents에 Read and write 권한을 부여합니다. 토큰은 탭 메모리에서만 사용합니다.
+관리 화면은 bolero2 계정의 GitHub 사용자 ID와 저장소 권한을 확인한 뒤 열립니다. GitHub에서 fine-grained personal access token을 만들 때 bolero2.github.io만 선택하고 Contents에 Read and write 권한을 부여합니다. 복원 옵션을 끄면 토큰은 탭 메모리에서만 사용합니다.
 
 초안은 같은 브라우저에 암호화해 저장합니다. 토큰을 교체하거나 브라우저 데이터를 지우기 전에 초안을 파일로 백업하세요. 백업 파일은 평문입니다. 발행한 글과 이미지는 공개 저장소의 Git 기록에 남습니다.
 
@@ -19,6 +19,12 @@
 ```
 
 대분류는 ML, Systems, Dev, Agents 중 하나입니다. topic은 중분류와 소분류를 슬래시로 구분합니다. 단편은 series와 order를 생략합니다.
+
+## Agent로 글 관리하기
+
+[블로그 운영법](content/posts/blog-operations.md)은 상단 메뉴와 글 목록에서 같은 글을 가리킵니다. 경로를 변경할 때는 build.py의 메뉴 링크도 함께 수정하세요.
+
+저장소 루트에서 `bash scripts/blog.sh sync`로 원격 변경을 반영합니다. Codex는 AGENTS.md, Claude Code는 CLAUDE.md, Qwen Code는 QWEN.md로 시작합니다. 공통 절차는 [.agents/skills/blog-maintain/SKILL.md](.agents/skills/blog-maintain/SKILL.md)에 있습니다.
 
 ## 로컬 검토
 

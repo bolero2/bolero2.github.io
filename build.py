@@ -186,9 +186,11 @@ def layout(path, title, description, content, post=None):
         for link, label in [
             ("/", "글"),
             ("/projects/", "프로젝트"),
+            ("/posts/blog-operations/", "블로그 운영법"),
             ("/about/", "소개"),
             ("/profile/", "프로필"),
         ]
+        if not link.startswith("/posts/") or link in article_paths
     )
     write(
         path,
@@ -237,12 +239,14 @@ for p in listing:
     c = p["category"]
     middle, leaf = map(esc, p["topic"].split("/"))
     rows += f'''<a class="row" data-category="{c}" data-middle="{middle}" data-leaf="{leaf}" data-tags="{esc(p.get("series", ""))}" href="{p["path"]}"><div><small>{categories[c]} &nbsp;›&nbsp; {middle} &nbsp;›&nbsp; {leaf}</small><b>{esc(p["title"])}</b></div><time datetime="{p["date"]}">{p["date"].replace("-", ".")}</time><i>↗</i></a>'''
+heading = esc(settings["heading"].strip())
+hero_title = f"<h1>{heading}<span>.</span></h1>" if heading else ""
 layout(
     "/",
     settings["title"],
     settings["description"],
     f"""
-<section class="hero"><div><h1>{esc(settings["heading"])}<span>.</span></h1><p>{esc(settings["intro"]).replace(chr(10), "<br>")}</p></div><img alt="" src="/terrain.svg"></section>
+<section class="hero"><div>{hero_title}<p>{esc(settings["intro"]).replace(chr(10), "<br>")}</p></div><img alt="" src="/terrain.svg"></section>
 <div class="bar"><div class="filters" aria-label="대분류">{buttons}</div><label class="search"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input type="search" aria-label="글 검색" placeholder="제목 · 본문 검색"></label></div>
 <div class="sub"><select id="middle" aria-label="중분류"></select><select id="leaf" aria-label="소분류"></select><select id="sort" aria-label="글 정렬">
 <option value="date-desc">날짜 내림차순</option>

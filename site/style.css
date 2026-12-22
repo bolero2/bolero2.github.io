@@ -64,6 +64,7 @@ header {
   width: 32px;
 }
 nav {
+  white-space: nowrap;
   font-weight: 550;
   font-size: 15px;
   gap: 30px;
@@ -600,9 +601,6 @@ select {
   white-space: nowrap;
 }
 @media (max-width: 680px) {
-  nav .gh {
-    display: none;
-  }
   .hero img {
     width: 42%;
   }
@@ -699,4 +697,19 @@ article .diagram button.diagram-zoom.enlarged {
 }
 article .diagram button.enlarged img {
   width: 100%;
+}
+
+
+/* Keep the full navigation on small screens. */
+@media (min-width: 681px) and (max-width: 900px) {
+  nav { gap: 16px; font-size: 14px; }
+  .logo { font-size: 20px; }
+}
+@media (max-width: 680px) {
+  header { flex-direction: column; align-items: flex-start; height: auto; padding-top: 16px; gap: 5px; }
+  header nav { width: 100%; gap: 6px; justify-content: space-between; font-size: 13px; }
+  header nav a { padding: 11px 0; }
+}
+@media (max-width: 360px) {
+  header nav { font-size: 12px; gap: 3px; }
 }
