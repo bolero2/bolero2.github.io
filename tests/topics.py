@@ -84,7 +84,7 @@ def run(base, shots=None):
         assert 0 < rows.count() < 7
         page.click("#reset")
         expect(strip).to_be_hidden()
-        for name, chapters in [("Agent Project Kit", 3), ("Agentic QA 개발기", 2), ("pg_lake 도입기", 4)]:
+        for name, chapters in [("Agent Project Kit", 3), ("Agentic QA 개발기", 4), ("pg_lake 도입기", 4)]:
             page.select_option("#series-filter", name)
             numbers = rows.evaluate_all("rs => rs.map(r => Number(r.dataset.number))")
             assert numbers == list(range(1, chapters + 1)), name
