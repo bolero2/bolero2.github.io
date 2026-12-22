@@ -1,4 +1,4 @@
-{"title": "에이전트 훅에서 git -C 옵션에 따른 커밋 대상 저장소 판별", "date": "2026-12-21", "category": "Agents", "series": "Agent Project Kit", "order": 2, "topic": "개발 도구/Git Hook"}
+{"title": "에이전트 훅에서 git -C 옵션에 따른 커밋 대상 저장소 판별", "date": "2026-12-21", "category": "Agents", "series": "Agent Project Kit", "order": 2, "topic": "개발 도구"}
 ## 0. Intro
 
 프로젝트에서 commit 하기 전에, commit 하면 안 되는 파일이 포함되어 있는지 검사하는 기능을 [agent-project-kit](https://github.com/bolero2/agent-project-kit)에 추가해 두었다.

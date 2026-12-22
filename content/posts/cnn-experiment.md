@@ -1,4 +1,4 @@
-{"title": "CNN 구현 시 모델 구조와 실험 설정 관리", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision/구현"}
+{"title": "CNN 구현 시 모델 구조와 실험 설정 관리", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
 Convolution의 Channel 수를 두 배로 바꿨다. Parameter 수도 두 배가 될까?
 
 ~~~python

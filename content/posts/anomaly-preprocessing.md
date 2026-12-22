@@ -1,4 +1,4 @@
-{"title": "ONNX 이상 탐지 모델의 배경 제거와 관심 영역 전처리", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision/평가"}
+{"title": "ONNX 이상 탐지 모델의 배경 제거와 관심 영역 전처리", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
 배경을 없앤 이미지와 물체만 Crop한 이미지는 얼핏 보면 비슷하다. 둘 다 모델에 넣을 때 224 × 224로 Resize하면 어떻게 될까?
 
 ~~~python

@@ -1,4 +1,4 @@
-{"title": "VLM 기반 이미지·영상 자동 라벨링 파이프라인 구현", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision/평가"}
+{"title": "VLM 기반 이미지·영상 자동 라벨링 파이프라인 구현", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
 이미지 한 장과 10초짜리 영상 하나를 VLM에 입력한다고 하자. 결과를 파일명과 Caption으로만 저장하면 영상의 몇 초에서 나온 설명인지 알 수 없다.
 
 ~~~python

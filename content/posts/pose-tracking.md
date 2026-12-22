@@ -1,4 +1,4 @@
-{"title": "보행자 자세 추정과 OpenCV 객체 추적 결과 시각화", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision/구현"}
+{"title": "보행자 자세 추정과 OpenCV 객체 추적 결과 시각화", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
 영상에서 사람을 두 명 검출했다. 첫 번째 사람의 손목 위치를 다음 프레임에서도 이어서 그려보려고 한다. 다음 프레임에서 첫 번째로 검출한 사람이 같은 사람일까?
 
 ~~~python

@@ -1,4 +1,4 @@
-{"title": "GitHub Pages로 기술 블로그 이관 및 코드 하이라이팅 적용", "date": "2026-12-22", "category": "Dev", "topic": "개발 도구/개인 프로젝트"}
+{"title": "GitHub Pages로 기술 블로그 이관 및 코드 하이라이팅 적용", "date": "2026-12-22", "category": "Dev", "topic": "개발 도구", "series": "블로그 개발기", "order": 1}
 이 블로그를 옮기면서 소스 코드가 제대로 옮겨졌는지 확인하고 싶었다. 코드 블록에 색을 입히고 나면 같은 코드라도 HTML은 전혀 다르게 생겼다.
 
 ~~~python

@@ -1,4 +1,4 @@
-{"title": "API 타임아웃 후 재시도 시 멱등성 키로 중복 저장 방지", "date": "2026-12-21", "category": "Dev", "topic": "백엔드/API 설계"}
+{"title": "API 타임아웃 후 재시도 시 멱등성 키로 중복 저장 방지", "date": "2026-12-21", "category": "Dev", "topic": "백엔드", "series": "파일 업로드 개발기", "order": 1}
 ## 0. Intro
 
 Python에서 requests를 사용하여 서버에 이미지 한 장을 올린다고 하자.

@@ -20,3 +20,17 @@ if (navigator.clipboard) {
 if (document.querySelector("pre > code.language-mermaid")) {
   import("/diagrams/display.js").then(({ diagrams }) => diagrams(document));
 }
+
+const chapters = document.querySelector(".series-card details");
+if (chapters) {
+  const wide = matchMedia("(min-width: 1024px)");
+  function positionChapters() {
+    chapters.open = wide.matches;
+    const active = chapters.querySelector('[aria-current="page"]');
+    if (wide.matches && active) {
+      chapters.scrollTop = Math.max(0, active.offsetTop - chapters.clientHeight / 2);
+    }
+  }
+  positionChapters();
+  wide.addEventListener("change", positionChapters);
+}

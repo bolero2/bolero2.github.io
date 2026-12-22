@@ -1,4 +1,4 @@
-{"title": "Jenkins에서 변경된 서비스만 Docker 이미지로 빌드하기", "date": "2026-12-22", "category": "Systems", "topic": "배포/컨테이너"}
+{"title": "Jenkins에서 변경된 서비스만 Docker 이미지로 빌드하기", "date": "2026-12-22", "category": "Systems", "topic": "배포"}
 서비스가 두 개 있는데 한쪽의 README만 바꿨다. 이때마다 Docker Image를 전부 다시 만드는 게 아깝다. 그럼 각 폴더의 변경 여부만 확인하면 될까?
 
 ~~~python

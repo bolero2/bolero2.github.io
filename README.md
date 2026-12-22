@@ -15,10 +15,10 @@
 - 이미지는 `content/media/`에 넣고 `![그림 설명](/media/example.png)`로 참조합니다.
 
 ```json
-{"title":"글 제목","date":"2026-12-21","category":"Dev","topic":"백엔드/API 설계","series":"시리즈 이름","order":1}
+{"title":"글 제목","date":"2026-12-21","category":"Dev","topic":"백엔드","series":"시리즈 이름","order":1}
 ```
 
-대분류는 ML, Systems, Dev, Agents 중 하나입니다. topic은 중분류와 소분류를 슬래시로 구분합니다. 단편은 series와 order를 생략합니다.
+대분류는 ML, Systems, Dev, Agents 중 하나입니다. topic에는 중분류 하나만 적습니다. 연재 글에는 같은 series 이름과 읽을 순서를 정하는 order를 지정합니다. 단편은 두 필드를 생략합니다. 웹 편집기에서 순서를 비워 두면 해당 시리즈 끝에 추가합니다.
 
 ## Agent로 글 관리하기
 

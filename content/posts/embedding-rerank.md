@@ -1,4 +1,4 @@
-{"title": "이미지 임베딩 검색 결과 재정렬과 Attention 시각화", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision/평가"}
+{"title": "이미지 임베딩 검색 결과 재정렬과 Attention 시각화", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
 노을을 검색했는데 자동차 불빛이 나온다. 결과만 놓고 보면 둘 다 어두운 배경에 빨간색 부분이 있기는 하다. 정말 색깔 때문에 두 이미지가 가깝게 나온 걸까?
 
 ~~~python

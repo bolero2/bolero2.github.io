@@ -1,4 +1,4 @@
-{"title": "객체 검출 모델 경량화와 ONNX 변환 결과 검증", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision/평가"}
+{"title": "객체 검출 모델 경량화와 ONNX 변환 결과 검증", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
 ONNX로 변환해서 결과를 그렸더니 Bounding Box 개수가 달라졌다. 이 경우 NMS까지 다 실행한 최종 결과를 비교하면 어디서 달라졌는지 찾기가 힘들다.
 
 ~~~python

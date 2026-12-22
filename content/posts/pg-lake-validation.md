@@ -1,4 +1,4 @@
-{"title": "pg_lake 이관 전후 데이터 비교와 목록 조회 쿼리 검증", "date": "2026-12-22", "category": "Systems", "topic": "데이터베이스/PostgreSQL"}
+{"title": "pg_lake 이관 전후 데이터 비교와 목록 조회 쿼리 검증", "date": "2026-12-22", "category": "Systems", "topic": "데이터베이스", "series": "pg_lake 도입기", "order": 2}
 ## 0. Intro
 
 JSON이나 CSV로 가지고 있던 데이터를 Table로 옮겼다고 하자. 제대로 옮겨졌는지 확인하려면 어떻게 해야 할까?

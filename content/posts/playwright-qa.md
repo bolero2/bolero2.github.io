@@ -1,4 +1,4 @@
-{"title": "Claude Code와 Playwright를 이용한 QA 재현 및 검증", "date": "2026-12-22", "category": "Agents", "topic": "개발 도구/QA"}
+{"title": "Claude Code와 Playwright를 이용한 QA 재현 및 검증", "date": "2026-12-22", "category": "Agents", "topic": "개발 도구", "series": "블로그 개발기", "order": 3}
 ## 0. Intro
 
 Claude Code로 기능을 하나 구현하고 나서 테스트를 해달라고 했다. 테스트가 통과했다고 하면, 뭘 보고 통과했다고 한 걸까?

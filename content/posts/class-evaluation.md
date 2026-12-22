@@ -1,4 +1,4 @@
-{"title": "객체 검출 학습 데이터 선별과 클래스별 성능 평가", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision/평가"}
+{"title": "객체 검출 학습 데이터 선별과 클래스별 성능 평가", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
 모델을 바꿨더니 전체 검출률은 올라갔다. 그런데 관심 있던 물체를 놓치는 경우는 더 많아졌다. 아래 숫자로 계산해보자.
 
 ~~~python

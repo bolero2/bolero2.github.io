@@ -17,7 +17,6 @@ const fields = [
   "date",
   "category",
   "middle",
-  "leaf",
   "series",
   "order",
   "body",
@@ -146,7 +145,6 @@ export async function start(auth) {
     const raw = file ? files[file] : undefined;
     const { meta, body } =
       file && !pages[file] ? parse(raw) : { meta: {}, body: raw || "" };
-    const [middle, leaf] = (meta.topic || "/").split("/");
     const defaults = {
       title: meta.title,
       slug: file?.split("/").pop().split(".")[0],
@@ -156,8 +154,7 @@ export async function start(auth) {
           new Date(),
         ),
       category: meta.category || Object.keys(config.categories)[0],
-      middle,
-      leaf,
+      middle: meta.topic,
       series: meta.series,
       order: meta.order,
       body,
@@ -183,6 +180,17 @@ export async function start(auth) {
       ...Object.entries(config.categories).map(([k, v]) => new Option(v, k)),
     );
     for (const id of fields) $(id).value = current.values[id] ?? "";
+    const names = [...new Set(posts().map((p) => p.series).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "ko"));
+    const choice = $("series-choice");
+    choice.replaceChildren(
+      new Option("단편", ""),
+      ...names.map((name) => new Option(name, name)),
+      new Option("＋ 새 시리즈 만들기", ""),
+    );
+    choice.selectedIndex = !$("series").value ? 0 :
+      names.includes($("series").value) ? names.indexOf($("series").value) + 1 : names.length + 1;
+    updateSeries(false);
     $("slug").disabled = !!file;
     $("meta").hidden = !!pages[file];
     $("settings").hidden = file !== "content/settings.json";
@@ -207,21 +215,21 @@ export async function start(auth) {
   }
   function suggestions() {
     const all = posts().filter((p) => p.category === $("category").value);
-    list(
-      "middles",
-      all.map((p) => p.topic?.split("/")[0]),
-    );
-    list(
-      "leaves",
-      all
-        .filter((p) => p.topic?.split("/")[0] === $("middle").value)
-        .map((p) => p.topic.split("/")[1]),
-    );
-    list(
-      "series-list",
-      posts().map((p) => p.series),
-    );
+    list("middles", all.map((p) => p.topic));
   }
+  function updateSeries(reset) {
+    const choice = $("series-choice");
+    const creating = choice.selectedIndex === choice.length - 1;
+    $("new-series").hidden = !creating;
+    $("series").required = creating;
+    $("order").disabled = choice.selectedIndex === 0;
+    if (reset) {
+      $("series").value = choice.value;
+      $("order").value = choice.value === current.meta?.series ? current.meta.order ?? "" : "";
+      if (creating) $("series").focus();
+    }
+  }
+  $("series-choice").oninput = () => updateSeries(true);
   const pendingMedia = {};
   let diagramTimer;
   function preview() {
@@ -357,18 +365,26 @@ export async function start(auth) {
     }
     if (!v.body.trim()) throw Error("본문을 입력하세요.");
     if (pages[file]) return v.body;
-    if (!v.title.trim() || !v.middle.trim() || !v.leaf.trim())
+    if (!v.title.trim() || !v.middle.trim())
       throw Error("제목과 분류가 필요합니다.");
     const header = {
       ...meta,
       title: v.title.trim(),
       category: v.category,
-      topic: v.middle.trim() + "/" + v.leaf.trim(),
+      topic: v.middle.trim(),
       date: v.date,
     };
+    if (!$("new-series").hidden && !v.series.trim()) throw Error("시리즈 이름을 입력하세요.");
     if (v.series.trim()) {
       header.series = v.series.trim();
-      header.order = Number(v.order || 1);
+      const others = posts().filter(
+        (p) => p.series === header.series && p.file !== file,
+      );
+      header.order = v.order
+        ? Number(v.order)
+        : 1 + Math.max(0, ...others.map((p) => Number(p.order || 0)));
+      if (others.some((p) => Number(p.order) === header.order))
+        throw Error("같은 시리즈에 이미 사용 중인 순서입니다.");
     } else {
       delete header.series;
       delete header.order;

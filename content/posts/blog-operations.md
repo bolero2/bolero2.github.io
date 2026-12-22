@@ -1,4 +1,4 @@
-{"title":"블로그 운영법 — Codex와 Claude Code로 GitHub Pages 관리하기","date":"2026-12-22","category":"Agents","topic":"개발 도구/블로그"}
+{"title": "블로그 운영법 — Codex와 Claude Code로 GitHub Pages 관리하기", "date": "2026-12-22", "category": "Agents", "topic": "개발 도구", "series": "블로그 개발기", "order": 2}
 ## 0. Intro
 
 처음에 내가 하려고 했던 건 이력서 정리였다.

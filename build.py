@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 from html import escape as esc
 from pathlib import Path
+from urllib.parse import urlencode
 
 import markdown
 from syntax import highlight_blocks
@@ -63,8 +64,8 @@ for folder in ["articles", "posts"] + (["drafts"] if out.name == "preview" else 
         p["file"] = file.as_posix()
         if not re.fullmatch(r"[a-zA-Z0-9_-]+", file.stem):
             raise ValueError(file)
-        p.setdefault("topic", "기타/기록")
-        if not re.fullmatch(r"[^/<>]+/[^/<>]+", p["topic"]):
+        p.setdefault("topic", "기타")
+        if not re.fullmatch(r"[^/<>]+", p["topic"]):
             raise ValueError(p["topic"])
         if file.suffix == ".md":
             body = markdown.markdown(
@@ -170,7 +171,7 @@ def layout(path, title, description, content, post=None):
             + "</script>"
         )
     if post:
-        meta += '<script defer src="/article.js"></script>'
+        meta += '<script defer src="/article.js?v=2"></script>'
     if post and post["category"] in ("ML", "Papers") and "$" in post["body"]:
         meta += '<link rel="stylesheet" href="/katex/katex.min.css"><script defer src="/katex/katex.min.js"></script><script defer src="/katex/auto-render.min.js"></script><script defer src="/math.js"></script>'
     if path == "/admin/":
@@ -213,6 +214,19 @@ for post in posts:
         p["secondary"] = j > 0
         p["versions"] = [q for q in group if q is not p]
 listing = [p for p in posts if not p.get("secondary")]
+# One chapter per subject. A series may be set on an alternate edition.
+chapters = {}
+series_groups = {}
+for primary in listing:
+    versions = [primary, *primary.get("versions", [])]
+    chapter = next((q for q in versions if q.get("series")), None)
+    if chapter:
+        series_groups.setdefault(chapter["series"], []).append(chapter)
+        for version in versions:
+            chapters[version["slug"]] = chapter
+for group in series_groups.values():
+    group.sort(key=lambda q: q["order"])
+
 categories = {"": "전체", **settings["categories"]}
 for key, label in categories.items():
     if key and not re.fullmatch("[A-Za-z0-9_-]+", key):
@@ -237,8 +251,14 @@ for c, label in categories.items():
         buttons += f'<button value="{c}">{label}<sup>{count}</sup></button>'
 for p in listing:
     c = p["category"]
-    middle, leaf = map(esc, p["topic"].split("/"))
-    rows += f'''<a class="row" data-category="{c}" data-middle="{middle}" data-leaf="{leaf}" data-tags="{esc(p.get("series", ""))}" href="{p["path"]}"><div><small>{categories[c]} &nbsp;›&nbsp; {middle} &nbsp;›&nbsp; {leaf}</small><b>{esc(p["title"])}</b></div><time datetime="{p["date"]}">{p["date"].replace("-", ".")}</time><i>↗</i></a>'''
+    middle = esc(p["topic"])
+    chapter = chapters.get(p["slug"])
+    name, number, badge = "", "", ""
+    if chapter:
+        name = esc(chapter["series"])
+        number = series_groups[chapter["series"]].index(chapter) + 1
+        badge = f'<span class="series-label">{name} · {number}편</span>'
+    rows += f'''<a class="row" data-category="{c}" data-middle="{middle}" data-series="{name}" data-number="{number}" href="{p["path"]}"><div><small>{categories[c]} &nbsp;›&nbsp; {middle}</small>{badge}<b>{esc(p["title"])}</b></div><time datetime="{p["date"]}">{p["date"].replace("-", ".")}</time><i>↗</i></a>'''
 heading = esc(settings["heading"].strip())
 hero_title = f"<h1>{heading}<span>.</span></h1>" if heading else ""
 layout(
@@ -248,13 +268,18 @@ layout(
     f"""
 <section class="hero"><div>{hero_title}<p>{esc(settings["intro"]).replace(chr(10), "<br>")}</p></div><img alt="" src="/terrain.svg"></section>
 <div class="bar"><div class="filters" aria-label="대분류">{buttons}</div><label class="search"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input type="search" aria-label="글 검색" placeholder="제목 · 본문 검색"></label></div>
-<div class="sub"><select id="middle" aria-label="중분류"></select><select id="leaf" aria-label="소분류"></select><select id="sort" aria-label="글 정렬">
+<div class="topic-strip" hidden>
+<button id="prev-topic" aria-label="중분류 왼쪽으로 이동" aria-controls="middle" hidden>‹</button>
+<div id="middle" role="group" aria-label="중분류"></div>
+<button id="next-topic" aria-label="중분류 오른쪽으로 이동" aria-controls="middle" hidden>›</button>
+</div>
+<div class="sub"><select id="series-filter" aria-label="시리즈"></select><select id="sort" aria-label="글 정렬">
 <option value="date-desc">날짜 내림차순</option>
 <option value="date-asc">날짜 오름차순</option>
 <option value="title-asc">제목 오름차순</option>
 <option value="title-desc">제목 내림차순</option>
 </select><button id="reset">초기화</button><output aria-live="polite"></output></div>
-{rows}<p id="empty" role="status" hidden>검색 결과가 없습니다. 다른 단어나 분류로 찾아보세요.</p><script src="/search.js"></script>""",
+{rows}<p id="empty" role="status" hidden>검색 결과가 없습니다. 다른 단어나 분류로 찾아보세요.</p><script src="/search.js?v=2"></script>""",
 )
 for p in posts:
     c = p["category"]
@@ -264,18 +289,26 @@ for p in posts:
             f''' · <a href="{q["path"]}">{esc(q.get("source", "다른"))} 버전</a>'''
         )
     series = bottom = ""
-    if "series" in p:
-        group = sorted(
-            [q for q in posts if p["series"] == q.get("series")],
-            key=lambda q: q["order"],
-        )
-        idx = group.index(p)
-        series = (
-            f"<details><summary>{esc(p['series'])} · {idx + 1} / {len(group)}</summary><ol>"
-            + "".join(
-                f'<li><a href="{q["path"]}">{esc(q["title"])}</a></li>' for q in group
+    chapter = chapters.get(p["slug"])
+    if chapter:
+        name = chapter["series"]
+        group = series_groups[name]
+        idx = group.index(chapter)
+        series_url = esc(urlencode({"series": name}))
+        links = []
+        for i, q in enumerate(group):
+            active = ' aria-current="page"' if i == idx else ""
+            href = p["path"] if i == idx else q["path"]
+            title = p["title"] if i == idx else q["title"]
+            links.append(
+                f'<li><a href="{href}"{active}><span>{i + 1:02}</span>{esc(title)}</a></li>'
             )
-            + "</ol></details>"
+        series = (
+            '<aside class="series-card" aria-label="시리즈 목차"><details open>'
+            f'<summary><span>시리즈　{idx + 1} / {len(group)}</span>{esc(name)}</summary>'
+            f'<ol>{"".join(links)}</ol>'
+            f'<a class="series-all" href="/?{series_url}">시리즈 전체 보기 →</a>'
+            '</details></aside>'
         )
         bottom = (
             '<div class="series">'
@@ -286,11 +319,12 @@ for p in posts:
             )
             + "</div>"
         )
+    category_url = esc(urlencode({"category": c, "middle": p["topic"]}))
     layout(
         p["path"],
         p["title"],
         p["summary"],
-        f"""<article><a class="k" href="/?category={c}">← {categories[c]} · {esc(p["topic"].replace("/", " › "))}</a><h1>{esc(p["title"])}</h1><div class="meta"><time>{p["date"]}</time>{source}</div>{series}{p["toc"]}<div class="prose">{p["body"]}</div><hr>{bottom}<div class="actions"><a href="/">← 전체 글</a></div></article>""",
+        f"""<div class="{'series-layout' if series else 'single-layout'}">{series}<article><a class="k" href="/?{category_url}">← {categories[c]} › {esc(p["topic"])}</a><h1>{esc(p["title"])}</h1><div class="meta"><time>{p["date"]}</time>{source}</div>{p["toc"]}<div class="prose">{p["body"]}</div><hr>{bottom}<div class="actions"><a href="/">← 전체 글</a></div></article></div>""",
         p,
     )
 for page, title in [

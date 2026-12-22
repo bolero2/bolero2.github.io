@@ -1,4 +1,4 @@
-{"title": "PostgreSQL pg_lake와 Apache Iceberg의 저장 구조", "date": "2026-12-22", "category": "Systems", "topic": "데이터베이스/PostgreSQL"}
+{"title": "PostgreSQL pg_lake와 Apache Iceberg의 저장 구조", "date": "2026-12-22", "category": "Systems", "topic": "데이터베이스", "series": "pg_lake 도입기", "order": 1}
 ## 0. Intro
 
 pg_lake를 공부하면서 처음에 헷갈렸던 게 한 가지 있다.

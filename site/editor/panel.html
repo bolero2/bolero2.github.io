@@ -71,19 +71,11 @@
           pattern="[^\/<>]+"
           placeholder="선택 또는 새로 입력"
       /></label>
-      <label
-        >소분류<input id="leaf" list="leaves" required pattern="[^\/<>]+"
-      /></label>
-      <label
-        >시리즈<input
-          id="series"
-          list="series-list"
-          placeholder="단편은 비워두세요"
-      /></label>
-      <label>회차<input id="order" type="number" min="0" step="1" /></label>
+      <label>시리즈<select id="series-choice"></select></label>
+      <label id="new-series" hidden>새 시리즈 이름<input id="series" placeholder="예) RustFS 개발기" /></label>
+      <label>시리즈 순서<input id="order" type="number" min="0" step="1" placeholder="비우면 마지막에 추가" /></label>
     </div>
-    <datalist id="middles"></datalist><datalist id="leaves"></datalist
-    ><datalist id="series-list"></datalist>
+    <datalist id="middles"></datalist>
     <div id="settings" class="grid" hidden>
       <label>블로그 이름<input id="siteName" required /></label
       ><label>홈 제목<input id="heading" required /></label>

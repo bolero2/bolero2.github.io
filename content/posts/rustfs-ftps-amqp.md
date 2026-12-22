@@ -1,4 +1,4 @@
-{"title": "RustFS의 FTPS 대용량 업로드와 AMQP 이벤트 처리 개선", "date": "2026-12-22", "category": "Systems", "topic": "스토리지/RustFS"}
+{"title": "RustFS의 FTPS 대용량 업로드와 AMQP 이벤트 처리 개선", "date": "2026-12-22", "category": "Systems", "topic": "스토리지", "series": "RustFS 개발기", "order": 2}
 ## 0. Intro
 
 RustFS에 PR을 2개 올렸다. 하나는 FTPS로 파일을 전송할 때, 다른 하나는 전송한 파일의 정보를 AMQP로 받아올 때에 대한 내용이다.

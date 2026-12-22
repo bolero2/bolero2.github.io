@@ -1,4 +1,4 @@
-{"title": "CVAT 작업 자동 배정과 검수 결과 동기화", "date": "2026-12-22", "category": "ML", "topic": "데이터/라벨링"}
+{"title": "CVAT 작업 자동 배정과 검수 결과 동기화", "date": "2026-12-22", "category": "ML", "topic": "데이터"}
 CVAT에서 Task를 만들었다. 그 안에 Job이 3개 있고, 두 개만 완료한 상태라면 작업을 완료했다고 표시해도 될까?
 
 ~~~python

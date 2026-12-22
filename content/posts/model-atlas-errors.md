@@ -1,4 +1,4 @@
-{"title": "Model Atlas 개발 기록 — 오분류 이미지와 임베딩 시각화", "date": "2026-12-22", "category": "ML", "topic": "모델 분석/XAI"}
+{"title": "Model Atlas 개발 기록 — 오분류 이미지와 임베딩 시각화", "date": "2026-12-22", "category": "ML", "topic": "모델 분석"}
 ## 0. Intro
 
 이미지 분류 모델을 학습시키고 나서 잘못 분류한 이미지들만 따로 출력해본 적이 있을 것이다.

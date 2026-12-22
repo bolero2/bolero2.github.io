@@ -1,4 +1,4 @@
-{"title": "DevLens의 저장소 활동 분석과 포트폴리오 생성", "date": "2026-12-22", "category": "Dev", "topic": "개발 도구/개인 프로젝트"}
+{"title": "DevLens의 저장소 활동 분석과 포트폴리오 생성", "date": "2026-12-22", "category": "Dev", "topic": "개발 도구"}
 [DevLens](https://github.com/bolero2/DevLens)는 GitHub에서 작업한 내용을 모아서 포트폴리오로 정리하는 프로젝트이다. 같은 프로젝트를 두 계정에서 조회하면 Commit이 두 번 잡힐 수 있다. 그럼 SHA만 가지고 중복을 제거하면 될까?
 
 ~~~python

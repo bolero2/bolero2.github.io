@@ -1,4 +1,4 @@
-{"title": "영상 행동 분류 평가 시 FPS와 프레임 샘플링 조건 설정", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision/평가"}
+{"title": "영상 행동 분류 평가 시 FPS와 프레임 샘플링 조건 설정", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
 30프레임마다 이미지 한 장을 가져온다고 하자. 30fps 영상이면 1초에 한 장이다. 60fps 영상을 넣으면 1초에 두 장씩 가져온다. 모델은 같은데 모델에 넣어준 동작의 길이가 달라졌다.
 
 ~~~python
