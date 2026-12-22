@@ -41,3 +41,27 @@ bash scripts/blog.sh check
 ```
 
 sync는 원격을 조회하고 깨끗한 master에서만 fast-forward합니다. 작업 중인 파일을 덮어쓰지 않습니다. 위 명령은 커밋하거나 배포하지 않습니다.
+
+## Mermaid 다이어그램
+
+새 글의 Markdown 본문에서 물결표 또는 백틱 세 개 뒤에 mermaid를 적습니다. 관리 화면 미리보기와 게시글에서 같은 엔진을 사용합니다.
+
+````markdown
+~~~mermaid
+flowchart TD
+    accTitle: 파일 등록 절차
+    A[전송] --> B[저장]
+    B --> C[등록]
+~~~
+
+~~~mermaid
+sequenceDiagram
+    accTitle: 등록 요청과 응답
+    Client->>Server: 등록 요청
+    Server-->>Client: 처리 결과
+~~~
+````
+
+다이어그램을 누르면 확대됩니다. 문법 오류나 로딩 실패 시 원문을 확인할 수 있습니다. HTML 이관 글에서는 pre 아래 code에 language-mermaid 클래스를 사용하고 HTML 특수 문자를 이스케이프합니다.
+
+렌더러는 npm mermaid@13.0.0의 dist/mermaid.min.js와 LICENSE를 site/diagrams에 보관합니다. 원문은 같은 사이트의 샌드박스에서 처리하며, 외부 렌더링 서버로 전송하지 않습니다.

@@ -1,3 +1,4 @@
+import { diagrams } from "/diagrams/display.js";
 import { storage } from "./storage.js";
 import "./marked.js";
 import "./purify.js";
@@ -222,6 +223,7 @@ export async function start(auth) {
     );
   }
   const pendingMedia = {};
+  let diagramTimer;
   function preview() {
     if (!current || $("writing").hidden) return;
     const raw = $("body").value;
@@ -257,6 +259,8 @@ export async function start(auth) {
     }
     fragment.querySelectorAll("a").forEach((a) => a.removeAttribute("href"));
     $("render").replaceChildren(fragment);
+    clearTimeout(diagramTimer);
+    diagramTimer = setTimeout(() => diagrams($("render")), 300);
   }
   function capture() {
     current.values = Object.fromEntries(fields.map((id) => [id, $(id).value]));

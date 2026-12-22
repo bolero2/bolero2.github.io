@@ -49,12 +49,18 @@ a.parquet을 읽고 있는 도중에 다른 사람이 UPDATE를 했다면? 기�
 
 Iceberg v2를 기준으로 보면 아래와 같이 찾아갈 수 있다.
 
-~~~text
-Table metadata
-    └── 현재 Snapshot
-          └── Manifest List
-                └── Manifest
-                      └── Data File
+~~~mermaid
+flowchart TD
+    accTitle: Iceberg v2에서 현재 스냅샷이 참조하는 데이터 파일을 찾는 순서
+    A[Table metadata] --> B[현재 Snapshot]
+    B --> C[Manifest List]
+    C --> D[Manifest]
+    D --> E[b.parquet]
+    A -.-> F[이전 Snapshot]
+    F -.-> G[이전 Manifest List]
+    G -.-> H[이전 Manifest]
+    H -.-> I[a.parquet]
+    style E fill:#d6f4ec,stroke:#08795c,color:#12372e
 ~~~
 
 여기서 Parquet은 한 파일 안에 어떤 Column이 어떤 형태로 저장되어 있는지에 관련된 파일 포맷이고, Iceberg는 여러 파일을 묶어서 하나의 Table로 관리하는 포맷이다. pg_lake는 PostgreSQL에서 이 Table을 SQL로 다룰 수 있도록 해준다.

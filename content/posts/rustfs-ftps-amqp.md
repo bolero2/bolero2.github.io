@@ -35,6 +35,23 @@ Tokio의 AsyncReadExt를 사용했다. read()를 한 번 호출했을 때 16MiB�
 | 16MiB | 16MiB | Part 1개를 올리고 다음 읽기에서 EOF 확인 |
 | 16MiB + 1 byte | 16MiB | 마지막 1 byte까지 Part 2개 업로드 |
 
+~~~mermaid
+sequenceDiagram
+    accTitle: 16 MiB보다 한 바이트 큰 파일의 멀티파트 업로드
+    participant C as FTPS Client
+    participant R as RustFS
+    participant S as Storage
+    C->>R: 첫 16 MiB
+    R->>S: Multipart 시작
+    R->>S: Part 1 전송
+    S-->>R: ETag 1
+    C->>R: 나머지 1 byte
+    R->>S: Part 2 전송
+    S-->>R: ETag 2
+    R->>S: Complete
+    S-->>R: 저장 완료
+~~~
+
 중간에 에러가 발생하면 아직 완료하지 않은 Multipart Upload를 Abort해야 한다. 단, 프로세스 자체가 죽어버리면 정리하는 코드가 실행되지 않을 수 있다. 저장소의 미완료 업로드 정리 설정도 같이 확인하는 게 좋다.
 
 [PR #8064에서 수정한 코드와 테스트](https://github.com/rustfs/rustfs/pull/8064/files)

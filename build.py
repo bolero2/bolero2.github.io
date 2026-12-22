@@ -41,6 +41,7 @@ for name in [
     shutil.copy("site/" + name, out / name)
 shutil.copytree("site/katex", out / "katex")
 shutil.copytree("site/editor", out / "editor")
+shutil.copytree("site/diagrams", out / "diagrams")
 (out / "media").mkdir()
 posts = []
 for folder in ["articles", "posts"] + (["drafts"] if out.name == "preview" else []):
@@ -174,7 +175,7 @@ def layout(path, title, description, content, post=None):
         meta += '<link rel="stylesheet" href="/katex/katex.min.css"><script defer src="/katex/katex.min.js"></script><script defer src="/katex/auto-render.min.js"></script><script defer src="/math.js"></script>'
     if path == "/admin/":
         meta += """<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; base-uri 'none'; frame-src 'none'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="/editor/admin.css">"""
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; base-uri 'none'; frame-src 'self'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="/editor/admin.css">"""
     title = brand if path == "/" else esc(title) + " · " + brand
     nav = "".join(
         f'<a href="{link}"'

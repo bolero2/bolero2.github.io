@@ -17,3 +17,6 @@ if (navigator.clipboard) {
     block.before(button);
   }
 }
+if (document.querySelector("pre > code.language-mermaid")) {
+  import("/diagrams/display.js").then(({ diagrams }) => diagrams(document));
+}

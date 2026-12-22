@@ -30,12 +30,19 @@ SELECT * FROM copied JOIN dataset_labels USING (id);
 
 한 Dataset의 같은 Revision을 두 번 확정하는 경우도 생각해보자. SELECT로 먼저 있는지 확인하고 없으면 INSERT하도록 해보자.
 
-~~~text
-        A                 B
-      SELECT
-                        SELECT
-      INSERT
-                        INSERT
+~~~mermaid
+sequenceDiagram
+    accTitle: 두 요청이 모두 중복 확인을 마친 뒤 같은 리비전을 저장하는 경우
+    participant A as 요청 A
+    participant DB as PostgreSQL
+    participant B as 요청 B
+    A->>DB: SELECT
+    DB-->>A: 없음
+    B->>DB: SELECT
+    DB-->>B: 없음
+    A->>DB: INSERT 후 COMMIT
+    B->>DB: 같은 키로 INSERT
+    DB-->>B: UNIQUE 제약 시 충돌
 ~~~
 
 A가 INSERT하기 전에 B까지 SELECT를 해버렸다. 둘 다 없는 게 맞다.

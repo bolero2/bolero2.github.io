@@ -51,7 +51,7 @@ def highlight_blocks(doc, slug):
             br.replace_with("\n")
         source = block.get_text()
         lang = language(block, source, slug)
-        if lang in ("text", "plaintext", "none") or not source.strip():
+        if lang in ("text", "plaintext", "none", "mermaid") or not source.strip():
             continue
         try:
             lexer = get_lexer_by_name(lang)

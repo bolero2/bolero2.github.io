@@ -50,6 +50,17 @@ print((stored & expected) - registered)
 {'b.jpg'}
 ~~~
 
+~~~mermaid
+flowchart TD
+    accTitle: 파일 저장 여부와 DB 등록 여부에 따라 재처리 범위 결정
+    A[전송 대상 파일] --> B{Storage에 있는가?}
+    B -->|아니오| C[c.jpg 재전송]
+    B -->|예| D{DB 등록 완료?}
+    D -->|아니오| E[b.jpg 등록 재시도]
+    D -->|예| F[a.jpg 완료]
+    style F fill:#d6f4ec,stroke:#08795c,color:#12372e
+~~~
+
 c.jpg는 다시 보내야 한다. b.jpg는 파일을 보낼 필요가 없다. 등록만 다시 하면 된다. 여기서는 설명을 위해 파일명을 사용했지만 Directory가 다르고 이름이 같은 경우가 있으니 실제로는 업로드 작업과 파일을 식별할 수 있는 값이 필요하다.
 
 ## 3. 브라우저를 닫아보자

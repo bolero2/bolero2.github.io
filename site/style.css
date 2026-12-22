@@ -652,3 +652,51 @@ pre .tok-Name { color: #80d8ff; }
 pre .tok-Literal { color: #a4e5b4; }
 pre .tok-Comment { color: #a1b2cb; font-style: italic; }
 pre .tok-Generic { color: #f6ca82; }
+
+.diagram-renderer {
+  position: fixed;
+  left: -2000px;
+  top: 0;
+  width: 900px;
+  height: 500px;
+  border: 0;
+  pointer-events: none;
+}
+article figure.diagram {
+  background: white;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+  overflow: auto;
+}
+article .diagram img {
+  margin: 0 auto;
+  min-width: min(100%, 300px);
+}
+article .diagram details {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.diagram-viewport {
+  overflow-x: auto;
+}
+article .diagram button.diagram-zoom {
+  display: block;
+  margin: auto;
+  border: none;
+  background: white;
+  padding: 0;
+  max-width: 100%;
+  cursor: zoom-in;
+}
+article .diagram button.diagram-zoom.enlarged {
+  width: max(740px, 140%);
+  max-width: none;
+  cursor: zoom-out;
+}
+article .diagram button.enlarged img {
+  width: 100%;
+}
