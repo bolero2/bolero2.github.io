@@ -6,7 +6,6 @@ import "./purify.js";
 const $ = (id) => document.getElementById(id);
 const text = new TextEncoder();
 const pages = {
-  "content/about.md": "소개",
   "content/projects.md": "프로젝트",
   "content/profile.md": "프로필",
   "content/settings.json": "홈 · 분류 설정",

@@ -128,9 +128,6 @@ def live_links(body):
     """Keep link labels when a referenced post is retired."""
     page = BeautifulSoup(body, "html.parser")
     for link in page.select("a[href]"):
-        # Keep the imported article text intact when GitHub handles change.
-        if link["href"].startswith("https://github.com/bolero2/"):
-            link["href"] = link["href"].replace("github.com/bolero2/", "github.com/kslej/", 1)
         path = link["href"].split("#")[0].split("?")[0]
         if (
             path.startswith(("/posts/", "/blog/"))
@@ -163,7 +160,7 @@ def layout(path, title, description, content, post=None):
             "author": {
                 "@type": "Person",
                 "name": "Dae-Cheol Noh",
-                "url": base + "/about/",
+                "url": base + "/profile/",
             },
             "datePublished": post["date"],
             "url": base + path,
@@ -192,7 +189,6 @@ def layout(path, title, description, content, post=None):
             ("/", "글"),
             ("/projects/", "프로젝트"),
             ("/posts/blog-operations/", "블로그 운영법"),
-            ("/about/", "소개"),
             ("/profile/", "프로필"),
         ]
         if not link.startswith("/posts/") or link in article_paths
@@ -338,8 +334,7 @@ for p in posts:
     )
 for page, title in [
     ("projects", "프로젝트"),
-    ("about", "소개"),
-    ("profile", "노대철 · Dae-Cheol Noh"),
+    ("profile", "Profile: Dae-Cheol, Noh"),
 ]:
     raw_body = Path("content/" + page + ".md").read_text()
     for src in re.findall(r"/media/([A-Za-z0-9_-]+[.](?:jpg|png|gif|webp))", raw_body):
@@ -350,13 +345,15 @@ for page, title in [
     layout(
         "/" + page + "/",
         title,
-        BeautifulSoup(body, "html.parser").get_text(" ")[:130],
+        "노대철의 자기소개, 개발 경험, 오픈소스 기여, 연구 프로젝트와 논문 및 수상 기록"
+        if page == "profile"
+        else BeautifulSoup(body, "html.parser").get_text(" ")[:130],
         f'<article><div class="k">{brand} / {page}</div><h1>{title}</h1>{body}</article>',
     )
 # Only public source files reach the editor. No local draft is exported.
 published = [p["file"] for p in posts if not p["file"].startswith("content/drafts/")]
 published += [
-    "content/" + f for f in ("about.md", "projects.md", "profile.md", "settings.json")
+    "content/" + f for f in ("projects.md", "profile.md", "settings.json")
 ]
 write(
     "editor/content.json",
@@ -365,7 +362,7 @@ write(
     ),
 )
 layout("/admin/", "블로그 관리", "글과 설정 편집", Path("site/admin.html").read_text())
-for old, target in [("/blog/", "/"), ("/resume/", "/profile/")]:
+for old, target in [("/blog/", "/"), ("/resume/", "/profile/"), ("/about/", "/profile/")]:
     write(
         old,
         f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>{brand}</title><meta http-equiv="refresh" content="0;url={target}"><link rel="canonical" href="{base + target}"><a href="{target}">이동하기</a></html>',
@@ -376,7 +373,7 @@ layout(
     "페이지를 찾을 수 없습니다.",
     '<article><h1>페이지를 찾을 수 없습니다.</h1><a href="/">전체 글에서 검색하기</a></article>',
 )
-paths = ["/", "/about/", "/projects/", "/profile/"] + [p["path"] for p in posts]
+paths = ["/", "/projects/", "/profile/"] + [p["path"] for p in posts]
 assert len(set(paths)) == len(paths)
 write(
     "sitemap.xml",

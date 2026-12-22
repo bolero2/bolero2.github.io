@@ -75,7 +75,7 @@ async function session(token) {
     ).slice(0, 24);
   async function commit(file, previous, next, images) {
     if (
-      !/^content\/(?:(?:articles|posts)\/[a-zA-Z0-9_-]+\.(?:md|html)|(?:about|projects|profile)\.md|settings\.json)$/.test(
+      !/^content\/(?:(?:articles|posts)\/[a-zA-Z0-9_-]+\.(?:md|html)|(?:projects|profile)\.md|settings\.json)$/.test(
         file,
       )
     )

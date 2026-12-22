@@ -9,7 +9,7 @@
 초안은 같은 브라우저에 암호화해 저장합니다. 토큰을 교체하거나 브라우저 데이터를 지우기 전에 초안을 파일로 백업하세요. 백업 파일은 평문입니다. 발행한 글과 이미지는 공개 저장소의 Git 기록에 남습니다.
 
 - [홈 설정](content/settings.json)에서 제목과 첫 화면 문구를 바꿉니다.
-- [소개](content/about.md), [프로필](content/profile.md), [프로젝트](content/projects.md)는 Markdown으로 관리합니다.
+- [프로필](content/profile.md), [프로젝트](content/projects.md)는 Markdown으로 관리합니다.
 - 새 글은 `content/posts/글주소.md`에 작성합니다. 첫 줄은 글 정보이며 아래부터 Markdown 본문입니다. 파일명에는 영문 소문자, 숫자와 하이픈을 사용합니다.
 - 이전한 글은 `content/articles/` 안에서 첫 줄은 같은 형식으로, 그 아래는 HTML로 관리합니다. `path`가 있는 경우 유지해야 기존 링크가 작동합니다.
 - 이미지는 `content/media/`에 넣고 `![그림 설명](/media/example.png)`로 참조합니다.

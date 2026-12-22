@@ -1,3 +1,39 @@
+## 🙋🏻‍♂️ 노 대 철 (Dae-Cheol, Noh) (kslej)
+
+---
+
+(Posts Archive : [https://www.notion.so/Posts-f1e00662053841fba67cc7e5f3402e66](https://www.notion.so/Posts-f1e00662053841fba67cc7e5f3402e66))
+
+Hi! I'm Dae-Cheol, Noh. and <u>AI Engineer</u>.
+
+I like image processing and computer vision, and I have studied for a long time, <br>
+so Vision AI is my favorite among deep learning fields.
+
+In addition to Vision AI, I’m also interested in Computer Graphics and GPU-Accelerating technologies. (Open ACC, Open MP etc.)
+
+AI 개발자 및 연구원의 길을 걷고 있는, 앞으로도 걷고 싶은 노 대 철 입니다.
+
+2018년 1월, 대학교 3학년 학부생 때부터 Computer Vision, Image Processing과 Vision AI를 공부해 왔습니다.<br>
+컴퓨터 비전과 이미지 처리를 접하게된 이유는 학부생 시절 컴퓨터 그래픽스 수업을 들으면서 시각적으로 어떤 것을 만들고, 확인할 수 있는 이미지와 그래픽 쪽에 관심을 갖게 되었기 때문입니다.
+
+그 당시에 학과 연구실에서 Tensorflow 1.X 버전을 사용하여 Vision AI 연구를 진행했고, 4편의 국내 학술지 논문 게재 및 정보과학회 수상 이력이 있습니다.
+
+2020년 10월, 싸이버로지텍 회사의 인턴으로 들어가게 되었고, 내시경 이미지로부터 위암/대장암 진단을 위한 객체 탐지(Object Detection) 알고리즘 적용을 연구하였습니다. (YOLO, DetectoRS, EfficientDet 등의 SOTA 모델)
+
+2021년 3월, 뉴럴웍스랩의 AI Engineer로 입사하여 MLOps를 위한 모델 연구 및 플랫폼 적용을 수행하였습니다.<br>
+Image Classification, Object Detection, Semantic/Instance Segmentation, Generation, Pose Estimation  등 각종 Task에서 SOTA 수준의 모델들을 저희 플랫폼의 형식에 맞게 적용하는 업무를 하였습니다.
+
+또한, 뉴럴웍스랩에서 Vision AI를 활용한 Lens-Free Cell Counter & Analyzer (with. SOL) 정부 과제를 주도적으로 수행하였습니다.
+
+- AI를 활용하여 세포 계수(Counting) 및 해당 세포의 Live/Dead 여부 파악
+- **해당 프로젝트는 동일 기간에 수행된 여러 NIPA 프로젝트 내에서 상위권에 랭크되었습니다!**
+
+마지막으로, GOPIZZA 피자 프랜차이즈 회사 본사에서 자율주행 자동차의 피자 버전 AI Model 을 개발하였습니다. 뿐만 아니라, AI Model을 production 레벨까지 끌어올리기 위해 Python Backend, Infra 구축, Docker Container를 이용한 배포 및 자동화를 진행하였습니다.
+
+---
+
+## 현재 하는 일
+
 **ML Engineer · Nota AI**  
 [GitHub](https://github.com/kslej) · [개인 프로젝트](/projects/) · [기술 글](/)
 
