@@ -73,7 +73,7 @@ flowchart TD
 
 ## 4. Skill과 Agent
 
-예를 들어 [RustFS에 올린 PR 두 개](/posts/rustfs-ftps-amqp/)를 가지고 글을 쓴다고 하자. 한쪽은 FTPS 파일 업로드이고, 다른 한쪽은 AMQP에 전달되는 메시지 구조를 수정한 내용이다.
+예를 들어 RustFS에 올린 PR 두 개를 가지고 글을 쓴다고 하자. 한쪽은 [FTPS 파일 업로드](/posts/rustfs-ftps-amqp/)이고, 다른 한쪽은 [AMQP에 전달되는 메시지 구조](/posts/rustfs-amqp/)를 수정한 내용이다.
 
 처음부터 “RustFS에 대해서 글 하나 작성해줘”라고 하면 내가 RustFS를 사용한 얘기를 할지, 코드를 수정한 얘기를 할지, 설치 방법부터 설명할지 모르겠다. 일단 내가 올린 PR부터 찾아서 변경한 코드와 테스트를 확인해야 한다.
 

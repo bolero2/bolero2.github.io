@@ -42,3 +42,36 @@ Transaction 안에서는 1, 1이고 Rollback한 뒤에는 0, 0이다. 새 연결
 여기서 한 가지 더 확인해 볼 게 있다. UPDATE의 조건을 id = 2로 바꿔보자. 폴더가 없어서 수정한 행은 0개이다. SQL 실행 자체는 성공한다. 이 상태에서 Commit을 하면 파일은 추가되는데 폴더의 개수는 그대로다. 그래서 수정한 행의 개수까지 확인해야 한다.
 
 위 예제로 확인할 수 있는 건 Transaction의 범위까지이다. 실제 pg_lake 환경에서는 files 쪽을 Iceberg Table로 두고 별도 연결에서 Commit 전후에 어떤 행이 보이는지도 확인해야 한다. 또 이미 Storage에 올려 놓은 이미지 자체가 DB의 Rollback으로 지워지지는 않는다. 이 부분은 [업로드 후처리](/posts/upload-timeout/)와 연결된다.
+
+
+## 수정한 행이 0개일 때 Rollback하기
+
+그럼 UPDATE가 아무것도 수정하지 않았을 때 어떻게 처리하면 될까? 앞의 예제와 별도로 새 연결에서 실행해보자. 아래 SQL은 PGlite에서 임시 테이블로 실행했다. 각 출력은 SELECT 결과를 순서대로 표시했다.
+~~~sql
+CREATE TEMP TABLE folders (id int PRIMARY KEY, file_count int);
+CREATE TEMP TABLE files (id int PRIMARY KEY, folder_id int);
+INSERT INTO folders VALUES (1,0);
+DO $$
+BEGIN
+  INSERT INTO files VALUES (7,2);
+  UPDATE folders SET file_count=file_count+1 WHERE id=2;
+  IF NOT FOUND THEN
+    RAISE no_data_found;
+  END IF;
+EXCEPTION WHEN no_data_found THEN
+  NULL;
+END $$;
+SELECT count(*) AS files_after_error FROM files;
+INSERT INTO files VALUES (7,1);
+UPDATE folders SET file_count=file_count+1 WHERE id=1;
+SELECT file_count,(SELECT count(*) FROM files) AS actual FROM folders;
+~~~
+
+~~~text
+0
+1 | 1
+~~~
+
+처음에 추가한 7번이 그대로 남아 있다면 두 번째 INSERT에서 PK 중복으로 실패했을 것이다. 여기서는 UPDATE 직후 FOUND를 확인해서 예외를 발생시켰고, 예외가 발생한 블록에서 수행한 INSERT도 취소됐다.
+
+뒤에 있는 SELECT를 실행하려고 예제에서만 해당 예외를 잡아서 넘겼다. 실제 API에서는 호출한 쪽에서도 등록에 실패한 사실을 알 수 있어야 한다. 그리고 마지막 두 문장은 재등록 결과를 보기 위한 것으로, 서비스에서는 두 작업을 같은 Transaction에 넣어야 한다. 이 실험에서는 PostgreSQL의 예외 처리만 확인했다.

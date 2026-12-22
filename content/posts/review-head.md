@@ -73,3 +73,44 @@ reviewer-1의 승인은 a에 해당한다. b에 새로운 리뷰가 달리거나
 그래서 외부 리뷰 도구를 사용하는 경우에는 어떤 근거로 반복을 종료했는지를 남기도록 했다. 이미 답변한 동일한 지적이 반복되어 작업을 멈춘 것, 리뷰어가 승인한 것, GitHub에서 충돌 없이 Merge할 수 있는 것은 각각 다른 상태이다.
 
 이 부분은 프로그램에서 강제로 Merge를 차단하는 코드를 작성한 게 아니다. [리뷰하는 Agent](https://github.com/bolero2/agent-project-kit/blob/4772dcc3c106ccaf6911b947b1cfdd0088447f9c/payload/agents/reviewer/AGENT.md)와 [리뷰에 대응하는 Agent](https://github.com/bolero2/agent-project-kit/blob/4772dcc3c106ccaf6911b947b1cfdd0088447f9c/payload/agents/review-killer/AGENT.md)의 작업 지침을 나눠서 관리하고 있다.
+
+
+## 에이전트가 대기하는 조건을 프롬프트에 작성하기
+
+만약 “리뷰가 끝날 때까지 기다려”라고만 작성했다면 앞의 예제에서 어느 시점에 대기를 끝내야 할까? [Agent Project Kit](https://github.com/bolero2/agent-project-kit)의 리뷰 대응 지침에서 확인하는 내용을 두 명이 리뷰하는 예제로 줄여봤다.
+
+~~~text
+현재 PR의 HEAD와 이번에 기다릴 리뷰어 목록을 먼저 기록해라.
+리뷰 본문, 코드에 달린 댓글, PR 대화를 구분해서 읽어라.
+이전 커밋의 지적은 현재 코드에 반영됐는지 확인하되
+이번 커밋에 대한 새 리뷰로 집계하지 마라.
+대기 도중 HEAD가 변경되면 어느 커밋에 대한 결과인지 다시 확인해라.
+리뷰가 도착한 사람, 아직 기다리는 사람, 수정할 내용을 각각 출력해라.
+답변을 마친 지적이 반복돼서 종료했다면 승인으로 기록하지 마라.
+~~~
+
+그런데 코드에 달린 댓글에는 Commit이 있고 PR 대화에는 Commit이 없는 경우도 있다. 조회한 시각이 늦다는 이유로 현재 Commit을 넣어버리면 어떻게 될까? 아래에서는 작성자, 대상 Commit, 리뷰 상태 순서로 저장했다.
+
+~~~python
+events = [
+    ("A", "old", "APPROVED"),
+    ("B", "new", "CHANGES_REQUESTED"),
+    ("A", None, "COMMENTED"),
+    ("A", "new", "APPROVED"),
+]
+for n in [3, 4]:
+    current = {name: state for name, sha, state in events[:n]
+               if sha == "new" and state in {"APPROVED", "CHANGES_REQUESTED"}}
+    waiting = {"A", "B"} - current.keys()
+    changes = [k for k, v in current.items() if v == "CHANGES_REQUESTED"]
+    print(sorted(waiting), changes)
+~~~
+
+~~~text
+['A'] ['B']
+[] ['B']
+~~~
+
+처음 세 건까지만 읽으면 A가 대화창에 글을 남겼는데도 여전히 A를 기다리고 있다. 네 번째 결과가 도착하니 기다리는 사람은 없다. 그런데 B가 수정해달라고 한 부분은 그대로 남아 있다.
+
+위 코드는 시간순으로 정렬한 가상의 응답에서 정식 리뷰 두 종류만 계산했다. 실제로는 PR 대화에만 결과를 남기는 도구도 있어 어떤 이벤트를 완료 신호로 사용할지 먼저 정해야 한다. 이 코드의 출력만으로 GitHub의 Merge 가능 여부를 판단할 수는 없다.

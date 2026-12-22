@@ -48,17 +48,17 @@ def run(base, shots=None):
         expect(topics.locator('[aria-pressed="true"]')).to_have_text("모델 분석")
         page.click('.row[href="/posts/model-atlas-errors/"]')
         expect(page.locator("article .k")).to_have_text("← AI / 연구 › 모델 분석")
-        assert page.locator(".series-card").count() == 0
+        expect(page.locator(".series-card li")).to_have_count(2)
         page.click("article .k")
         expect(topics.locator('[aria-pressed="true"]')).to_have_text("모델 분석")
         page.click("#reset")
         page.select_option("#series-filter", "RustFS 개발기")
-        expect(rows).to_have_count(2)
+        expect(rows).to_have_count(3)
         expect(rows.first).to_have_attribute("href", "/posts/rustfs-s3/")
         page.select_option("#sort", "title-desc")
         page.reload()
         expect(page.locator("#sort")).to_have_value("title-desc")
-        expect(rows).to_have_count(2)
+        expect(rows).to_have_count(3)
         page.click('.row[href="/posts/rustfs-ftps-amqp/"]')
         box = page.locator(".series-card")
         expect(box.locator("li [aria-current]")).to_contain_text("FTPS")
@@ -84,10 +84,14 @@ def run(base, shots=None):
         assert 0 < rows.count() < 7
         page.click("#reset")
         expect(strip).to_be_hidden()
-        for name, chapters in [("Agent Project Kit", 3), ("Agentic QA 개발기", 4), ("pg_lake 도입기", 4)]:
+        for name, chapters in [("Agent Project Kit", 3), ("Agentic QA 개발기", 4), ("pg_lake 도입기", 4),
+                               ("이미지 검색 개발기", 2), ("VLM 자동 라벨링 개발기", 2),
+                               ("Model Atlas 개발기", 2), ("파일 업로드 개발기", 4)]:
             page.select_option("#series-filter", name)
             numbers = rows.evaluate_all("rs => rs.map(r => Number(r.dataset.number))")
             assert numbers == list(range(1, chapters + 1)), name
+        page.goto(base + "posts/dataset-snapshot/")
+        assert page.locator(".series-card").count() == 0
         page.goto(base + "posts/kubeflow-gpu/")
         page.locator('.meta a[href="/posts/kubeflow-medium/"]').click()
         expect(page.locator("article h1")).to_have_text("k8s/kubeflow pipeline gpu in on-premise")

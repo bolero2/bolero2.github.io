@@ -1,11 +1,7 @@
-{"title": "VLM 기반 이미지·영상 자동 라벨링 파이프라인 구현", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
+{"title": "Grounding DINO와 VLM을 이용한 이미지 영역 분리 및 분류", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision", "series": "VLM 자동 라벨링 개발기", "order": 1}
 ## 0. Intro
 
-자동으로 Label을 생성하는 실험을 하면서 이전에 실행한 결과들을 다시 평가했다. 학습을 다시 한 것도 아니고, 저장해 놓은 Bounding Box를 수정한 것도 아니었다.
-
-그런데 제일 잘 나왔던 실험이 1등에서 한참 밀려났다.
-
-처음에는 검출해야 할 물체 중에 위치와 Class까지 맞힌 물체가 몇 개인지 확인했다. 이 방법으로 평가하면 물체가 없는 곳에 Bounding Box를 잔뜩 그린 경우는 어떻게 될까?
+사진에 자전거가 두 대 있는데 Grounding DINO에서 Bounding Box를 한 개만 가져왔다. Qwen3-VL에 이 이미지를 넣었더니 자전거라고 한다. 그럼 나머지 한 대의 좌표는 어디서 가져와야 할까?
 
 ## 1. 검출한 이미지를 VLM에 입력하기
 
@@ -44,56 +40,70 @@ flowchart TD
 
 문제는 하나였던 물체를 두 개로 나눠 버렸을 때이다. 그중 하나가 정답과 잘 겹치고 Class도 맞혔다면 처음에 사용한 평가 방법으로는 여전히 정답이다. 나머지 Box는?
 
-## 3. 평가 코드 확인하기
 
-우선 정답과 예측 Box의 IoU를 계산했다. 남은 쌍 중 IoU가 가장 큰 쌍을 선택하고, 선택한 두 Box를 제외한 뒤 반복한다. 기준에 못 미치면 중단한다. 이렇게 위치를 먼저 연결한 후 Class를 비교했다. 여기서는 같은 정답을 여러 번 맞힐 수 없다.
+### 2.1. VLM에는 뭐라고 물어볼까?
 
-아래 숫자는 순위가 왜 바뀌는지 확인하기 위해 임의로 만들었다. 정답은 10개이다.
+자전거가 2대인지 3대인지 정확한 숫자를 알아야 할까? 여기서 필요한 건 검출 모델을 한 번 더 실행할지 여부이다. 그래서 잘라낸 이미지 한 장과 검출한 물체의 이름을 같이 보내고 두 가지 중 하나로 답하도록 했다. 아래는 자전거 예제에 맞춰 다시 작성한 프롬프트이다.
 
-| 실험 | 예측 Box | 위치가 맞은 Box | Class까지 맞은 Box |
-|---|---:|---:|---:|
-| A | 20 | 10 | 9 |
-| B | 9 | 9 | 8 |
+~~~text
+Look at the cropped image. Does it contain one bicycle or multiple bicycles?
+Count the bicycles, not their individual parts.
+Reply with exactly one word: one or multiple.
+~~~
+
+그럼 응답에서 multiple이라는 단어를 찾으면 되지 않을까? 실제로 응답을 소문자로 변경하고 이 단어가 포함되어 있으면 다시 검출하도록 했다. 응답이 없거나 호출에 실패하면 원래 Box를 유지했다.
 
 ~~~python
-def evaluate(gt, pred, matched, correct):
-    recall = matched / gt
-    precision = matched / pred
-    accuracy = correct / matched if matched else 0
-    f1 = 2 * precision * recall / (precision + recall) if matched else 0
-    return correct / gt, f1 * accuracy
-
-for case in [(10, 20, 10, 9), (10, 9, 9, 8)]:
-    print('%.3f, %.3f' % evaluate(*case))
+for answer in [" MULTIPLE ", "one", "one, not multiple", ""]:
+    word = answer.strip().lower()
+    original = "multiple" in word
+    strict = word == "multiple" if word in {"one", "multiple"} else None
+    print(repr(answer), original, strict)
 ~~~
 
 ~~~text
-0.900, 0.600
-0.800, 0.842
+' MULTIPLE ' True True
+'one' False False
+'one, not multiple' True None
+'' False None
 ~~~
 
-첫 번째는 Class까지 맞힌 개수를 정답 개수로 나눴다. A가 이긴다. 두 번째는 검출 F1에 위치가 맞은 것 중 Class까지 맞힌 비율을 곱했다. 이번에는 B가 이긴다.
+세 번째는 한 대라는 의미로 작성한 문장인데도 다시 검출한다. 마지막 응답은 한 대라고 답한 적이 없는데 한 대라고 답했을 때와 같은 처리를 한다.
 
-식을 풀어보면 훨씬 간단하다. 정답 개수를 G, 예측 개수를 P, 위치가 맞은 개수를 M, Class까지 맞은 개수를 C라고 하면 M이 0보다 클 때
+오른쪽은 허용한 단어만 비교하도록 바꿔본 결과이다. None이면 일단 기존 Box를 그대로 사용하더라도 나중에 평가할 때는 정상적으로 한 대라고 응답한 경우와 구분할 수 있다. 위 네 가지 응답은 파싱하는 부분을 확인하기 위해 직접 만든 값이다.
+
+## 3. 다시 검출한 좌표를 원본에 표시하기
+
+재검출할 때는 원래 Box보다 조금 넓게 잘라서 입력했다. 그런데 왼쪽 끝에 있는 물체라면 왼쪽으로 더 잘라낼 영역이 없을 수도 있다. 원본 이미지의 크기를 320 × 200이라고 하고 Box를 하나 그려보자.
+
+~~~python
+width, height = 320, 200
+x1, y1, x2, y2 = 6, 50, 106, 130
+pad = int(.2 * max(x2 - x1, y2 - y1))
+crop = (max(0, x1-pad), max(0, y1-pad),
+        min(width, x2+pad), min(height, y2+pad))
+print(crop)
+
+def restore(box, origin):
+    x, y = origin
+    a, b, c, d = box
+    return a+x, b+y, c+x, d+y
+
+for box in [(6, 20, 46, 99), (51, 21, 106, 100)]:
+    print(restore(box, (x1-pad, y1-pad)), restore(box, crop[:2]))
+~~~
 
 ~~~text
-기존 점수 = M / G × C / M = C / G
-변경 점수 = 2M / (G + P) × C / M = 2C / (G + P)
+(0, 30, 126, 150)
+(-8, 50, 32, 129) (6, 50, 46, 129)
+(37, 51, 92, 130) (51, 51, 106, 130)
 ~~~
 
-첫 번째 식에는 아예 P가 없다. A의 예측 Box가 20개에서 200개로 늘어나도 C가 9라면 여전히 90%가 나온다.
+왼쪽으로 20 pixel을 더 가져오고 싶었는데 실제로 추가된 건 6 pixel이다. 첫 번째 계산대로라면 두 번째 자전거도 왼쪽으로 14 pixel 밀린다. 음수인 좌표만 0으로 변경해도 두 번째 자전거는 여전히 틀린 위치에 그려진다.
 
-실제로도 이전의 결과들을 같은 평가기로 다시 계산했을 때 순위가 달라졌다. 위에서 계산한 값은 이 프로젝트에서 실험을 비교하려고 사용한 값이다. Class별 F1을 평균 내는 Macro F1이나 Object Detection의 mAP와는 계산 방법이 다르다.
+실제 구현에서는 잘라낸 이미지의 시작 좌표를 더하고, 재검출 결과가 한 개 이하라면 원래 검출 결과를 유지했다. 위에서는 여백 비율과 Box 좌표를 임의로 지정했다.
 
-## 4. 그럼 어느 부분에서 Box가 늘어났을까?
-
-불필요하게 검출한 영역을 제거하는 부분과 앞에서 하나의 영역을 여러 개로 나눈 부분을 나눠서 확인했다. 잘못 검출한 물체를 나중에 걸러내는 과정에 신경을 많이 썼는데, 실제로는 **영역을 나누는 과정을 껐을 때** 잘못 추가된 Box가 많이 줄었다.
-
-일부 이미지만 가지고 비교했을 때와 전체로 확인했을 때의 순서도 뒤집혔다. 그래서 다음 실험을 비교할 때는 모델 이름과 Prompt 외에 검출 Threshold, 영역 분리 여부, 평가에 사용한 이미지 목록과 평가 코드도 같이 확인해야 했다.
-
-정답 Box가 하나 있고 그 안에 예측 Box가 두 개 있는 이미지를 열어보면 왜 문제인지 금방 보인다. 그런데 처음에 계산했던 숫자만 가지고 보면 그 이미지에서 다시 확인해 볼 이유가 없었다.
-
-## 5. 영상을 입력할 때
+## 4. 영상을 입력할 때
 
 영상은 [전체 Frame 중 어느 시각을 선택했는지](/posts/fps-sampling/)도 필요하다. 같은 파일명에 결과를 계속 저장하면 마지막에 본 장면만 남는다.
 
@@ -118,4 +128,6 @@ print(tuple(offset + v * w / size
             for offset, v, w, size in zip(origin, point, crop, model_input)))
 ~~~
 
-출력은 (110.0, 70.0)이다. Padding을 넣었다면 그 부분을 먼저 빼야 한다. 위의 평가 코드를 실행하기 전에 원본 Frame에 정답과 예측 Box를 다른 색으로 그려보자. 모든 Box가 똑같은 방향으로 밀려 있다면 Prompt를 바꾸기 전에 좌표부터 확인해보는 게 좋다.
+출력은 (110.0, 70.0)이다. Padding을 넣었다면 그 부분을 먼저 빼야 한다. 평가하기 전에 원본 Frame에 정답과 예측 Box를 다른 색으로 그려보자. 모든 Box가 똑같은 방향으로 밀려 있다면 Prompt를 바꾸기 전에 좌표부터 확인해보는 게 좋다.
+
+[다음 글에서는 한 물체에서 Box가 두 개 나왔을 때 점수가 어떻게 달라지는지 계산해보자.](/posts/vlm-evaluation/)

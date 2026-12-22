@@ -76,3 +76,38 @@ PostgreSQL의 기본 Read Committed에서는 Transaction 안에서도 다음 SEL
 반면 동일 Revision의 중복 생성을 막으려면 확정 이력 자체에 (dataset_id, revision) Unique 제약 조건을 두고 그 이력과 하위 데이터를 같이 Commit하는 편이 좋다. 위 예제의 PK만으로는 파일이 한 장도 없는 Dataset을 두 번 확정한 경우를 찾아낼 수 없다.
 
 참고 자료 · [PostgreSQL Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+
+
+## 4. 파일이 0개인 Dataset을 두 번 확정하기
+
+이미지를 한 장도 선택하지 않고 Snapshot을 생성했다. 파일 목록을 열어보면 저장이 잘 된 것과 한 번도 저장하지 않은 것을 구분할 수 있을까? 아래 SQL은 PGlite에서 임시 테이블로 실행했다. 각 출력은 SELECT 결과를 순서대로 표시했다.
+~~~sql
+CREATE TEMP TABLE revisions (
+  dataset int, rev int, PRIMARY KEY (dataset, rev)
+);
+CREATE TEMP TABLE selection (dataset int, image int);
+CREATE TEMP TABLE frozen (dataset int, rev int, image int);
+
+PREPARE freeze_revision AS
+WITH created AS (
+  INSERT INTO revisions VALUES (1, 3)
+  ON CONFLICT DO NOTHING RETURNING *
+)
+INSERT INTO frozen
+SELECT c.dataset, c.rev, s.image
+FROM created c JOIN selection s ON c.dataset=s.dataset;
+
+EXECUTE freeze_revision;
+INSERT INTO selection VALUES (1, 42);
+EXECUTE freeze_revision;
+SELECT (SELECT count(*) FROM revisions) AS snapshots,
+       (SELECT count(*) FROM frozen) AS images;
+~~~
+
+~~~text
+1 | 0
+~~~
+
+첫 번째 실행에서 revisions에 한 줄을 저장한다. 선택한 이미지가 없어서 frozen에 들어가는 값은 없다. 42번 이미지를 선택하고 똑같은 Revision을 다시 확정했는데 여전히 이미지가 0장이다.
+
+두 번째 실행에서는 이미 같은 키가 있어서 RETURNING으로 가져올 행이 없었다. 여기서 created 대신 revisions를 직접 조회해보면 두 번째 호출 때 42번 이미지가 과거 Snapshot에 들어가게 된다. 이 예제에서 두 요청은 순서대로 실행했다. 실제로 동시에 실행한 세션의 대기 시간을 측정한 것은 아니다.

@@ -16,7 +16,7 @@ PR 하나를 작업하면서 Commit을 10개 만들었다고 기능 10개를 개
 
 RustFS에 기여한 내용을 정리하면서 [FTPS 관련 PR](https://github.com/rustfs/rustfs/pull/8064)과 [AMQP 관련 PR](https://github.com/rustfs/rustfs/pull/8066)을 확인했다. 전자는 파일을 업로드하는 방식, 후자는 업로드 결과를 받아보는 쪽에 대한 내용이다.
 
-한쪽에는 구현을 보완한 Commit이 있고 다른 쪽에는 테스트를 수정한 Commit이 있다. 이걸 Commit별로 한 줄씩 보여주는 것과 [작업한 내용 두 가지로 묶어서 설명하는 것](/posts/rustfs-ftps-amqp/)을 비교해보면 어떤 기준으로 정리할지 조금 더 명확해진다.
+한쪽에는 구현을 보완한 Commit이 있고 다른 쪽에는 테스트를 수정한 Commit이 있다. 이걸 Commit별로 한 줄씩 보여주는 것과 [파일 업로드](/posts/rustfs-ftps-amqp/)와 [이벤트 전달](/posts/rustfs-amqp/)로 묶어서 설명하는 것을 비교해보면 어떤 기준으로 정리할지 조금 더 명확해진다.
 
 ## 달력에서 확인해보기
 

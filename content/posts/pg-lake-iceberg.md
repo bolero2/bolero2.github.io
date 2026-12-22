@@ -67,6 +67,54 @@ flowchart TD
 
 위의 예에서 수정 전 Snapshot에서는 a.parquet, 수정 후 Snapshot에서는 b.parquet을 찾아가게 된다. 여기서 또 한 가지, 매번 수정할 때마다 무조건 Parquet 파일을 통째로 새로 만드는 것도 아니다. 원래 Data File을 두고 어떤 Row를 제외할지 Delete File에 기록하는 방식도 있다. 이 경우에는 Data File의 내용만 봐서는 더더욱 알 수가 없다.
 
+
+## 4. Parquet 파일을 전부 읽어보자
+
+파일이 몇 개 남아 있는지 궁금해서 로컬에 Iceberg Table을 하나 만들어봤다. 여기서는 pg_lake를 설치하지 않고 Python 3.12에서 PyIceberg를 사용했다. Catalog는 메모리에, 데이터 파일은 임시 디렉토리에 저장했다.
+
+~~~bash
+python -m pip install 'pyiceberg[sql-sqlite,pyarrow]==0.12.0'
+~~~
+
+위에서 한 행의 Label을 수정한 결과를 만들어보자. 파일 교체 전후를 비교하기 위해 이번에는 두 행이 들어 있는 Table 전체를 overwrite했다.
+
+~~~python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import pyarrow as pa
+import pyarrow.parquet as pq
+from pyiceberg.catalog import load_catalog
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    catalog = load_catalog("local", type="sql",
+        uri="sqlite:///:memory:", warehouse=root.as_uri())
+    catalog.create_namespace("demo")
+    data = pa.table({"image_id": [1, 2], "label": ["cat", "dog"]})
+    table = catalog.create_table("demo.labels", schema=data.schema)
+    table.append(data)
+    old = table.current_snapshot().snapshot_id
+    table.overwrite(pa.table({"image_id": [1, 2], "label": ["dog", "dog"]}))
+
+    for version in (old, table.current_snapshot().snapshot_id):
+        scan = table.scan(snapshot_id=version)
+        print(len(list(scan.plan_files())), scan.to_arrow()["label"].to_pylist())
+    files = list(root.rglob("*.parquet"))
+    print(len(files), sum(pq.read_metadata(p).num_rows for p in files))
+~~~
+
+~~~text
+1 ['cat', 'dog']
+1 ['dog', 'dog']
+2 4
+~~~
+
+첫 번째 줄은 변경하기 전에 저장해둔 Snapshot ID로 조회했다. 두 번째 줄에서는 현재 Snapshot ID를 사용했다. 두 경우 모두 읽을 파일은 한 개이고 두 행을 가져왔다.
+
+마지막 줄에서는 Catalog에 물어보지 않고 디렉토리를 열어봤다. 파일은 두 개이고 행 수를 더하면 4가 나온다. 지금 cat이라고 입력한 이미지는 한 장도 없어야 하는데, 파일을 전부 열어서 검색하면 여전히 한 장이 나온다. 그렇다고 예전 파일을 지워버리면 첫 번째 조회는 어떻게 될까?
+
+이 예제에서 파일이 두 개가 된 건 전체를 교체해서이다. pg_lake에서 UPDATE 한 번에 생성되는 파일 수를 측정한 결과는 아니다.
+
 처음에 궁금했던 건 “파일을 어디에 저장하지?”였는데, 막상 이관한 데이터를 확인하려고 보니 “그래서 이 중에서 어떤 파일을 읽어야 하지?”가 문제가 되었다.
 
 [이관한 데이터 비교하기](/posts/pg-lake-validation/)에서는 일단 양쪽 Table을 SQL로 조회해서 결과를 비교해보겠다.

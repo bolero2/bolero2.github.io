@@ -74,6 +74,26 @@ a+b.txt
 
 이벤트에서 인코딩된 Key를 받는 경우와 SDK에 원래 Key를 넘겨주는 경우를 구분해야 한다. 두 번째 결과에 unquote_plus를 한 번 더 적용해보면 첫 번째 파일을 읽게 된다.
 
-위에서 확인한 건 RustFS의 PUT, GET, 목록 조회까지이다. 기존 MinIO와의 처리 속도 비교는 하지 않았다. 이벤트를 보내는 쪽은 [RustFS의 AMQP 관련 코드](/posts/rustfs-ftps-amqp/)를 수정하면서 따로 확인했다.
+위에서 확인한 건 RustFS의 PUT, GET, 목록 조회까지이다. 기존 MinIO와의 처리 속도 비교는 하지 않았다. 이벤트를 보내는 쪽은 [RustFS의 AMQP 관련 코드](/posts/rustfs-amqp/)를 수정하면서 따로 확인했다.
 
 참고 자료 · [S3 이벤트 메시지 구조](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html)
+
+## 4. 같은 Key를 두 번 변환할 때
+
+등록한 파일이 두 개이고 둘 다 읽을 수 있다면 어떤 파일을 잘못 가져와도 오류가 발생하지 않는다. 이번에는 요청이 성공했는지만 확인하지 말고 내용까지 출력해보자.
+
+~~~python
+from urllib.parse import unquote_plus
+objects = {"a b.txt": "space", "a+b.txt": "plus"}
+key = "a%2Bb.txt"
+for _ in range(2):
+    key = unquote_plus(key)
+    print(repr(key), objects[key])
+~~~
+
+~~~text
+'a+b.txt' plus
+'a b.txt' space
+~~~
+
+두 번째 호출에서 KeyError가 발생하기를 기대했다면 파일을 하나만 만들어놓고 확인했을 가능성이 있다. 이벤트에 들어 있는 문자열과 SDK에서 사용하는 Key가 다를 때는 어느 지점에서 디코딩했는지 확인해야 한다. 위 코드는 인코딩된 이벤트를 가정한 예제이다.

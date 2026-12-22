@@ -94,3 +94,36 @@ A에서 시간 초과가 발생한 조건 중에는 B에서 이미 정상적으�
 배치가 유지된 상태에서 다시 비교했을 때 이번 목록 조회의 평균 응답 시간 차이는 작았다. 여러 번 나눠 쓴 쪽은 누적 저장 시간이 더 길었다. 다만 이쪽은 API를 호출한 횟수도, Commit을 수행한 횟수도 많다. 또 캐시를 초기화하지 않고 한 번에 한 요청씩 실행한 결과이다.
 
 처음에는 Parquet 파일 개수가 늘어나면 목록 조회가 많이 느려질 거라고 생각했다. 이번에 사용자가 기다리게 됐던 쪽은 오히려 그 앞에서 본, 어떤 파일을 제외하고 어떤 파일의 Caption을 확인할 것인가에 관련된 부분이었다.
+
+
+## 6. LIMIT을 먼저 적용해도 될까?
+
+조회할 개수를 줄이는 김에 처음부터 두 개만 가져오면 어떨까? 위의 a, b, c, d 네 장을 그대로 사용했다. 아래 SQL은 PGlite에서 임시 테이블로 실행했다. 각 출력은 SELECT 결과를 순서대로 표시했다.
+~~~sql
+CREATE TEMP TABLE photos (id text PRIMARY KEY);
+CREATE TEMP TABLE members (id text);
+CREATE TEMP TABLE captions (id text);
+INSERT INTO photos VALUES ('a'),('b'),('c'),('d');
+INSERT INTO members VALUES ('a'),('d');
+INSERT INTO captions VALUES ('b');
+
+WITH page AS (SELECT id FROM photos ORDER BY id LIMIT 2)
+SELECT count(*) FROM page p
+WHERE NOT EXISTS (SELECT 1 FROM members m WHERE m.id=p.id)
+  AND NOT EXISTS (SELECT 1 FROM captions c WHERE c.id=p.id);
+
+CREATE TEMP VIEW remaining AS
+SELECT p.id FROM photos p
+WHERE NOT EXISTS (SELECT 1 FROM members m WHERE m.id=p.id)
+  AND NOT EXISTS (SELECT 1 FROM captions c WHERE c.id=p.id);
+SELECT id FROM remaining ORDER BY id LIMIT 2;
+~~~
+
+~~~text
+0
+c
+~~~
+
+두 번째 쿼리에서 c가 나오는데 첫 번째 쿼리의 결과는 0개이다. a, b 두 장을 가져와서 a는 Dataset에 포함되어 있고 b는 Caption이 있어서 제외했다. 이때 화면에서 다음 페이지로 넘어가는 버튼을 비활성화하면 c는 영영 볼 수 없다.
+
+먼저 제외할 수 있는 이미지를 줄이는 것과 정렬한 다음 앞의 두 개만 남기는 것은 결과가 다르다. 실행 계획을 비교하기 전에 페이지 크기를 작게 바꿔서 마지막까지 같은 ID를 가져오는지 확인해보자. 이 SQL은 결과를 비교하기 위한 예제로 실제 Iceberg의 실행 계획과는 다를 수 있다.

@@ -88,3 +88,34 @@ print(files)
 실제로 DB에 저장한다면 사용자와 요청 Key의 조합에 Unique 제약 조건을 걸고, 해당 Key를 등록하는 것과 결과를 저장하는 것을 하나의 Transaction으로 처리할 수 있다. 별도의 Storage에 파일까지 올려야 한다면, 파일 업로드 도중에 중단된 경우도 따로 생각해봐야 한다.
 
 참고로 같은 Key에 다른 파일을 보내는 경우까지 위의 코드로 확인해보면, 먼저 업로드한 파일의 번호가 그대로 나온다. 이 경우에는 이전 요청의 내용과 비교하여 잘못된 요청으로 처리하는 게 좋겠다.
+
+
+## 4. 같은 Key로 다른 파일을 보내보자
+
+위에서 마지막으로 사용한 Key를 그대로 두고 파일 내용만 바꿔보자. 이번에는 DB에 어떤 값을 남겨야 하는지 확인하기 위해 파일 내용 대신 짧은 문자열을 사용했다. 아래 SQL은 PGlite에서 임시 테이블로 실행했다. 각 출력은 SELECT 결과를 순서대로 표시했다.
+~~~sql
+CREATE TEMP TABLE receipts (
+  owner_id int, request_id text, payload text, file_id int,
+  PRIMARY KEY (owner_id, request_id)
+);
+INSERT INTO receipts VALUES (1,'a','cat',7);
+INSERT INTO receipts VALUES (1,'a','dog',8) ON CONFLICT DO NOTHING;
+INSERT INTO receipts VALUES (2,'a','dog',9) ON CONFLICT DO NOTHING;
+WITH retries(owner_id, request_id, body) AS (
+  VALUES (1,'a','cat'), (1,'a','dog'), (2,'a','dog')
+)
+SELECT owner_id, body,
+       CASE WHEN body=payload THEN file_id::text ELSE 'conflict' END AS result
+FROM retries JOIN receipts USING (owner_id, request_id)
+ORDER BY owner_id, body;
+~~~
+
+~~~text
+1 | cat | 7
+1 | dog | conflict
+2 | dog | 9
+~~~
+
+두 번째 요청에서 파일 번호 7이 반환되면 사용자는 dog를 등록하고 cat을 돌려받는다. 반대로 세 번째 요청은 다른 사용자가 우연히 같은 Key를 만든 경우이다. 여기서는 9를 돌려줘야 한다.
+
+ON CONFLICT DO NOTHING은 새 행을 추가하지 않을 뿐이다. 기존 요청과 동일한지, 따라서 어느 값을 돌려줄지까지 결정해주지는 않는다. 실제 파일은 이름만 같아도 내용이 다를 수 있으므로 요청을 비교할 때 파일 내용과 처리 옵션도 고려해야 한다.

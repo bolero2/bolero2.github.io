@@ -1,4 +1,4 @@
-{"title": "이미지 임베딩 검색 결과 재정렬과 Attention 시각화", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
+{"title": "이미지 임베딩 검색 후보 추출과 Reranker 적용", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision", "series": "이미지 검색 개발기", "order": 1}
 ## 0. Intro
 
 노을을 검색했는데 자동차 불빛이 나왔다.
@@ -56,66 +56,39 @@ for i in order[:2]:
 
 또 하나, 위 결과에서 첫 번째로 출력한 값이 0이 아니라 2이다. 정렬된 순서대로 원래 이미지의 경로를 가져오면 sunset.jpg의 점수를 tail-light.jpg에 붙이게 된다. 그래서 재정렬하기 전의 Index를 같이 반환하도록 했다.
 
-## 2. Attention이 None이다
 
-검색은 잘 된다. 그런데 Attention을 그리려고 모델의 출력값을 확인해보니 None이 나왔다.
+## 2. 후보를 몇 장 가져올까?
 
-사용하던 모델에서는 Flash Attention이나 SDPA를 사용하는 설정으로 실행했을 때 Attention Weight를 얻을 수 없었다. 그래서 시각화하는 부분에서만 eager로 변경하고 처리가 끝나면 원래 설정으로 되돌렸다. 시각화 중간에 오류가 나더라도 설정이 돌아와야 해서 이 부분은 Context Manager로 작성했다.
+정답이 sunset.jpg 한 장일 때 위 예제에서 처음 두 장만 가져오면 검색 결과는 틀렸다. 그럼 후보를 세 장까지 늘리면 될까?
 
-그 다음에는 GPU 메모리가 부족해지거나 reshape에서 오류가 났다. 검색 점수 하나를 가져올 때와는 달리 각 Layer에서 가져온 Attention의 크기가 아래와 같다.
-
-~~~text
-(Batch, Head, Sequence Length, Sequence Length)
-~~~
-
-예를 들어 나머지 조건이 동일하면 Token 개수가 두 배가 될 때 위 행렬의 원소 수는 네 배가 된다. 뒤에서 한 줄만 잘라서 사용할 예정이더라도 이미 전체 행렬을 반환받았다면 그 메모리는 사용한 셈이다.
-
-## 3. 어느 이미지의 Attention을 그린 걸까?
-
-텍스트로 이미지를 검색하면 이미지가 하나 들어간다. 이미지로 이미지를 검색하면?
-
-~~~text
-텍스트 검색    [노을]          [후보 이미지]
-이미지 검색    [검색 이미지]    [후보 이미지]
-~~~
-
-두 번째 경우에 이미지 Token을 전부 가져오면 두 장이 같이 나온다. 내가 그리고 싶었던 건 검색 결과에 있는 두 번째 이미지이다.
-
-모델 입력에서 이미지 Token에 해당하는 위치를 먼저 뽑았다. 그 다음 이미지별로 전처리한 Grid의 크기와 모델에서 공간 방향으로 합치는 크기를 이용했다. 아래 예제에서 두 이미지는 각각 한 Frame이고 가로, 세로로 두 개씩 합친다.
+이번에는 검색어를 하나 더 추가해보자. 아래에서 각 Tuple의 첫 번째 숫자는 이미지 ID이고 두 번째 숫자는 미리 구했다고 가정한 Reranker의 점수이다. GPU를 사용하지 않고 후보 수만 변경해보기 위해 점수를 고정했다.
 
 ~~~python
-grids = [(1, 4, 6), (1, 6, 8)]
-merge = 2
+queries = [
+    ({3}, [(1, .12), (2, .35), (3, .94)]),
+    ({4}, [(4, .80), (5, .11), (6, .93)]),
+]
 
-def shape(grid):
-    t, h, w = grid
-    return t, h // merge, w // merge
-
-def size(grid):
-    t, h, w = shape(grid)
-    return t * h * w
-
-positions = list(range(2, 8)) + list(range(11, 23))
-offset = size(grids[0])
-target = positions[offset:offset + size(grids[1])]
-print(offset, shape(grids[1]), target[0], target[-1])
+for k in (1, 2, 3):
+    found = hit = 0
+    for truth, ranked in queries:
+        candidates = ranked[:k]
+        found += bool(truth.intersection(i for i, _ in candidates))
+        top, score = max(candidates, key=lambda row: row[1])
+        hit += top in truth
+    print(k, found, hit)
 ~~~
 
 ~~~text
-6 (1, 3, 4) 11 22
+1 1 1
+2 1 1
+3 2 1
 ~~~
 
-앞의 이미지에서 사용한 Token은 6개이다. 그런데 두 번째 이미지가 시작하는 위치는 6이 아니고 11이다. 이미지 사이에 다른 Token이 들어가 있기 때문이다. 여기서 6은 **이미지 Token만 추려 놓은 List에서의 위치**이다.
+왼쪽부터 후보 수, 후보 안에 정답이 있는 검색어 수, 마지막에 1등을 맞힌 검색어 수이다.
 
-이제 Reranker에서 점수를 가져오는 마지막 Token에 대해 위에서 구한 위치의 Attention을 가져온다. 사용한 입력은 왼쪽에 Padding을 넣기 때문에 마지막 위치를 사용했다. 아래는 한 장에 대해 계산하는 부분만 간단하게 작성한 것이다.
+후보를 세 장까지 늘리니 두 검색어 모두 정답이 들어왔다. 정작 사용자에게 보여주는 첫 번째 이미지를 맞힌 건 여전히 한 건이다. 첫 번째 검색어에서는 3번이 1등으로 올라왔는데 두 번째 검색어에서는 원래 맞혔던 4번이 6번에게 밀렸다.
 
-~~~python
-# attentions의 각 원소는 한 Layer의 Tensor이다.
-rows = [layer[0].float().mean(dim=0)[-1, target]
-        for layer in attentions]
-heatmap = torch.stack(rows).mean(dim=0).reshape(3, 4)
-~~~
+그래서 검색 결과가 달라지면 Query별로 처음 순위와 마지막 순위를 같이 열어봐야 한다. 위의 경우 평균만 보면 후보를 늘려도 달라진 게 없다고 생각할 수도 있다.
 
-Head별 평균을 구하고, 선택한 Layer들의 값을 평균 내서 가로 4칸, 세로 3칸으로 배치했다. 두 이미지의 전처리 크기가 마침 같으면 첫 번째 이미지를 잘못 가져와도 reshape은 성공한다. 일부러 크기가 다른 두 장을 입력해 보는 게 좋다.
-
-결국 노을을 검색했을 때 왜 자동차 불빛이 나왔는지 확인하려면, 일단 처음 검색한 후보에 노을 사진이 있었는지부터 봐야 한다. 거기에서 이미 빠졌다면 Reranker의 Attention을 아무리 열심히 그려도 노을 사진의 점수는 볼 수 없다. 또 불빛 쪽의 값이 크다고 해서 색상 때문에 검색됐다고 단정하기는 어렵다. 그 부분을 가리거나 색만 제거한 입력으로 다시 검색해서 어느 단계에서 순위가 바뀌는지 비교해보고 싶다.
+[다음 글에서는 검색한 사진과 검색 결과 중 어느 쪽의 Attention을 가져왔는지 확인해보자.](/posts/image-search-attention/)

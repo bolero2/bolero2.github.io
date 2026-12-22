@@ -1,4 +1,4 @@
-{"title": "RustFS의 FTPS 대용량 업로드와 AMQP 이벤트 처리 개선", "date": "2026-12-22", "category": "Systems", "topic": "스토리지", "series": "RustFS 개발기", "order": 2}
+{"title": "RustFS FTPS 대용량 업로드의 Multipart 처리", "date": "2026-12-22", "category": "Systems", "topic": "스토리지", "series": "RustFS 개발기", "order": 2}
 ## 0. Intro
 
 RustFS에 PR을 2개 올렸다. 한 쪽에서는 FTPS로 파일을 전송할 때 메모리를 얼마나 사용하는지 확인했고, 다른 쪽에서는 전송이 끝난 후 AMQP로 전달받은 메시지를 열어봤다.
@@ -56,25 +56,38 @@ sequenceDiagram
 
 [PR #8064에서 수정한 코드와 테스트](https://github.com/rustfs/rustfs/pull/8064/files)
 
-## 3. AMQP
 
-S3 Event에서 Bucket 이름을 가져오려고 한다.
+## 3. 4 byte씩 읽으면 항상 4 byte가 들어올까?
+
+네트워크에서 한 번에 읽히는 크기를 임의로 바꿔보기 위해 Python으로 2 byte씩만 읽히는 파일을 만들었다. Part 크기는 4 byte로 줄였다.
 
 ~~~python
-record = message['Records'][0]
-print(record['s3']['bucket']['name'])
+from io import BytesIO
+
+class Reader(BytesIO):
+    def read(self, n):
+        return super().read(min(n, 2))
+
+def read_part(reader):
+    data = bytearray()
+    while len(data) < 4:
+        chunk = reader.read(4 - len(data))
+        if not chunk:
+            break
+        data.extend(chunk)
+    return bytes(data)
+
+for raw in (b"abc", b"abcd", b"abcde"):
+    reader = Reader(raw)
+    print(Reader(raw).read(4), list(iter(lambda: read_part(reader), b"")))
 ~~~
 
-수정 전 코드에서 Records[0]을 보면 한 단계가 더 있었다. 필요한 부분만 남겨보면 이런 형태이다.
-
-~~~json
-{"Records": [{"data": {"s3": {"bucket": {"name": "sample"}}}}]}
+~~~text
+b'ab' [b'abc']
+b'ab' [b'abcd']
+b'ab' [b'abcd', b'e']
 ~~~
 
-받는 쪽에서 data를 한 번 더 들어가면 간단하게 해결은 된다. 그럼 기존에 S3 Event를 처리하던 코드를 RustFS 때문에 바꿔야 한다.
+세 파일 모두 처음 read한 내용은 ab이다. 방금 읽은 길이가 4보다 작다고 바로 종료했으면 c부터는 저장되지 않는다. 정확히 4 byte인 경우에는 다음 호출에서 빈 값을 받아야 끝인지 알 수 있다. 빈 값을 마지막 Part로 한 번 더 전송하지 않는 것도 같이 확인할 수 있다.
 
-AMQP 메시지를 만들 때 내부에서 사용하는 구조체 전체를 넣고 있었다. 그래서 그 안에 있는 Event를 Records에 바로 넣도록 수정했다. 테스트에서도 단순히 메시지가 왔다는 것까지 확인하면 어느 쪽이든 통과한다. Records의 첫 번째 값과 원래 Event가 같은지 비교하도록 했다.
-
-[PR #8066에서 수정한 코드와 테스트](https://github.com/rustfs/rustfs/pull/8066/files)
-
-참고로 위 두 가지는 각각 다른 PR로 병합됐다. [S3 API를 확인한 글](/posts/rustfs-s3/)에 사용한 버전에 이 수정 사항이 모두 포함되어 있다는 의미는 아니다.
+[업로드 후 AMQP로 전달되는 Event 형식도 확인해보자.](/posts/rustfs-amqp/)

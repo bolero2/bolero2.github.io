@@ -147,3 +147,41 @@ flowchart TD
 이관 단위도 전체가 아니라 작업 한 건씩으로 잡았다. 기존 자료에 이상이 있는 경우 해당 작업을 보류하고 나머지를 확인한다. 보류한 게 하나라도 있다면 프로그램 종료 시에 알 수 있도록 했다. 이관 프로그램이 마지막 작업까지 도달했다는 것과 전체 이관이 끝났다는 건 다르다.
 
 참고 자료 · [PostgreSQL의 집합 연산](https://www.postgresql.org/docs/current/queries-union.html)
+
+
+## 4. 개수가 같은데도 이관이 덜 된 경우
+
+위 예제에서 작업 A의 5번을 빼고 2번을 한 번 더 넣어보자. 아래 SQL은 PGlite에서 임시 테이블로 실행했다. 각 출력은 SELECT 결과를 순서대로 표시했다.
+~~~sql
+CREATE TEMP TABLE tasks (id text, config jsonb);
+INSERT INTO tasks VALUES ('A','{"files":[7,2,5]}'), ('B','{"files":[2,8]}');
+CREATE TEMP VIEW original AS
+SELECT id, item::int AS file_id
+FROM tasks CROSS JOIN LATERAL
+jsonb_array_elements_text(config->'files') AS f(item);
+
+CREATE TEMP TABLE migrated (id text, file_id int);
+INSERT INTO migrated VALUES ('A',7),('A',2),('A',2),('B',2),('B',8);
+SELECT (SELECT count(*) FROM original) AS old_count,
+       (SELECT count(*) FROM migrated) AS new_count;
+
+CREATE TEMP VIEW diff AS
+SELECT 'missing' AS kind, * FROM
+  (TABLE original EXCEPT ALL TABLE migrated) x
+UNION ALL
+SELECT 'extra', * FROM
+  (TABLE migrated EXCEPT ALL TABLE original) y;
+SELECT * FROM diff ORDER BY kind;
+SELECT count(*) FROM (TABLE migrated EXCEPT TABLE original) x;
+~~~
+
+~~~text
+5 | 5
+extra | A | 2
+missing | A | 5
+0
+~~~
+
+마지막 결과를 보면 이관한 쪽에만 존재하는 값이 0개이다. A의 2번 파일은 원래도 있었기 때문이다. ALL을 붙여야 원래 한 개 있던 것을 빼고 추가로 들어간 한 개가 남는다.
+
+이 상태에서 누락된 5번만 다시 넣으면 어떻게 될까? missing은 사라져도 extra는 남는다. 중간에 종료한 작업을 이어서 할 때 원본을 남겨둔 채 양쪽을 모두 비교한 이유이다. 이 예제는 소속과 중복 횟수만 비교한다. 배열의 순서까지 유지해야 한다면 WITH ORDINALITY로 위치를 함께 가져와야 한다.
