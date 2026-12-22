@@ -234,6 +234,31 @@ article video {
 article figure {
   margin: 26px auto;
 }
+.profile-history :is(ul, ol) {
+  padding-inline-start: 1.35em;
+}
+.profile-history figure img {
+  margin: 0 auto 10px;
+}
+.profile-history img[src$="profile-cell-android.png"] {
+  width: 280px;
+}
+.profile-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 18px;
+  margin: 26px 0;
+}
+.profile-gallery figure {
+  margin: 0;
+}
+.profile-history table {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.profile-history :is(th, td):last-child {
+  min-width: 48px;
+}
 article figcaption {
   text-align: center;
   color: var(--muted);

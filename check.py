@@ -46,10 +46,12 @@ for f in [
         current = "/" + f.parent.relative_to(root).as_posix() + "/"
         if len(links) != len(set(links)) or len(active) != 1 or active[0]["href"] != current:
             errors.append((f, "inconsistent series navigation"))
-    # Preserve only the public Posts Archive link in the original profile.
+    # Allow the original public archive, AISTT demo and papers collection only.
     if f == root / "profile/index.html":
         archive = "https://www.notion.so/Posts-f1e00662053841fba67cc7e5f3402e66"
         text = text.replace(f'<a href="{archive}">{archive}</a>', "", 1)
+        for page_id in ("0c081891cb8b4cfab63b7def2616ebdc", "85d2d763189f4de3acc5e378ea4f1c71"):
+            text = text.replace(f'<a href="https://www.notion.so/{page_id}">', "", 1)
     if "notion.site/" in text or "notion.so/" in text:
         errors.append((f, "external Notion link"))
     for t in page.select("a[href],img,video,link,script[src]"):
