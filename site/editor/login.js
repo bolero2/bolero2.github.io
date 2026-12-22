@@ -1,5 +1,5 @@
 import { forget, remember, restore } from "./restore.js";
-const repo = "/repos/bolero2/bolero2.github.io";
+const repo = "/repos/kslej/kslej.github.io";
 const notice = document.querySelector("#notice");
 const form = document.querySelector("#login");
 const field = document.querySelector("#credential");
@@ -44,8 +44,8 @@ async function session(token) {
   };
   async function verify() {
     const user = await request("/user");
-    if (user.login !== "bolero2" || user.id !== 41134624)
-      throw Error("bolero2 계정만 사용할 수 있습니다.");
+    if (user.login !== "kslej" || user.id !== 41134624)
+      throw Error("kslej 계정만 사용할 수 있습니다.");
     const project = await request(repo);
     if (
       project.owner.id !== user.id ||
@@ -59,7 +59,7 @@ async function session(token) {
     "raw",
     await crypto.subtle.digest(
       "SHA-256",
-      encoder.encode("bolero2.blog drafts v1:" + token),
+      encoder.encode("kslej.archive drafts v1:" + token),
     ),
     "AES-GCM",
     false,

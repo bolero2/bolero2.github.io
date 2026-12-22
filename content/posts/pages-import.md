@@ -19,7 +19,7 @@ Code().feed('<span>if</span> x &lt; 2:')
 
 ## 실제 블로그 코드
 
-현재 [syntax.py](https://github.com/bolero2/bolero2.github.io/blob/master/syntax.py)에서는 Pygments로 코드에 색을 입히기 전의 문자열을 가지고 있다가, 변환한 code 태그에서 다시 꺼내서 비교한다. 두 값이 같은 경우에만 원래 코드 블록을 교체한다.
+현재 [syntax.py](https://github.com/kslej/kslej.github.io/blob/master/syntax.py)에서는 Pygments로 코드에 색을 입히기 전의 문자열을 가지고 있다가, 변환한 code 태그에서 다시 꺼내서 비교한다. 두 값이 같은 경우에만 원래 코드 블록을 교체한다.
 
 그런데 [Mermaid로 작성한 그림](/posts/blog-operations/)은 어떻게 할까? 이 경우에는 Markdown에서 만들어준 language-mermaid 클래스를 그대로 두고, 브라우저에서 해당 코드만 찾아 다이어그램을 그린다. 렌더링에 실패하면 적어도 무슨 내용을 그리려고 했는지는 볼 수 있도록 원문은 남겨뒀다.
 

@@ -6,4 +6,4 @@
 - GPU 서버를 직접 구성한다면 [Kubernetes 설치기](/posts/kubeflow-gpu/)
 - Claude Code와 Codex를 같이 사용한다면 [작업 이어가기](/posts/handoff/)
 
-[프로필 · 논문과 수상](/profile/) · [개인 프로젝트](/projects/) · [GitHub](https://github.com/bolero2)
+[프로필 · 논문과 수상](/profile/) · [개인 프로젝트](/projects/) · [GitHub](https://github.com/kslej)

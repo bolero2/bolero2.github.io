@@ -20,7 +20,7 @@ def run(base):
         page.set_default_timeout(5000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        user = {"login": "bolero2", "id": 41134624}
+        user = {"login": "kslej", "id": 41134624}
         project = {"owner": dict(user), "permissions": {"push": True}, "default_branch": "master"}
         calls = []
         token = "github_pat_" + "mock_only"
@@ -33,7 +33,7 @@ def run(base):
             if req.url.endswith("/user"):
                 route.fulfill(json=user)
             else:
-                assert req.url.endswith("/repos/bolero2/bolero2.github.io")
+                assert req.url.endswith("/repos/kslej/kslej.github.io")
                 route.fulfill(json=project)
 
         context.route("https://api.github.com/**", github)
@@ -93,9 +93,15 @@ def run(base):
         page.locator("#remember").check()
         sign_in()
         expect(page.locator("#drafts")).to_contain_text("세션 테스트")
+        user["login"] = "previous-name"
+        page.reload()
+        expect(page.locator("#notice")).to_contain_text("kslej")
+        expect(panel).to_be_hidden()
+        user["login"] = "kslej"
+        sign_in()
         user["id"] = 0
         page.reload()
-        expect(page.locator("#notice")).to_contain_text("bolero2")
+        expect(page.locator("#notice")).to_contain_text("kslej")
         expect(panel).to_be_hidden()
         user["id"] = 41134624
         sign_in()

@@ -49,7 +49,7 @@ function parse(value) {
   return { meta: JSON.parse(value.slice(0, cut)), body: value.slice(cut + 1) };
 }
 function fileUrl(path) {
-  return "https://github.com/bolero2/bolero2.github.io/blob/master/" + path;
+  return "https://github.com/kslej/kslej.github.io/blob/master/" + path;
 }
 export async function start(auth) {
   const [html, data, store] = await Promise.all([

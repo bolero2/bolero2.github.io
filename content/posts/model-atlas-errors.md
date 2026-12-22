@@ -7,7 +7,7 @@
 
 그런데 비슷하게 생겼다는 걸 어떻게 정의해야 할까? 내가 봤을 때 비슷하다고 해서 모델도 그렇게 생각할지는 잘 모르겠다.
 
-[Model Atlas](https://github.com/bolero2/model-atlas)를 만들면서 이미지 한 장을 선택했을 때 예측값, 지도에서의 위치, 원래 Feature에서 가까운 이미지들을 같이 볼 수 있도록 했다.
+[Model Atlas](https://github.com/kslej/model-atlas)를 만들면서 이미지 한 장을 선택했을 때 예측값, 지도에서의 위치, 원래 Feature에서 가까운 이미지들을 같이 볼 수 있도록 했다.
 
 ## 1. 지도에서 가까우면?
 

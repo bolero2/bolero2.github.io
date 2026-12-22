@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page()
-    page.goto('https://bolero2.github.io/')
+    page.goto('https://kslej.github.io/')
     titles = page.locator('.row:visible b')
 
     page.select_option('#sort', 'title-asc')
@@ -46,7 +46,7 @@ with sync_playwright() as p:
 
 이 블로그는 숫자를 비교하도록 설정해두었다. 따라서 제목 오름차순은 가 2, 가 10, 나 1이다. 날짜 오름차순으로 정렬하면 나 1, 가 10, 가 2가 된다. 위의 예제보다 데이터가 훨씬 적어도 이쪽이 오류를 찾기는 더 쉽다.
 
-실제 블로그의 [search.js](https://github.com/bolero2/bolero2.github.io/blob/master/site/search.js)를 사용하고, 글 목록만 위의 세 개로 바꿔서 로컬에서 실행해봤다. 정렬한 다음 새로고침한 결과이다.
+실제 블로그의 [search.js](https://github.com/kslej/kslej.github.io/blob/master/site/search.js)를 사용하고, 글 목록만 위의 세 개로 바꿔서 로컬에서 실행해봤다. 정렬한 다음 새로고침한 결과이다.
 
 ~~~text
 ?sort=date-asc     ['나 1', '가 10', '가 2']

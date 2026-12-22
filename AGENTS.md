@@ -1,4 +1,4 @@
-# bolero2.blog 공동 작업 규칙
+# kslej.archive 공동 작업 규칙
 
 이 저장소의 글·설정·프로필·이관·검수·배포 작업에는 [.agents/skills/blog-maintain/SKILL.md](.agents/skills/blog-maintain/SKILL.md)를 읽고 적용한다. Codex, Claude Code, Qwen Code의 공통 기준이다. 전용 에이전트가 없는 도구에서도 같은 절차를 직접 수행한다.
 

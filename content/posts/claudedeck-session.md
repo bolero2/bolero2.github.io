@@ -1,5 +1,5 @@
 {"title": "ClaudeDeck의 원격 세션 조회와 재개 가능 여부 확인", "date": "2026-12-22", "category": "Dev", "topic": "개발 도구"}
-macOS 메뉴 막대에서 Claude Code 세션을 확인하는 [ClaudeDeck](https://github.com/bolero2/ClaudeDeck)을 만들었다. 여기에 원격 세션까지 표시할 때 한 가지 애매한 경우가 생긴다. SSH 연결이 끊겼다. 세션도 종료됐을까?
+macOS 메뉴 막대에서 Claude Code 세션을 확인하는 [ClaudeDeck](https://github.com/kslej/ClaudeDeck)을 만들었다. 여기에 원격 세션까지 표시할 때 한 가지 애매한 경우가 생긴다. SSH 연결이 끊겼다. 세션도 종료됐을까?
 
 ~~~python
 def status(reachable, found):

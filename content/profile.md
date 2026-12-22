@@ -1,5 +1,5 @@
 **ML Engineer · Nota AI**  
-[GitHub](https://github.com/bolero2) · [개인 프로젝트](/projects/) · [기술 글](/)
+[GitHub](https://github.com/kslej) · [개인 프로젝트](/projects/) · [기술 글](/)
 
 Computer Vision 모델을 학습시키고, 이미지와 영상을 수집해 라벨을 붙이는 과정부터 학습 결과를 확인하는 데까지 필요한 도구를 개발하고 있습니다.
 
@@ -13,7 +13,7 @@ Computer Vision 모델을 학습시키고, 이미지와 영상을 수집해 라�
 
 ### 개발 도구
 
-- [Agent Project Kit](https://github.com/bolero2/agent-project-kit)에서 Claude Code와 Codex의 [작업 인계](/posts/handoff/)와 프로젝트별 Skill 관리를 구현했습니다. [Git 명령을 검사하는 훅](/posts/git-directory/) · [Playwright로 QA 재현하기](/posts/playwright-qa/)
+- [Agent Project Kit](https://github.com/kslej/agent-project-kit)에서 Claude Code와 Codex의 [작업 인계](/posts/handoff/)와 프로젝트별 Skill 관리를 구현했습니다. [Git 명령을 검사하는 훅](/posts/git-directory/) · [Playwright로 QA 재현하기](/posts/playwright-qa/)
 
 ## 오픈소스 기여
 
@@ -25,7 +25,7 @@ RustFS의 FTPS 업로드를 Multipart 방식으로 변경하고 AMQP 알림에�
 
 ## 공부하고 있는 것
 
-모델이 잘못 분류한 이미지와 비슷한 이미지들은 어떻게 분류했는지 궁금해서 [Model Atlas](https://github.com/bolero2/model-atlas)를 개발하고 있습니다. [Feature와 오분류 결과 비교](/posts/model-atlas-errors/)
+모델이 잘못 분류한 이미지와 비슷한 이미지들은 어떻게 분류했는지 궁금해서 [Model Atlas](https://github.com/kslej/model-atlas)를 개발하고 있습니다. [Feature와 오분류 결과 비교](/posts/model-atlas-errors/)
 
 ## 연구 프로젝트
 
@@ -34,8 +34,8 @@ RustFS의 FTPS 업로드를 Multipart 방식으로 변경하고 AMQP 알림에�
 
 ## 논문 및 수상
 
-- 2020. 06 · [실시간 손끝 탐지를 위한 VGGNet 기반 객체 탐지 네트워크](https://github.com/bolero2/bolero2/blob/main/papers/%5B2020.06%5D%20%EC%8B%A4%EC%8B%9C%EA%B0%84%20%EC%86%90%EB%81%9D%20%ED%83%90%EC%A7%80%EB%A5%BC%20%EC%9C%84%ED%95%9C%20VGGNet%20%EA%B8%B0%EB%B0%98%20%EA%B0%9D%EC%B2%B4%20%ED%83%90%EC%A7%80%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC.pdf)
-- 2019. 12 · [Atrous Convolution과 Grad-CAM을 통한 손 끝 탐지](https://github.com/bolero2/bolero2/blob/main/papers/%5B2019.12%5D%20Atrous%20Convolution%EA%B3%BC%20Grad-CAM%EC%9D%84%20%ED%86%B5%ED%95%9C%20%EC%86%90%20%EB%81%9D%20%ED%83%90%EC%A7%80.pdf)
-- 2018. 12 · [실시간 손 제스처 인식을 위한 덴스넷 기반 이중흐름 3차원 합성곱 신경망 구조](https://github.com/bolero2/bolero2/blob/main/papers/%5BKSC2018%5D%20%EC%8B%A4%EC%8B%9C%EA%B0%84%20%EC%86%90%20%EC%A0%9C%EC%8A%A4%EC%B2%98%20%EC%9D%B8%EC%8B%9D%EC%9D%84%20%EC%9C%84%ED%95%9C%20%EB%8D%B4%EC%8A%A4%EB%84%B7%20%EA%B8%B0%EB%B0%98%20%EC%9D%B4%EC%A4%91%ED%9D%90%EB%A6%84%203%EC%B0%A8%EC%9B%90%20%ED%95%A9%EC%84%B1%EA%B3%B1%20%EC%8B%A0%EA%B2%BD%EB%A7%9D%20%EA%B5%AC%EC%A1%B0.pdf)
-- 2018. 12 · [이중흐름 3차원 합성곱 신경망 구조를 이용한 효율적인 손 제스처 인식 방법](https://github.com/bolero2/bolero2/blob/main/papers/%5B2018.12%5D%20%EC%9D%B4%EC%A4%91%ED%9D%90%EB%A6%84%203%EC%B0%A8%EC%9B%90%20%ED%95%A9%EC%84%B1%EA%B3%B1%20%EC%8B%A0%EA%B2%BD%EB%A7%9D%20%EA%B5%AC%EC%A1%B0%EB%A5%BC%20%EC%9D%B4%EC%9A%A9%ED%95%9C%20%ED%9A%A8%EC%9C%A8%EC%A0%81%EC%9D%B8%20%EC%86%90%20%EC%A0%9C%EC%8A%A4%EC%B2%98%20%EC%9D%B8%EC%8B%9D%20%EB%B0%A9%EB%B2%95.pdf)
-- 2018. 12 · [Award Confirmation(수상 확인서)](https://github.com/bolero2/bolero2/blob/main/papers/Award_confirmation_KSC2018_20190215.pdf)
+- 2020. 06 · [실시간 손끝 탐지를 위한 VGGNet 기반 객체 탐지 네트워크](https://github.com/kslej/kslej/blob/main/papers/%5B2020.06%5D%20%EC%8B%A4%EC%8B%9C%EA%B0%84%20%EC%86%90%EB%81%9D%20%ED%83%90%EC%A7%80%EB%A5%BC%20%EC%9C%84%ED%95%9C%20VGGNet%20%EA%B8%B0%EB%B0%98%20%EA%B0%9D%EC%B2%B4%20%ED%83%90%EC%A7%80%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC.pdf)
+- 2019. 12 · [Atrous Convolution과 Grad-CAM을 통한 손 끝 탐지](https://github.com/kslej/kslej/blob/main/papers/%5B2019.12%5D%20Atrous%20Convolution%EA%B3%BC%20Grad-CAM%EC%9D%84%20%ED%86%B5%ED%95%9C%20%EC%86%90%20%EB%81%9D%20%ED%83%90%EC%A7%80.pdf)
+- 2018. 12 · [실시간 손 제스처 인식을 위한 덴스넷 기반 이중흐름 3차원 합성곱 신경망 구조](https://github.com/kslej/kslej/blob/main/papers/%5BKSC2018%5D%20%EC%8B%A4%EC%8B%9C%EA%B0%84%20%EC%86%90%20%EC%A0%9C%EC%8A%A4%EC%B2%98%20%EC%9D%B8%EC%8B%9D%EC%9D%84%20%EC%9C%84%ED%95%9C%20%EB%8D%B4%EC%8A%A4%EB%84%B7%20%EA%B8%B0%EB%B0%98%20%EC%9D%B4%EC%A4%91%ED%9D%90%EB%A6%84%203%EC%B0%A8%EC%9B%90%20%ED%95%A9%EC%84%B1%EA%B3%B1%20%EC%8B%A0%EA%B2%BD%EB%A7%9D%20%EA%B5%AC%EC%A1%B0.pdf)
+- 2018. 12 · [이중흐름 3차원 합성곱 신경망 구조를 이용한 효율적인 손 제스처 인식 방법](https://github.com/kslej/kslej/blob/main/papers/%5B2018.12%5D%20%EC%9D%B4%EC%A4%91%ED%9D%90%EB%A6%84%203%EC%B0%A8%EC%9B%90%20%ED%95%A9%EC%84%B1%EA%B3%B1%20%EC%8B%A0%EA%B2%BD%EB%A7%9D%20%EA%B5%AC%EC%A1%B0%EB%A5%BC%20%EC%9D%B4%EC%9A%A9%ED%95%9C%20%ED%9A%A8%EC%9C%A8%EC%A0%81%EC%9D%B8%20%EC%86%90%20%EC%A0%9C%EC%8A%A4%EC%B2%98%20%EC%9D%B8%EC%8B%9D%20%EB%B0%A9%EB%B2%95.pdf)
+- 2018. 12 · [Award Confirmation(수상 확인서)](https://github.com/kslej/kslej/blob/main/papers/Award_confirmation_KSC2018_20190215.pdf)

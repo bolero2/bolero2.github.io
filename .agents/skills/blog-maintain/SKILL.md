@@ -1,9 +1,9 @@
 ---
 name: blog-maintain
-description: bolero2.blog 글감 통합, 원문 이관, 글 작성·수정·삭제, 프로필·분류·설정 변경 및 GitHub Pages 검증에 사용한다. 일반 코딩과 다른 사이트에는 사용하지 않는다.
+description: kslej.archive 글감 통합, 원문 이관, 글 작성·수정·삭제, 프로필·분류·설정 변경 및 GitHub Pages 검증에 사용한다. 일반 코딩과 다른 사이트에는 사용하지 않는다.
 ---
 
-# bolero2.blog 관리
+# kslej.archive 관리
 
 ## 작업 시작
 

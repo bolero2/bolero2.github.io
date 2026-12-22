@@ -1,4 +1,4 @@
-# bolero2.github.io
+# kslej.github.io
 
 이 저장소에서 작업하기 전에 루트의 AGENTS.md를 읽고 적용한다. 블로그 작업은 .agents/skills/blog-maintain/SKILL.md의 절차를 따르고, 집필과 검토는 .agents/skills/blog-maintain/references/voice.md를 함께 읽는다.
 

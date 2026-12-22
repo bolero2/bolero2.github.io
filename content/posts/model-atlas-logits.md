@@ -62,7 +62,7 @@ print(terms, sum(terms) + bias)
 
 그럼 첫 번째 Feature가 뭘 의미할까? 여기까지 계산한 값만 가지고 첫 번째 Feature가 고양이의 귀인지 배경인지 알 수는 없다. 내가 구현한 부분에서 확인할 수 있는 건 마지막 Linear Layer에서 어느 차원의 값이 두 Class의 점수 차이에 얼마나 기여했는지까지이다.
 
-[Model Atlas 저장소](https://github.com/bolero2/model-atlas)에서 위 두 가지 계산을 확인하는 테스트는 다음과 같이 실행했다.
+[Model Atlas 저장소](https://github.com/kslej/model-atlas)에서 위 두 가지 계산을 확인하는 테스트는 다음과 같이 실행했다.
 
 ~~~bash
 python -m pytest api/tests/test_distribution.py -k 'fixed_projection or explanation_reconstructs'

@@ -1,6 +1,6 @@
 import { storage } from "./storage.js";
 
-const slot = "bolero2.admin.v1";
+const slot = "kslej.admin.v1";
 const prefix = "session:";
 const lifetime = 60 * 60 * 1000;
 let timer;

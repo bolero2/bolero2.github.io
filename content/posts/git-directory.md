@@ -1,7 +1,7 @@
 {"title": "에이전트 훅에서 git -C 옵션에 따른 커밋 대상 저장소 판별", "date": "2026-12-21", "category": "Agents", "series": "Agent Project Kit", "order": 2, "topic": "개발 도구"}
 ## 0. Intro
 
-Commit에 포함되면 안 되는 파일을 미리 검사하는 기능을 [agent-project-kit](https://github.com/bolero2/agent-project-kit)에 추가해 두었다.
+Commit에 포함되면 안 되는 파일을 미리 검사하는 기능을 [agent-project-kit](https://github.com/kslej/agent-project-kit)에 추가해 두었다.
 
 근데 아래 2개는 무슨 차이가 있을까?
 
@@ -71,6 +71,6 @@ b.txt
 
 처음부터 project-b에 들어가서 테스트하면 위의 문제가 발생하지 않는다. 이게 좀 애매한 부분인데, 테스트할 때 **현재 위치와 commit 할 위치를 다르게** 두어야 한다.
 
-[수정한 코드와 Test Case](https://github.com/bolero2/agent-project-kit/commit/5b9d4477b520248ed1ddf35068185d9861f7170c)를 보면 관련 Test Case를 8개 추가하였고, 수정 전 코드에서 이 중 6개가 실패했다.
+[수정한 코드와 Test Case](https://github.com/kslej/agent-project-kit/commit/5b9d4477b520248ed1ddf35068185d9861f7170c)를 보면 관련 Test Case를 8개 추가하였고, 수정 전 코드에서 이 중 6개가 실패했다.
 
 참고로, 여기서 얘기한 Hook은 Git의 pre-commit이 아니고, Agent가 Shell 명령어를 실행하기 전에 호출하는 Hook이다.

@@ -11,7 +11,7 @@ print([state for commit, state in reviews if commit == head])
 
 ## 에이전트가 기다릴 때
 
-[Agent Project Kit](https://github.com/bolero2/agent-project-kit)에서는 리뷰하는 역할과 리뷰를 반영하는 역할을 나눴다. 두 작업이 동시에 진행되는 경우를 생각해보면 PR 번호 하나만으로는 부족하다. 다시 조회할 때 HEAD가 바뀌었으면 기존 리뷰가 어느 코드에 달렸는지 먼저 확인한다. 지난 리뷰의 지적 사항을 무시해도 된다는 뜻은 아니다. 반영됐는지와 새 코드의 검토가 끝났는지는 별개로 확인해야 한다.
+[Agent Project Kit](https://github.com/kslej/agent-project-kit)에서는 리뷰하는 역할과 리뷰를 반영하는 역할을 나눴다. 두 작업이 동시에 진행되는 경우를 생각해보면 PR 번호 하나만으로는 부족하다. 다시 조회할 때 HEAD가 바뀌었으면 기존 리뷰가 어느 코드에 달렸는지 먼저 확인한다. 지난 리뷰의 지적 사항을 무시해도 된다는 뜻은 아니다. 반영됐는지와 새 코드의 검토가 끝났는지는 별개로 확인해야 한다.
 
 ~~~mermaid
 sequenceDiagram
@@ -72,12 +72,12 @@ reviewer-1의 승인은 a에 해당한다. b에 새로운 리뷰가 달리거나
 
 그래서 외부 리뷰 도구를 사용하는 경우에는 어떤 근거로 반복을 종료했는지를 남기도록 했다. 이미 답변한 동일한 지적이 반복되어 작업을 멈춘 것, 리뷰어가 승인한 것, GitHub에서 충돌 없이 Merge할 수 있는 것은 각각 다른 상태이다.
 
-이 부분은 프로그램에서 강제로 Merge를 차단하는 코드를 작성한 게 아니다. [리뷰하는 Agent](https://github.com/bolero2/agent-project-kit/blob/4772dcc3c106ccaf6911b947b1cfdd0088447f9c/payload/agents/reviewer/AGENT.md)와 [리뷰에 대응하는 Agent](https://github.com/bolero2/agent-project-kit/blob/4772dcc3c106ccaf6911b947b1cfdd0088447f9c/payload/agents/review-killer/AGENT.md)의 작업 지침을 나눠서 관리하고 있다.
+이 부분은 프로그램에서 강제로 Merge를 차단하는 코드를 작성한 게 아니다. [리뷰하는 Agent](https://github.com/kslej/agent-project-kit/blob/4772dcc3c106ccaf6911b947b1cfdd0088447f9c/payload/agents/reviewer/AGENT.md)와 [리뷰에 대응하는 Agent](https://github.com/kslej/agent-project-kit/blob/4772dcc3c106ccaf6911b947b1cfdd0088447f9c/payload/agents/review-killer/AGENT.md)의 작업 지침을 나눠서 관리하고 있다.
 
 
 ## 에이전트가 대기하는 조건을 프롬프트에 작성하기
 
-만약 “리뷰가 끝날 때까지 기다려”라고만 작성했다면 앞의 예제에서 어느 시점에 대기를 끝내야 할까? [Agent Project Kit](https://github.com/bolero2/agent-project-kit)의 리뷰 대응 지침에서 확인하는 내용을 두 명이 리뷰하는 예제로 줄여봤다.
+만약 “리뷰가 끝날 때까지 기다려”라고만 작성했다면 앞의 예제에서 어느 시점에 대기를 끝내야 할까? [Agent Project Kit](https://github.com/kslej/agent-project-kit)의 리뷰 대응 지침에서 확인하는 내용을 두 명이 리뷰하는 예제로 줄여봤다.
 
 ~~~text
 현재 PR의 HEAD와 이번에 기다릴 리뷰어 목록을 먼저 기록해라.

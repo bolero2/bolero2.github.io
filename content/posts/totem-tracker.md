@@ -1,5 +1,5 @@
 {"title": "Shaman Totem Tracker 개발 시 같은 토템의 남은 시간 표시하기", "date": "2026-12-22", "category": "Dev", "topic": "개발 도구"}
-게임을 하다가 주술사가 설치한 토템이 몇 초 남았는지 한 곳에서 보고 싶어서 [Shaman Totem Tracker](https://github.com/bolero2/ShamanTotemTracker)를 만들었다.
+게임을 하다가 주술사가 설치한 토템이 몇 초 남았는지 한 곳에서 보고 싶어서 [Shaman Totem Tracker](https://github.com/kslej/ShamanTotemTracker)를 만들었다.
 
 단축바에 있는 아이콘을 보면 다시 사용할 수 있는지는 알 수 있다. 그런데 이미 사용한 토템이 언제 사라지는지 궁금하다면? 게다가 같은 토템을 두 개 설치할 수 있다.
 

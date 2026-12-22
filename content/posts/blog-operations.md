@@ -25,7 +25,7 @@ Vim의 편집 모드와 커서 이동, 복사 및 붙여넣기
 
 내가 얘기한 ‘기존 글’에는 이번에 Agent가 작성해서 이미 올려놓은 글도 있었다. 그런데 Agent 입장에서는 둘 다 이미 올라가 있는 글이다. 결국 이관한 글 55개의 제목을 Git에서 다시 가져오고, 새로 작성했던 글 3개의 제목만 수정된 상태로 두었다.
 
-이걸 다음에 Claude Code를 열 때마다, Codex를 열 때마다 설명하고 싶지는 않았다. 그래서 [SKILL.md](https://github.com/bolero2/bolero2.github.io/blob/master/.agents/skills/blog-maintain/SKILL.md)에 내가 지은 원제는 유지하도록 적어뒀다.
+이걸 다음에 Claude Code를 열 때마다, Codex를 열 때마다 설명하고 싶지는 않았다. 그래서 [SKILL.md](https://github.com/kslej/kslej.github.io/blob/master/.agents/skills/blog-maintain/SKILL.md)에 내가 지은 원제는 유지하도록 적어뒀다.
 
 ## 2. 원문이 어디에 있나?
 
@@ -35,7 +35,7 @@ Vim의 편집 모드와 커서 이동, 복사 및 붙여넣기
 
 반대로 외장하드 마운트 관련 글은 첫 번째 소제목에 코드 블록 하나만 있고 내용이 없었다. 원본을 다시 열어봤다. 거기도 비어있었다… 이건 그냥 블로그에서 삭제했다.
 
-그래서 이관할 때는 원래 작성했던 글과 비교한다. 일단 옮긴 다음부터는 [bolero2.github.io](https://github.com/bolero2/bolero2.github.io)에서 수정한다. 같은 글을 수정하러 Notion과 Medium을 다시 돌아다닐 필요가 없다.
+그래서 이관할 때는 원래 작성했던 글과 비교한다. 일단 옮긴 다음부터는 [kslej.github.io](https://github.com/kslej/kslej.github.io)에서 수정한다. 같은 글을 수정하러 Notion과 Medium을 다시 돌아다닐 필요가 없다.
 
 ## 3. 웹에서 수정한 다음에 로컬에서 작업하면?
 
@@ -44,12 +44,12 @@ Vim의 편집 모드와 커서 이동, 복사 및 붙여넣기
 그래서 일단 pull부터 받는다. 내가 사용하는 경로로 적어보면 아래와 같다.
 
 ~~~bash
-cd ~/main/github/bolero2.github.io
+cd ~/main/github/kslej.github.io
 git status -sb
 git pull --ff-only origin master
 ~~~
 
-위 명령은 master에서 다른 작업을 하고 있지 않을 때의 예이다. Agent가 작업을 시작할 때는 아래와 같이 [스크립트](https://github.com/bolero2/bolero2.github.io/blob/master/scripts/blog.sh)를 실행하도록 해뒀다. 위, 아래 둘 다 실행할 필요는 없다.
+위 명령은 master에서 다른 작업을 하고 있지 않을 때의 예이다. Agent가 작업을 시작할 때는 아래와 같이 [스크립트](https://github.com/kslej/kslej.github.io/blob/master/scripts/blog.sh)를 실행하도록 해뒀다. 위, 아래 둘 다 실행할 필요는 없다.
 
 ~~~bash
 bash scripts/blog.sh sync
@@ -89,7 +89,7 @@ flowchart TD
 
 그럼 오타 하나 수정할 때도 Agent 5개를 띄우나? 그건 그냥 수정하면 된다.
 
-글을 작성하는 방법이나 공개하면 안 되는 내용은 공통으로 사용한다. 이게 blog-maintain이라는 Skill이다. [Codex Agent](https://github.com/bolero2/bolero2.github.io/tree/master/.codex/agents)는 TOML, [Claude Code Agent](https://github.com/bolero2/bolero2.github.io/tree/master/.claude/agents)는 Markdown으로 작성했다. Claude Code 쪽 Skill은 같은 디렉터리를 Symbolic Link로 연결해뒀다.
+글을 작성하는 방법이나 공개하면 안 되는 내용은 공통으로 사용한다. 이게 blog-maintain이라는 Skill이다. [Codex Agent](https://github.com/kslej/kslej.github.io/tree/master/.codex/agents)는 TOML, [Claude Code Agent](https://github.com/kslej/kslej.github.io/tree/master/.claude/agents)는 Markdown으로 작성했다. Claude Code 쪽 Skill은 같은 디렉터리를 Symbolic Link로 연결해뒀다.
 
 ## 5. 실제로 글 작성하기
 
@@ -103,7 +103,7 @@ RustFS의 FTPS 관련 PR과 테스트 코드를 확인해줘.
 일단 로컬에서만 확인할게.
 ~~~
 
-다음에 Qwen Code로 작업할 경우를 위해 [QWEN.md](https://github.com/bolero2/bolero2.github.io/blob/master/QWEN.md)도 추가해뒀다. 여기서도 [AGENTS.md](https://github.com/bolero2/bolero2.github.io/blob/master/AGENTS.md)와 같은 Skill을 읽도록 했다. Qwen Code에서 별도로 Agent 5개를 실행해본 건 아니다. [Qwen Code 문서](https://qwenlm.github.io/qwen-code-docs/en/)도 참고했다.
+다음에 Qwen Code로 작업할 경우를 위해 [QWEN.md](https://github.com/kslej/kslej.github.io/blob/master/QWEN.md)도 추가해뒀다. 여기서도 [AGENTS.md](https://github.com/kslej/kslej.github.io/blob/master/AGENTS.md)와 같은 Skill을 읽도록 했다. Qwen Code에서 별도로 Agent 5개를 실행해본 건 아니다. [Qwen Code 문서](https://qwenlm.github.io/qwen-code-docs/en/)도 참고했다.
 
 다른 도구를 쓰더라도 아래 파일을 알려주면 된다.
 
@@ -112,7 +112,7 @@ AGENTS.md와 .agents/skills/blog-maintain/SKILL.md를 먼저 읽어줘.
 현재 Git 상태를 확인하고 위의 규칙에 맞춰 작업해줘.
 ~~~
 
-저장소를 열어보면 content/articles에는 예전에 옮긴 HTML 글들이 있고, content/posts에는 새로 작성한 Markdown 글들이 있다. 지금 읽고 있는 [이 글의 원본](https://github.com/bolero2/bolero2.github.io/blob/master/content/posts/blog-operations.md)도 여기에 있다. 상단 ‘블로그 운영법’과 글 목록에서 같은 파일을 사용한다.
+저장소를 열어보면 content/articles에는 예전에 옮긴 HTML 글들이 있고, content/posts에는 새로 작성한 Markdown 글들이 있다. 지금 읽고 있는 [이 글의 원본](https://github.com/kslej/kslej.github.io/blob/master/content/posts/blog-operations.md)도 여기에 있다. 상단 ‘블로그 운영법’과 글 목록에서 같은 파일을 사용한다.
 
 ## 6. 올리기 전에
 
@@ -130,6 +130,6 @@ bash scripts/blog.sh check
 git status --short
 ~~~
 
-검사가 끝나면 변경한 파일을 확인하고 공개할 것만 골라서 올린다. 마지막으로 [GitHub Actions](https://github.com/bolero2/bolero2.github.io/actions)에서 배포가 끝난 다음 실제 주소를 열어본다.
+검사가 끝나면 변경한 파일을 확인하고 공개할 것만 골라서 올린다. 마지막으로 [GitHub Actions](https://github.com/kslej/kslej.github.io/actions)에서 배포가 끝난 다음 실제 주소를 열어본다.
 
 처음에는 이력서에 적을 내용을 찾으려고 시작했다. 그런데 이 블로그를 만들면서 뭘 했는지도 나중에는 또 기억이 안 날 것 같다. 그래서 이것도 글로 남겨둔다.

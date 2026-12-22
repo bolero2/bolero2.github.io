@@ -4,7 +4,7 @@ export function storage() {
 }
 async function openVault() {
   const db = await new Promise((resolve, reject) => {
-    const r = indexedDB.open("bolero2-local", 1);
+    const r = indexedDB.open("kslej-local", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("vault");
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => reject(r.error);

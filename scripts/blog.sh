@@ -4,8 +4,8 @@ cd "$(dirname "$0")/.."
 case "${1:-}" in
   sync)
     case "$(git remote get-url origin)" in
-      https://github.com/bolero2/bolero2.github.io|https://github.com/bolero2/bolero2.github.io.git|git@github.com:bolero2/bolero2.github.io.git) ;;
-      *) echo "origin이 bolero2/bolero2.github.io인지 확인하세요." >&2; exit 1 ;;
+      https://github.com/kslej/kslej.github.io|https://github.com/kslej/kslej.github.io.git|git@github.com:kslej/kslej.github.io.git) ;;
+      *) echo "origin이 kslej/kslej.github.io인지 확인하세요." >&2; exit 1 ;;
     esac
     git fetch origin refs/heads/master:refs/remotes/origin/master
     git status --short --branch

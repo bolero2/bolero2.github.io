@@ -1,10 +1,10 @@
-# [bolero2.github.io](https://bolero2.github.io/)
+# [kslej.github.io](https://kslej.github.io/)
 
-[웹 관리](https://bolero2.github.io/admin/)에서 글을 작성하거나 수정하고 삭제할 수 있습니다. master에 변경 사항을 저장하면 GitHub Actions가 빌드하고 검사를 통과한 결과를 Pages에 배포합니다.
+[웹 관리](https://kslej.github.io/admin/)에서 글을 작성하거나 수정하고 삭제할 수 있습니다. master에 변경 사항을 저장하면 GitHub Actions가 빌드하고 검사를 통과한 결과를 Pages에 배포합니다.
 
 로그인 복원을 선택하면 최초 로그인부터 1시간 동안 같은 탭에서 새로고침할 때 GitHub 계정과 쓰기 권한을 다시 확인합니다. 암호화된 토큰은 세션 저장소에, 내보낼 수 없는 복호화 키는 IndexedDB에 보관합니다. 같은 출처에서 실행되는 스크립트는 두 저장소에 접근할 수 있습니다. 공용 기기에서는 복원을 해제하고 사용 후 로그아웃하세요. 로그아웃해도 암호화된 초안은 유지됩니다.
 
-관리 화면은 bolero2 계정의 GitHub 사용자 ID와 저장소 권한을 확인한 뒤 열립니다. GitHub에서 fine-grained personal access token을 만들 때 bolero2.github.io만 선택하고 Contents에 Read and write 권한을 부여합니다. 복원 옵션을 끄면 토큰은 탭 메모리에서만 사용합니다.
+관리 화면은 kslej 계정의 GitHub 사용자 ID와 저장소 권한을 확인한 뒤 열립니다. GitHub에서 fine-grained personal access token을 만들 때 kslej.github.io만 선택하고 Contents에 Read and write 권한을 부여합니다. 복원 옵션을 끄면 토큰은 탭 메모리에서만 사용합니다.
 
 초안은 같은 브라우저에 암호화해 저장합니다. 토큰을 교체하거나 브라우저 데이터를 지우기 전에 초안을 파일로 백업하세요. 백업 파일은 평문입니다. 발행한 글과 이미지는 공개 저장소의 Git 기록에 남습니다.
 

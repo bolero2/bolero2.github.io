@@ -18,10 +18,10 @@ import markdown
 from syntax import highlight_blocks
 from bs4 import BeautifulSoup
 
-base = "https://bolero2.github.io"
+base = "https://kslej.github.io"
 settings = json.loads(Path("content/settings.json").read_text())
 brand = esc(settings["title"])
-repo = "https://github.com/bolero2/bolero2.github.io"
+repo = "https://github.com/kslej/kslej.github.io"
 
 
 out = Path("preview" if "--preview" in sys.argv else "docs")
@@ -128,6 +128,9 @@ def live_links(body):
     """Keep link labels when a referenced post is retired."""
     page = BeautifulSoup(body, "html.parser")
     for link in page.select("a[href]"):
+        # Keep the imported article text intact when GitHub handles change.
+        if link["href"].startswith("https://github.com/bolero2/"):
+            link["href"] = link["href"].replace("github.com/bolero2/", "github.com/kslej/", 1)
         path = link["href"].split("#")[0].split("?")[0]
         if (
             path.startswith(("/posts/", "/blog/"))
@@ -200,7 +203,7 @@ def layout(path, title, description, content, post=None):
 <title>{title}</title><meta name="description" content="{esc(description)}"><link rel="canonical" href="{base + path}">
 <meta property="og:type" content="{"article" if post else "website"}"><meta property="og:title" content="{title}"><meta property="og:url" content="{base + path}"><meta property="og:description" content="{esc(description)}">
 <link rel="icon" href="/mark.svg"><link rel="alternate" type="application/rss+xml" title="{brand}" href="/feed.xml"><link rel="stylesheet" href="/style.css">{meta}</head>
-<body><header><a class="logo" href="/"><img src="/mark.svg" alt="">{brand}</a><nav>{nav}<a class="gh" href="https://github.com/bolero2">GitHub ↗</a></nav></header>
+<body><header><a class="logo" href="/"><img src="/mark.svg" alt="">{brand}</a><nav>{nav}<a class="gh" href="https://github.com/kslej">GitHub ↗</a></nav></header>
 <main>{content}</main><footer><span>© Dae-Cheol Noh</span><a href="/admin/">로그인</a><a href="/feed.xml">RSS ↗</a><a href="#">맨 위로 ↑</a></footer></body></html>''',
     )
 

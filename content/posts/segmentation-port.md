@@ -11,7 +11,7 @@ print(image[::-1], mask[::-1])
 
 ## 모델을 옮길 때
 
-[PIDNet](https://github.com/bolero2/PIDNet-tf2)과 [DeepLab](https://github.com/bolero2/deeplab-v3-torch)은 구조가 달라 두 모델의 출력을 직접 대조할 수는 없다. 같은 모델을 다른 Framework로 이식한다면 고정된 입력 하나를 사용해서 채널 순서부터 맞춘다. Class ID가 들어 있는 Mask의 크기를 바꿀 때는 보간 도중에 엉뚱한 Class가 생기지 않도록 확인한다.
+[PIDNet](https://github.com/kslej/PIDNet-tf2)과 [DeepLab](https://github.com/kslej/deeplab-v3-torch)은 구조가 달라 두 모델의 출력을 직접 대조할 수는 없다. 같은 모델을 다른 Framework로 이식한다면 고정된 입력 하나를 사용해서 채널 순서부터 맞춘다. Class ID가 들어 있는 Mask의 크기를 바꿀 때는 보간 도중에 엉뚱한 Class가 생기지 않도록 확인한다.
 
 ## Channel 순서
 

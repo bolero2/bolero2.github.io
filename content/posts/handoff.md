@@ -51,7 +51,7 @@ Claude Code로 개발하다가 중간에 Codex로 넘어가서 작업을 해야 
 
 ## 2. 실제 사용하기
 
-[agent-project-kit](https://github.com/bolero2/agent-project-kit)을 설치한 프로젝트에서, 작업을 마치기 전에 아래와 같이 입력한다.
+[agent-project-kit](https://github.com/kslej/agent-project-kit)을 설치한 프로젝트에서, 작업을 마치기 전에 아래와 같이 입력한다.
 
 ~~~text
 agent-kit-handoff 스킬로 지금 상태 정리해 줘.
