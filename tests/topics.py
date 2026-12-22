@@ -79,6 +79,8 @@ def run(base, shots=None):
         box.locator(".series-all").click()
         expect(rows).to_have_count(7)
         page.fill('input[type="search"]', 'MNIST')
+        # The full-text index loads asynchronously on the first search.
+        expect(rows.first).to_be_visible(timeout=15000)
         assert 0 < rows.count() < 7
         page.click("#reset")
         expect(strip).to_be_hidden()
