@@ -13,9 +13,9 @@
 <p>Color Quantization을 진행하기에 앞서, 양자화에 필요한 Clustering 기법 중 하나인 K-Means Clustering에 대해서 알아야 한다.</p>
 <p>K-means Clustering은 우리말로 K-평균 군집화라고 볼 수 있다.</p>
 <p>각 데이터들(여기서는 픽셀의 색상 값이라고 할 수 있음)을 K개의 군집으로 나눈다고 할 때, 각 데이터의 거리를 최소화 하는 방향으로 K 개의 Centroid를 만든다.</p>
-<p>• 초기에 랜덤한 위치에 K개의 Centroid가 생김.</p>
-<p>• 각 데이터를 바탕으로 하여, Centroid의 위치를 조정함.</p>
-<p>• 더 이상 Centroid의 정보를 조절할 필요가 없을 때, 비지도 학습이 종료되고 각 데이터가 어떤 Cluster에 속하는지 결정됨.</p>
+<p class="list-line">초기에 랜덤한 위치에 K개의 Centroid가 생김.</p>
+<p class="list-line">각 데이터를 바탕으로 하여, Centroid의 위치를 조정함.</p>
+<p class="list-line">더 이상 Centroid의 정보를 조절할 필요가 없을 때, 비지도 학습이 종료되고 각 데이터가 어떤 Cluster에 속하는지 결정됨.</p>
 <p>의 순서로 진행된다.(여기서 Centroid란, Cluster의 중심점을 의미한다.)</p>
 <p>위키피디아를 보니까, 해당 알고리즘의 핵심 부분을 설명했다.</p>
 
@@ -123,5 +123,5 @@ if __name__ == "__main__":
         else:
             before_cluster = now_cluster
             now_cluster = [-1 for x in range(len(xy_coords))]
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <hr/>

@@ -1,7 +1,7 @@
 {"title": "PostgreSQL pg_lake와 Apache Iceberg의 저장 구조", "date": "2026-12-22", "category": "Systems", "topic": "데이터베이스", "series": "pg_lake 도입기", "order": 1}
 ## 0. Intro
 
-pg_lake를 공부하면서 처음에 헷갈렸던 게 한 가지 있다.
+파일 목록을 PostgreSQL에서 조회하려고 pg_lake를 공부하다가 헷갈렸던 게 한 가지 있다.
 
 PostgreSQL에서 Table을 만들었다. 실제 데이터는 S3에 Parquet 파일로 저장된다고 한다. 그럼, S3에 있는 Parquet 파일을 전부 읽어오면 Table을 조회한 것과 결과가 같을까?
 

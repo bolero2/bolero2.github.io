@@ -59,7 +59,8 @@ for folder in ["articles", "posts"] + (["drafts"] if out.name == "preview" else 
         if not isinstance(p.get("title"), str) or not p["title"].strip():
             raise ValueError(file)
         if p.get("series"):
-            p["order"] = int(p.get("order", 1))
+            if type(p.get("order")) is not int or p["order"] < 1:
+                raise ValueError(f"{file}: 시리즈 순서는 1 이상의 정수여야 합니다")
         p["slug"] = file.stem
         p["file"] = file.as_posix()
         if not re.fullmatch(r"[a-zA-Z0-9_-]+", file.stem):
@@ -219,12 +220,17 @@ chapters = {}
 series_groups = {}
 for primary in listing:
     versions = [primary, *primary.get("versions", [])]
-    chapter = next((q for q in versions if q.get("series")), None)
+    assigned = [q for q in versions if q.get("series")]
+    if len(assigned) > 1:
+        raise ValueError(f"{primary['slug']}: 시리즈는 한 판본에만 지정하세요")
+    chapter = assigned[0] if assigned else None
     if chapter:
         series_groups.setdefault(chapter["series"], []).append(chapter)
         for version in versions:
             chapters[version["slug"]] = chapter
 for group in series_groups.values():
+    if len({q["order"] for q in group}) != len(group):
+        raise ValueError(f"{group[0]['series']}: 중복된 시리즈 순서")
     group.sort(key=lambda q: q["order"])
 
 categories = {"": "전체", **settings["categories"]}
@@ -283,10 +289,10 @@ layout(
 )
 for p in posts:
     c = p["category"]
-    source = ""
+    source = " · 환경 정보 익명화" if p.get("anonymized") else ""
     for q in p.get("versions", []):
         source += (
-            f''' · <a href="{q["path"]}">{esc(q.get("source", "다른"))} 버전</a>'''
+            f''' · <a href="{q["path"]}">{esc(q.get("editionLabel", q.get("source", "다른")))} 버전</a>'''
         )
     series = bottom = ""
     chapter = chapters.get(p["slug"])

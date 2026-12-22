@@ -861,3 +861,10 @@ article .diagram button.enlarged img {
   .sub select { width: calc(50% - 4px); }
   .sub output { margin-left: 0; }
 }
+
+/* Keep the list marker separate from the imported text. */
+.prose .list-line { padding-inline-start: 1.1em; position: relative; }
+.prose .list-line::before { content: "•"; position: absolute; inset-inline-start: 0; }
+.prose .bookmark-url { display: block; font-size: .85em; overflow-wrap: anywhere; }
+.prose .code-boundary { display: block; line-height: 0; }
+.prose .option-line { display: block; }

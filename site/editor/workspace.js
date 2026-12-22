@@ -138,6 +138,14 @@ export async function start(auth) {
       $("drafts").append(line);
     }
   };
+  function seriesOwner(file, all) {
+    if (!file) return;
+    const slug = (path) => path.split("/").pop().replace(/\.(html|md)$/, "");
+    const group = all.find((p) => p.editions &&
+      (p.file === file || p.editions.includes(slug(file))));
+    return group && all.find((p) => p.file !== file && p.series &&
+      (p.file === group.file || group.editions.includes(slug(p.file))));
+  }
   function open(file, draft) {
     if (file && !files[file]) return say("원본을 찾지 못했습니다.");
     const existing =
@@ -180,16 +188,19 @@ export async function start(auth) {
       ...Object.entries(config.categories).map(([k, v]) => new Option(v, k)),
     );
     for (const id of fields) $(id).value = current.values[id] ?? "";
-    const names = [...new Set(posts().map((p) => p.series).filter(Boolean))]
+    const all = posts();
+    const owner = seriesOwner(file, all);
+    const names = [...new Set(all.map((p) => p.series).filter(Boolean))]
       .sort((a, b) => a.localeCompare(b, "ko"));
     const choice = $("series-choice");
     choice.replaceChildren(
-      new Option("단편", ""),
+      new Option(owner ? owner.series + " · 다른 판본에서 관리" : "단편", ""),
       ...names.map((name) => new Option(name, name)),
       new Option("＋ 새 시리즈 만들기", ""),
     );
     choice.selectedIndex = !$("series").value ? 0 :
       names.includes($("series").value) ? names.indexOf($("series").value) + 1 : names.length + 1;
+    choice.disabled = !!owner && !current.values.series;
     updateSeries(false);
     $("slug").disabled = !!file;
     $("meta").hidden = !!pages[file];
@@ -369,7 +380,7 @@ export async function start(auth) {
       throw Error("제목과 분류가 필요합니다.");
     const header = {
       ...meta,
-      title: v.title.trim(),
+      title: v.title,
       category: v.category,
       topic: v.middle.trim(),
       date: v.date,
@@ -377,12 +388,17 @@ export async function start(auth) {
     if (!$("new-series").hidden && !v.series.trim()) throw Error("시리즈 이름을 입력하세요.");
     if (v.series.trim()) {
       header.series = v.series.trim();
-      const others = posts().filter(
+      const all = posts();
+      const owner = seriesOwner(file, all);
+      if (owner) throw Error("다른 판본에서 시리즈를 관리하고 있습니다. " + owner.title);
+      const others = all.filter(
         (p) => p.series === header.series && p.file !== file,
       );
       header.order = v.order
         ? Number(v.order)
         : 1 + Math.max(0, ...others.map((p) => Number(p.order || 0)));
+      if (!Number.isSafeInteger(header.order) || header.order < 1)
+        throw Error("시리즈 순서는 1 이상의 정수로 입력하세요.");
       if (others.some((p) => Number(p.order) === header.order))
         throw Error("같은 시리즈에 이미 사용 중인 순서입니다.");
     } else {

@@ -1,4 +1,4 @@
-{"title": "[ubuntu] Use apt-get to fix missing and broken packages", "date": "2022-10-24", "category": "Systems", "source": "학습 기록", "path": "/posts/apt-note/", "topic": "Linux", "editions": ["apt-repair"]}
+{"title": "[ubuntu] Use apt-get to fix missing and broken packages", "date": "2022-10-24", "category": "Systems", "source": "학습 기록", "path": "/posts/apt-note/", "topic": "Linux", "editions": ["apt-repair"], "anonymized": true}
 <p>(참고 : <a href="https://linuxhint.com/apt_get_fix_missing_broken_packages/">https://linuxhint.com/apt_get_fix_missing_broken_packages/</a>)</p>
 <h3><strong>1. Method 1 </strong></h3>
 <hr/>
@@ -8,11 +8,11 @@
 <h3><strong>2. Method 2 (this was my pick!)</strong></h3>
 <hr/>
 <p>위 방법이 나한테는 적용되었다.</p>
-<p>• 저장소를 업데이트 한다.</p>
+<p class="list-line">저장소를 업데이트 한다.</p>
 <p>$ sudo apt update</p>
-<p>• 로컬 저장소를 정리한다.</p>
+<p class="list-line">로컬 저장소를 정리한다.</p>
 <p>$ sudo apt clean</p>
-<p>• 불필요한 패키지를 정리한다.</p>
+<p class="list-line">불필요한 패키지를 정리한다.</p>
 <p>$ sudo apt autoremove</p>
 <p>이렇게 하면, 다음과 같이 dependency 오류가 뜰 것이다.</p>
 <pre><code>(base) ubuntu@host:/etc/apt$ sudo apt-get autoremove
@@ -45,21 +45,21 @@ The following packages have unmet dependencies:
                            Depends: libnvjpeg-dev-11-8 (&gt;= 11.9.0.86) but it is not installed
  cuda-visual-tools-11-8 : Depends: cuda-nvml-dev-11-8 (&gt;= 11.8.86) but it is not installed
 E: Unmet dependencies. Try 'apt --fix-broken install' with no packages (or specify a solution).
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>여기서 apt --fix-broken install 해봤자 아무것도 해결되지 않는다.</p>
 <p>우리가 지워야 할 패키지 이름을 알 수 있다:</p>
-<p>• cuda-compiler-11-8</p>
-<p>• cuda-cupti-dev-11-8</p>
-<p>• cuda-libraries-11-8</p>
-<p>• cuda-libraries-dev-11-8</p>
-<p>• cuda-visual-tools-11-8</p>
+<p class="list-line">cuda-compiler-11-8</p>
+<p class="list-line">cuda-cupti-dev-11-8</p>
+<p class="list-line">cuda-libraries-11-8</p>
+<p class="list-line">cuda-libraries-dev-11-8</p>
+<p class="list-line">cuda-visual-tools-11-8</p>
 <p>아래의 명령어로 패키지를 하나씩 지워줘야 한다.</p>
 <p>sudo dpkg --remove --force-remove-reinstreq {PACKAGE NAME}</p>
 <p>예를 들어, 나는 cuda-compiler-11-8에 의존성이 걸려있기 때문에 저 패키지를 지워야 한다.</p>
 <pre><code>(base) ubuntu@host:/etc/apt$ sudo dpkg --remove --force-remove-reinstreq cuda-compiler-11-8
 (Reading database ... 203878 files and directories currently installed.)
 Removing cuda-compiler-11-8 (11.8.0-1) ...
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>이렇게 쉽게 지워질 수 있는데,</p>
 <p>여기서 한 번에 지워지지 않는 패키지도 있다.</p>
 <pre><code>(base) ubuntu@host:/etc/apt$ sudo dpkg --remove --force-remove-reinstreq cuda-libraries-11-8
@@ -70,7 +70,7 @@ dpkg: error processing package cuda-libraries-11-8 (--remove):
  dependency problems - not removing
 Errors were encountered while processing:
  cuda-libraries-11-8
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>위의 경우에는 내가 cuda-libraries-11-8 패키지를 삭제하려고 했는데, 해당 패키지를 cuda-runtime-11-8 이라는 패키지가 먼저 참조하고 있기 때문에 cuda-runtime-11-8이라는 패키지를 먼저 지워주어야 한다.</p>
 <pre><code>(base) ubuntu@host:/etc/apt$ sudo dpkg --remove --force-remove-reinstreq cuda-runtime-11-8
 dpkg: dependency problems prevent removal of cuda-runtime-11-8:
@@ -80,7 +80,7 @@ dpkg: error processing package cuda-runtime-11-8 (--remove):
  dependency problems - not removing
 Errors were encountered while processing:
  cuda-runtime-11-8
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>하지만, cuda-runtime-11-8 역시 cuda-demo-suite-11-8 이라는 패키지가 이미 참조하고 있다. cuda-demo-suite-11-8 패키지를 또 먼저 지워주자.</p>
 <pre><code>(base) ubuntu@host:/etc/apt$ sudo dpkg --remove --force-remove-reinstreq cuda-demo-suite-11-8
 (Reading database ... 203386 files and directories currently installed.)
@@ -110,6 +110,6 @@ The following packages have unmet dependencies:
                            Depends: libnvjpeg-dev-11-8 (&gt;= 11.9.0.86) but it is not installed
  cuda-visual-tools-11-8 : Depends: cuda-nvml-dev-11-8 (&gt;= 11.8.86) but it is not installed
 E: Unmet dependencies. Try 'apt --fix-broken install' with no packages (or specify a solution).
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>순차적으로 지우니 잘 지워졌다. </p>
 <p>이제 cuda-libraries-dev-11-8 패키지와 cuda-visual-tools-11-8 패키지도 똑같이 지워주자.</p>

@@ -1,10 +1,10 @@
-{"title": "GAN 첫걸음 : [7장] 손으로 쓴 숫자 훈련 - 1", "date": "2022-12-20", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 2, "path": "/posts/gan-mnist-1/", "topic": "생성 모델"}
+{"title": "GAN 첫걸음 : [7장] 손으로 쓴 숫자 훈련 - 1", "date": "2022-12-20", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 3, "path": "/posts/gan-mnist-1/", "topic": "생성 모델", "anonymized": true}
 <p>(전체 실험 : https://github.com/bolero2/gan-pytorch)</p>
 <h2><strong>1. 복습</strong></h2>
 <p>5장에서는 GAN의 기본 개념을, 6장에서는 랜덤 값에서 1010 패턴으로 만들어주는 Generator를 구현해보았습니다.</p>
 <figure><img src="/media/e6b1ef040cdc08e94d0421.png"/><figcaption></figcaption></figure>
 <p>이번 장에서는 실제 Image Data를 학습시켜서, Generator가 이미지 데이터를 생성하는 것을 구현해보도록 하겠습니다.</p>
-<figure><img src="/media/28fb76935bc03b27706cec.png"/><figcaption>학습되는 데이터가 달라짐으로써 Generator가 생성할 수 있는 영역(=데이터 분포)을 바꿀 수 있습니다.ALT</figcaption></figure>
+<figure><img src="/media/28fb76935bc03b27706cec.png"/><figcaption>학습되는 데이터가 달라짐으로써 Generator가 생성할 수 있는 영역(=데이터 분포)을 바꿀 수 있습니다.</figcaption></figure>
 <h2><strong>2. 데이터셋 클래스</strong></h2>
 <p>MNIST 데이터의 경우에는 튜토리얼로 자주 사용되기 때문에 자체적인 DataLoader 가 구현되어 있습니다.</p>
 <p>하지만, MNIST 뿐만 아니라 우리는 앞으로도 이러한 DataLoader 클래스와 Dataset 클래스를 알아야 합니다.</p>
@@ -17,17 +17,17 @@
          random.uniform(0.0, 0.2)])
 
     return real_data
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <pre><code>def generate_random(size):
     random_data = torch.rand(size)
     return random_data
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>그리고 나중에는, Generator 모델이 generate_random 이라는 함수를 대체할 것이다. 라고 얘기를 했었습니다.</p>
 <p>이번에도 역시 이에 해당하는 것이 있습니다.</p>
-<p>• generate_real 함수는 DataLoader 클래스가 담당합니다.</p>
-<p>• generate_random 함수는 Generator 모델이 담당합니다. 단, 처음에는 generate_random 함수를 그대로 씁니다.</p>
+<p class="list-line">generate_real 함수는 DataLoader 클래스가 담당합니다.</p>
+<p class="list-line">generate_random 함수는 Generator 모델이 담당합니다. 단, 처음에는 generate_random 함수를 그대로 씁니다.</p>
 <p>우리는 이로 인해서 PyTorch 의 Dataset 클래스와 DataLoader 클래스를 살펴봐야 합니다.</p>
-<p>• Dataset 클래스 : __getitem__ 메서드에 index 값을 넣어서, 특정 index의 이미지와 라벨 정보를 리턴해주어야 합니다.<br/>(단, GAN 은 Unsupervised Learning 이기 때문에 Image Data만 반환하면 됩니다.)</p>
+<p class="list-line">Dataset 클래스 : __getitem__ 메서드에 index 값을 넣어서, 특정 index의 이미지와 라벨 정보를 리턴해주어야 합니다.<br/>(단, GAN 은 Unsupervised Learning 이기 때문에 Image Data만 반환하면 됩니다.)</p>
 <pre><code>import torch
 from torch.utils.data import Dataset
 import numpy as np
@@ -73,17 +73,17 @@ class CustomDataset(Dataset):
         img = tensor_transform(img, self.img_size, self.mean, self.std)
 
         return img
-</code></pre>
-<p>• DataLoader 클래스 : 우리가 구현한 Dataset 클래스를 wrapping 하여, Dataset 클래스에 index 정보를 주어 iterable하게 데이터를 가져올 수 있습니다.<br/>(이는 training 당시에 사용하는 코드 블럭입니다.)</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">DataLoader 클래스 : 우리가 구현한 Dataset 클래스를 wrapping 하여, Dataset 클래스에 index 정보를 주어 iterable하게 데이터를 가져올 수 있습니다.<br/>(이는 training 당시에 사용하는 코드 블럭입니다.)</p>
 <pre><code>dataset = CustomDataset(datapack=imgfiles, img_size=config['DATASET']['img_size'])
 dataloader = DataLoader(dataset=dataset, batch_size=config['TRAIN']['batch_size'], drop_last=True)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h2><strong>3. MNIST 판별기</strong></h2>
 <p>판별기는 진짜 데이터를 True, 가짜 데이터를 False로 구분하는 역할을 합니다.</p>
 <p>지난 시간에 우리가 4개의 random 숫자를 판별하기 위해 입력의 크기를 4로 설정했지만,</p>
 <p>이번에 실습할 이미지 데이터인 MNIST 데이터셋은 28 * 28의 해상도를 가지고, 이를 1-D Vector로 펼치면 28*28=784의 크기를 가지기 때문에 입력이 784가 되어야 합니다.</p>
-<figure><img src="/media/75cca72e747b7047b6169b.png"/><figcaption>지난 번에 사용한 Discriminator는 4의 입력을 가집니다.ALT</figcaption></figure>
-<p>• Discriminator</p>
+<figure><img src="/media/75cca72e747b7047b6169b.png"/><figcaption>지난 번에 사용한 Discriminator는 4의 입력을 가집니다.</figcaption></figure>
+<p class="list-line">Discriminator</p>
 <pre><code>import torch
 from torch import nn
 
@@ -110,7 +110,7 @@ class Discriminator(nn.Module):
         x = self.sigmoid(x)
 
         return x
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>self.linear1 변수는 784 크기의 벡터를 입력으로 받아서 512 크기의 벡터를 출력해줍니다.</p>
 <p>판별기는 True, False 만 판단하기 때문에 최종 출력의 크기는 1 입니다.</p>
 <h2><strong>4. 판별기 테스트하기</strong></h2>
@@ -120,10 +120,10 @@ class Discriminator(nn.Module):
     random_data = np.random.normal(size=[batch_size, depth]).astype(np.float32)
     random_data = torch.from_numpy(random_data)
     return random_data
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>기존의 generate_random 함수는 batch_size 개념이 없었지만, 이번에는 mini batch 학습을 하기 때문에 batch_size 개념을 추가하였습니다.</p>
 <p>그리고 이 generate_random 함수와 위에서 제작한 Dataset+DataLoader 클래스를 활용하여 Discriminator를 학습해보겠습니다.</p>
-<p>• 학습 코드</p>
+<p class="list-line">학습 코드</p>
 <pre><code>import yaml
 import os
 import sys
@@ -214,8 +214,8 @@ if __name__ == "__main__":
                 epoch + 1, time.time() - epoch_start, train_d_loss))
 
         get_losses_graph(x=[x for x in range(len(d_loss_list))], y=[d_loss_list], labels=['Discriminator Loss'])
-</code></pre>
-<p>• 결과</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">결과</p>
 <pre><code>[Epoch 157 training Ended] &gt; Time: 1.8s/epoch | Discriminator Loss: 0.0000
 
 [train 1/365] Epoch: 158 | Time:   0.00s/it | discriminator_loss: 0.0000
@@ -242,11 +242,11 @@ if __name__ == "__main__":
 [train 1/365] Epoch: 161 | Time:   0.00s/it | discriminator_loss: 0.0000
 [train 101/365] Epoch: 161 | Time:   0.00s/it | discriminator_loss: 0.0000
 [train 201/365] Epoch: 161 | Time:   0.00s/it | discriminator_loss: 0.0000
-[train 301/365] Epoch: 161 | Time:   0.00s/it | discriminator_loss: 0.0000</code></pre>
+[train 301/365] Epoch: 161 | Time:   0.00s/it | discriminator_loss: 0.0000</code></pre><span class="code-boundary">&#8203;</span>
 <p>Training Loss 가 거의 0에 수렴하는 것을 볼 수 있습니다. 이를 그래프로 나타내보면</p>
 <figure><img src="/media/afbcaddaab2f785c7cc2e2.png"/><figcaption></figcaption></figure>
-<p>• 일반적인 손 글씨 이미지를 넣으면 1(=True)이 나오고</p>
-<p>• 랜덤 값(shape=[16, 784])을 넣으면 0(=False)가 나옵니다.</p>
+<p class="list-line">일반적인 손 글씨 이미지를 넣으면 1(=True)이 나오고</p>
+<p class="list-line">랜덤 값(shape=[16, 784])을 넣으면 0(=False)가 나옵니다.</p>
 <p>실제로 데이터를 넣어보겠습니다. 정말로 잘 학습이 되었다면 1과 0에 수렴하는 값이 나와야 합니다.</p>
 <p>여기서 사용하는 이미지는 training시에 사용하지 않은 데이터입니다.</p>
 <pre><code>def read_inference_images(imagelist:list):
@@ -276,8 +276,8 @@ for elems in zip(target_real, target_random):
     output_fake = d_model.forward(randval)
 
     print(f"Output Real : {output_real} | Output Random : {output_fake}\n\n")
-</code></pre>
-<p>• 결과</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">결과</p>
 <pre><code>Output Real : tensor([[1.]], grad_fn=&lt;SigmoidBackward0&gt;) | Output Random : tensor([[6.1383e-09]], grad_fn=&lt;SigmoidBackward0&gt;)
 
 Output Real : tensor([[1.]], grad_fn=&lt;SigmoidBackward0&gt;) | Output Random : tensor([[2.8185e-08]], grad_fn=&lt;SigmoidBackward0&gt;)
@@ -285,13 +285,13 @@ Output Real : tensor([[1.]], grad_fn=&lt;SigmoidBackward0&gt;) | Output Random :
 Output Real : tensor([[1.]], grad_fn=&lt;SigmoidBackward0&gt;) | Output Random : tensor([[3.4011e-08]], grad_fn=&lt;SigmoidBackward0&gt;)
 
 Output Real : tensor([[1.]], grad_fn=&lt;SigmoidBackward0&gt;) | Output Random : tensor([[1.2507e-08]], grad_fn=&lt;SigmoidBackward0&gt;)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>Real data를 넣었을 때는 1에 수렴하고, Fake data를 넣었을 때는 0에 수렴하는 것을 볼 수 있습니다.</p>
 <h2><strong>5. MNIST 생성기</strong></h2>
 <p>생성기는 판별기의 역순입니다. 입력이 출력이 되고, 출력이 입력이 됩니다.</p>
 <p>대신, 판별기는 True/False 를 구분하기 위해 최종 출력이 1로 고정되어있지만 생성기는 100 크기의 1-D Random Vector를 입력으로 받습니다.</p>
 <p>우선, 1개 값을 입력으로 하는 Generator 모델을 만들어보겠습니다. (생성기의 출력이 1 크기이므로)</p>
-<p>• Generator</p>
+<p class="list-line">Generator</p>
 <pre><code>class Generator(nn.Module):
     def __init__(self):
         super(Generator, self).__init__()
@@ -314,11 +314,11 @@ Output Real : tensor([[1.]], grad_fn=&lt;SigmoidBackward0&gt;) | Output Random :
         x = self.tanh(x)
 
         return x
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>생성기의 목표는 다음과 같습니다.</p>
-<p>• Discriminator 를 속일 수 있는 “진짜같은” 이미지를 생성해야 합니다.</p>
-<p>• 하나의 이미지 타입(ex. 숫자 5)만 생성해서는 안됩니다.</p>
-<p>• 어떠한 입력은 어떠한 출력을 내뱉어야 합니다. 예를 들어, 0.1을 넣었을 때는 9라는 숫자가 생성되고, 0.3을 넣었을 때는 7이라는 숫자가 생성되어야 합니다.</p>
+<p class="list-line">Discriminator 를 속일 수 있는 “진짜같은” 이미지를 생성해야 합니다.</p>
+<p class="list-line">하나의 이미지 타입(ex. 숫자 5)만 생성해서는 안됩니다.</p>
+<p class="list-line">어떠한 입력은 어떠한 출력을 내뱉어야 합니다. 예를 들어, 0.1을 넣었을 때는 9라는 숫자가 생성되고, 0.3을 넣었을 때는 7이라는 숫자가 생성되어야 합니다.</p>
 <p>여기서 2번째 요소의 경우에, 크기 1의 무작위 값을 다르게 준다면 가능할 것입니다.</p>
 <p>네트워크에 어떤 행위가 있는지는 잘 모르더라도, 어떠한 값 $n$ 을 Generator에 해당하는 $G$ 함수를 거쳤을 때 입력 값에 따라 다른 결과가 나올 것이라고는 예측할 수 있습니다.</p>
 <p>일단, 위 Generator 클래스가 정상적으로 random한 이미지를 생성하는지 확인해봐야 합니다.</p>
@@ -328,8 +328,8 @@ output = g.forward(generate_random(1, 1))
 img = output.detach().numpy().reshape(28, 28)
 plt.imshow(img, interpolation='none', cmap='Blues')
 plt.show()
-</code></pre>
-<p>• 결과</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">결과</p>
 <figure><img src="/media/691e4b859d5171e6cb9e6f.png"/><figcaption></figcaption></figure>
 <p>Generator가 random한 패턴의 이미지를 잘 생성하는 것을 확인할 수 있습니다.</p>
 <h2><strong>6. GAN 훈련하기</strong></h2>
@@ -460,20 +460,20 @@ if __name__ == "__main__":
             axarr[i, j].imshow(img, interpolation='none', cmap='Blues')
 
     plt.show()
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>우선, Discriminator 와 Generator의 Loss 변화를 살펴보면 다음과 같습니다.</p>
-<figure><img src="/media/1db0dc0fbcfd67cef2f07d.png"/><figcaption>Discriminator LossALT</figcaption></figure>
-<figure><img src="/media/cb6bf2dfe335d1e01d81c6.png"/><figcaption>Generator LossALT</figcaption></figure>
+<figure><img src="/media/1db0dc0fbcfd67cef2f07d.png"/><figcaption>Discriminator Loss</figcaption></figure>
+<figure><img src="/media/cb6bf2dfe335d1e01d81c6.png"/><figcaption>Generator Loss</figcaption></figure>
 <p>추세를 살펴 본다면</p>
-<p>• Discriminator Loss 는 처음에는 상승하지만, 이내 쭉 0과 유사하게 유지합니다.</p>
-<p>• Generator Loss 는 처음에는 살짝 감소하지만, 그 이후에는 Discriminator 에 밀리는 모습을 보입니다.</p>
+<p class="list-line">Discriminator Loss 는 처음에는 상승하지만, 이내 쭉 0과 유사하게 유지합니다.</p>
+<p class="list-line">Generator Loss 는 처음에는 살짝 감소하지만, 그 이후에는 Discriminator 에 밀리는 모습을 보입니다.</p>
 <p>그리고, 추가적으로 학습이 완료된 Generator에 랜덤한 값을 집어넣은 결과는 다음과 같습니다.</p>
 <figure><img src="/media/5604321e8582e9b4137232.png"/><figcaption></figcaption></figure>
 <p>뭔가, 위에서와 같이 무작위의 결과가 나오기보다는 어떠한 패턴이 보이기는 하지만, 다양하다고 볼 수는 없습니다.</p>
 <p>(마치 우리가 학습시킨 0~9의 데이터를 모두 합친 후 평균화한 결과처럼 보이기도 합니다.)</p>
 <p>우리가 위에서 GAN 학습 시에 목표로 잡은</p>
-<p>• 하나의 이미지 타입(ex. 숫자 5)만 생성해서는 안됩니다.</p>
-<p>• 어떠한 입력은 어떠한 출력을 내뱉어야 합니다. 예를 들어, 0.1을 넣었을 때는 9라는 숫자가 생성되고, 0.3을 넣었을 때는 7이라는 숫자가 생성되어야 합니다.</p>
+<p class="list-line">하나의 이미지 타입(ex. 숫자 5)만 생성해서는 안됩니다.</p>
+<p class="list-line">어떠한 입력은 어떠한 출력을 내뱉어야 합니다. 예를 들어, 0.1을 넣었을 때는 9라는 숫자가 생성되고, 0.3을 넣었을 때는 7이라는 숫자가 생성되어야 합니다.</p>
 <p>의 목표를 무시한 것이 됩니다.</p>
 <p>이를 GAN 훈련에서는 “모드 붕괴” 라고 합니다.</p>
 <p>다음 시간에는 이 모드 붕괴 에 대해서 알아보고, 해결해보도록 하겠습니다.</p>

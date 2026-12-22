@@ -34,6 +34,18 @@ for f in [
         errors.append((f, "review possible sensitive data"))
     if root not in f.parents:
         continue
+    for caption in page.select(".prose figcaption"):
+        if caption.get_text(strip=True).endswith("ALT"):
+            errors.append((f, "review imported ALT control in caption"))
+    for table in page.select(".prose table"):
+        if table == table.find_previous_sibling():
+            errors.append((f, "repeated adjacent table"))
+    for card in page.select(".series-card"):
+        links = [a["href"] for a in card.select("li a[href]")]
+        active = card.select('li a[aria-current="page"]')
+        current = "/" + f.parent.relative_to(root).as_posix() + "/"
+        if len(links) != len(set(links)) or len(active) != 1 or active[0]["href"] != current:
+            errors.append((f, "inconsistent series navigation"))
     if "notion.site/" in text or "notion.so/" in text:
         errors.append((f, "external Notion link"))
     for t in page.select("a[href],img,video,link,script[src]"):

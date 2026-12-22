@@ -1,7 +1,7 @@
 {"title": "HANDOFF.md를 활용한 Claude Code와 Codex 간 작업 인계", "date": "2026-12-21", "category": "Agents", "series": "Agent Project Kit", "order": 1, "topic": "개발 도구"}
 ## 0. Intro
 
-Claude Code로 개발하다가 중간에 Codex로 넘어가서 작업을 해야할 경우가 있다.
+Claude Code로 개발하다가 중간에 Codex로 넘어가서 작업을 해야 할 경우가 있다.
 
 같은 Directory에서 실행했으니, 수정한 코드는 당연히 그대로 남아있을 것이다.
 

@@ -1,5 +1,5 @@
 {"title": "Jenkins에서 변경된 서비스만 Docker 이미지로 빌드하기", "date": "2026-12-22", "category": "Systems", "topic": "배포"}
-서비스가 두 개 있는데 한쪽의 README만 바꿨다. 이때마다 Docker Image를 전부 다시 만드는 게 아깝다. 그럼 각 폴더의 변경 여부만 확인하면 될까?
+API 코드만 변경했는데 Jenkins에서 Worker의 Docker Image까지 다시 만들고 있다. 그럼 각 서비스의 폴더에 수정된 파일이 있는지만 확인하면 될까? 일단 두 서비스가 공통으로 사용하는 코드 하나를 수정해보자.
 
 ~~~python
 inputs = {'api': {'api', 'shared'}, 'worker': {'worker', 'shared'}}

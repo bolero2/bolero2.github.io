@@ -1,5 +1,5 @@
 {"title": "FastAPI 크롤링 서비스의 비동기 I/O와 캐시 적용", "date": "2026-12-22", "category": "Dev", "topic": "백엔드"}
-Crawling 코드를 API로 감쌀 때 일단 함수 앞에 async부터 붙여봤다고 하자. 그 안에서 requests.get()을 그대로 호출했다면 응답을 기다리는 동안 같은 Event Loop에서 다른 일을 할 수 있을까?
+FastAPI에서 Crawling한 결과를 반환하는 함수를 async def로 작성했다. 그 안에서 requests.get()을 사용하면 응답을 기다리는 동안 다른 요청은 어떻게 될까?
 
 ~~~python
 import asyncio

@@ -1,5 +1,5 @@
 {"title": "Docker Compose 배포 설정과 헬스 체크 관리", "date": "2026-12-22", "category": "Systems", "topic": "배포"}
-Docker Compose로 DB와 API를 실행했다. 첫 번째 실행에서만 API가 종료되고 다시 실행하면 정상적으로 뜬다면, DB가 실제로 요청을 받을 수 있는 시점을 확인해보자.
+docker compose up을 실행했는데 API가 DB에 연결하지 못하고 종료됐다. 설정을 하나도 안 바꾸고 API만 다시 실행했더니 이번에는 잘 된다. 두 번째 실행까지 몇 초 사이에 뭐가 달라진 걸까?
 
 ~~~yaml
 services:

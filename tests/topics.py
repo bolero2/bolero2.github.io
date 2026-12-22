@@ -84,6 +84,17 @@ def run(base, shots=None):
         assert 0 < rows.count() < 7
         page.click("#reset")
         expect(strip).to_be_hidden()
+        for name, chapters in [("Agent Project Kit", 3), ("Agentic QA 개발기", 2), ("pg_lake 도입기", 4)]:
+            page.select_option("#series-filter", name)
+            numbers = rows.evaluate_all("rs => rs.map(r => Number(r.dataset.number))")
+            assert numbers == list(range(1, chapters + 1)), name
+        page.goto(base + "posts/kubeflow-gpu/")
+        page.locator('.meta a[href="/posts/kubeflow-medium/"]').click()
+        expect(page.locator("article h1")).to_have_text("k8s/kubeflow pipeline gpu in on-premise")
+        expect(page.locator('.meta a[href="/posts/kubeflow-gpu/"]')).to_be_visible()
+        page.goto(base + "posts/gan-loss/")
+        assert page.locator("article h1").text_content().endswith("대해서 ")
+        expect(page.locator("figcaption a")).to_have_count(3)
         assert not errors, errors
         browser.close()
 

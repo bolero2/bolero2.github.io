@@ -16,20 +16,20 @@
 <p>해당 코드를 바꿔서 돌려봐야 한다.</p>
 <p>(target dataset은 Boston Housing Dataset을 사용하였다.출처 : <a href="https://www.kaggle.com/code/prasadperera/the-boston-housing-dataset/notebook">https://www.kaggle.com/code/prasadperera/the-boston-housing-dataset/notebook</a>)</p>
 <p>전처리는 2개를 수행하였다.</p>
-<p>• 결측치 제거</p>
-<p>• standard scaling</p>
+<p class="list-line">결측치 제거</p>
+<p class="list-line">standard scaling</p>
 <p>(위의 전처리는 필자 회사의 데이터셋 부분에서 웹 상으로 처리가 가능하다. 고로 견본 코드는 없음.)</p>
 <h3><strong>1-1. Linear Regression model 불러오기</strong></h3>
 <p>모델을 불러와야 한다.모델은 다음 코드로 객체 생성이 가능하다.</p>
-<p>• 모델 준비 코드</p>
+<p class="list-line">모델 준비 코드</p>
 <pre><code>from sklearn.linear_model import LinearRegression
 
 model = LinearRegression(fit_intercept=True)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h3><strong>1-2. 데이터셋 준비</strong></h3>
 <p>해당 모델 객체를 만들었으면, 데이터셋을 준비해야 한다.</p>
 <p>pandas 패키지를 사용하여 위의 boston housing dataset csv 파일을 읽어서, DataFrame 객체로 만들어주자. (우선, 단변량을 대상으로 한다.)</p>
-<p>• 데이터셋 준비 코드</p>
+<p class="list-line">데이터셋 준비 코드</p>
 <pre><code>import pandas as pd
 
 X_name = ["CRIM"]
@@ -41,8 +41,8 @@ print(df)
 df_x = df[X_name]
 df_y = df[Y_name]
 df_x.columns = [X_name]
-</code></pre>
-<p>• 결과</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">결과</p>
 <pre><code>(base) bolero is in now ~/dc/ml/Regression $ python linear_test.py
         CRIM    ZN  INDUS  CHAS    NOX     RM   AGE     DIS  RAD  TAX  PTRATIO       B  LSTAT  MEDV
 0    0.00632  18.0   2.31     0  0.538  6.575  65.2  4.0900    1  296     15.3  396.90   4.98  24.0
@@ -55,15 +55,15 @@ df_x.columns = [X_name]
 390  0.22438   0.0   9.69     0  0.585  6.027  79.7  2.4982    6  391     19.2  396.90  14.33  16.8
 391  0.04527   0.0  11.93     0  0.573  6.120  76.7  2.2875    1  273     21.0  396.90   9.08  20.6
 392  0.06076   0.0  11.93     0  0.573  6.976  91.0  2.1675    1  273     21.0  396.90   5.64  23.9
-393  0.10959   0.0  11.93     0  0.573  6.794  89.3  2.3889    1  273     21.0  393.45   6.48  22.0</code></pre>
+393  0.10959   0.0  11.93     0  0.573  6.794  89.3  2.3889    1  273     21.0  393.45   6.48  22.0</code></pre><span class="code-boundary">&#8203;</span>
 <h3><strong>1-3. 모델 학습</strong></h3>
 <p>모델 객체와 DataFrame 객체를 준비해둔 상태로, 모델을 학습시켜주자.</p>
 <pre><code>model.fit(df_x.values.reshape(-1,1), df_y.values)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>여기서 핵심은,우리는 우선 단변량 으로 학습시킬 것이기 때문에, df_x.values.reshape(-1, 1)을 해줘야 한다는 점이다.</p>
 <h3><strong>1-4. Statistics 정보 도출</strong></h3>
 <p>위의 stack overflow 사이트에서 가져온 코드를 사용하여 statistics를 도출할 수 있다.</p>
-<p>• statistics 도출 코드</p>
+<p class="list-line">statistics 도출 코드</p>
 <pre><code>def get_statistics(model, intercept=0, coef=[], train_df=None, target_df=None):
     print("Coefficient :", coef)
     print("Intercept :", intercept)
@@ -100,8 +100,8 @@ df_x.columns = [X_name]
     statistics["Coefficients"], statistics["Standard Errors"], statistics["t -values"], statistics["p-values"] = [params, std_error, t_values, p_values]
 
     return statistics
-</code></pre>
-<p>• 결과</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">결과</p>
 <pre><code>Coefficient : [-0.3946641311768648]
 Intercept : [23.81600905]
 Params: [23.81600905 -0.39466413]
@@ -128,28 +128,28 @@ MSE : 70.2249262115713
            Coefficients  Standard Errors  t -values  p-values
 Variables
 intercept       23.8160            0.455     52.350       0.0
-CRIM            -0.3947            0.046     -8.592       0.0</code></pre>
+CRIM            -0.3947            0.046     -8.592       0.0</code></pre><span class="code-boundary">&#8203;</span>
 <p>핵심은,</p>
-<p>• 학습된 모델에 train dataset 을 넣고 추론을 한다.</p>
-<p>• 새로운 dataset을 생성한다 : 1.0 상수 값과 train dataset 을 horizontal concatenation 시킨 것</p>
-<p>• test dataset 과 MSE(Mean Squared Error)를 구한다.</p>
-<p>• 분산(variance)을 구한다 :</p>
+<p class="list-line">학습된 모델에 train dataset 을 넣고 추론을 한다.</p>
+<p class="list-line">새로운 dataset을 생성한다 : 1.0 상수 값과 train dataset 을 horizontal concatenation 시킨 것</p>
+<p class="list-line">test dataset 과 MSE(Mean Squared Error)를 구한다.</p>
+<p class="list-line">분산(variance)을 구한다 :</p>
 <blockquote>1) 새로운 데이터셋 matrix와 새로운 데이터셋의 transpose matrix(전치 행렬)를 dot product(=np.dot)2) 위에서 구한 matrix의 역행렬(=np.linalg.inv)3) 위에서 구한 matrix의 대각선 값(numpy.Ndarray.diagonal())4) MSE 값과 위에서 구한 matrix의 스칼라 곱</blockquote>
-<p>• 각종 statistics 정보를 도출한다.</p>
+<p class="list-line">각종 statistics 정보를 도출한다.</p>
 <blockquote>Standard Error(std. error) : variance의 제곱근(=np.sqrt)t-value : 각 값들(독립변수(=columns)의 coefficient, intercept)을 각각에 대응되는 std. error로 나눈 값p-value : 각각의 t-value 값 들에 대해 {abs(t-value)} 과 {train dataset의 행의 개수 - train dataset의 열의 개수 - 1} 의 누적 분포 행렬(cumulative distribution function) 을 구한 후, 이 값을 1에서 뺀 후 2를 곱한 값</blockquote>
 <p>으로 해석이 가능하다.</p>
-<p>• 참고 1 - distribution 관련 글 : <a href="https://integratedmlai.com/normal-distribution-an-introductory-guide-to-pdf-and-cdf/">https://integratedmlai.com/normal-distribution-an-introductory-guide-to-pdf-and-cdf/</a></p>
-<p>• 참고 2 - p-value 관련 글 : <a href="https://matthew-brett.github.io/teaching/on_cdfs.html">https://matthew-brett.github.io/teaching/on_cdfs.html</a></p>
+<p class="list-line">참고 1 - distribution 관련 글 : <a href="https://integratedmlai.com/normal-distribution-an-introductory-guide-to-pdf-and-cdf/">https://integratedmlai.com/normal-distribution-an-introductory-guide-to-pdf-and-cdf/</a></p>
+<p class="list-line">참고 2 - p-value 관련 글 : <a href="https://matthew-brett.github.io/teaching/on_cdfs.html">https://matthew-brett.github.io/teaching/on_cdfs.html</a></p>
 <p>어쨋든, 위의 방식으로 statistics를 구하면</p>
 <pre><code>           Coefficients  Standard Errors  t -values  p-values
 Variables
 intercept       23.8160            0.455     52.350       0.0
-CRIM            -0.3947            0.046     -8.592       0.0</code></pre>
+CRIM            -0.3947            0.046     -8.592       0.0</code></pre><span class="code-boundary">&#8203;</span>
 <p>의 정보를 얻을 수 있다.</p>
 <hr/>
 <h2><strong>2. statsmodels의 OLS Model</strong></h2>
 <p>OLS 모델을 사용해서 위의 statistics를 구해보자.</p>
-<p>• OLS 코드</p>
+<p class="list-line">OLS 코드</p>
 <pre><code>import statsmodels.api as sm
 import pandas as pd
 
@@ -169,8 +169,8 @@ Y = df_y.values.reshape(-1, 1)
 
 results = sm.OLS(Y, sm.add_constant(X)).fit()
 print(results.summary())
-</code></pre>
-<p>• 결과</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">결과</p>
 <pre><code>(base) bolero is in now ~/dc/ml/Regression $ python ols_test.py
       CRIM  MEDV
 0  0.00632  24.0
@@ -207,34 +207,34 @@ Kurtosis:                       5.260   Cond. No.                         10.7
 ==============================================================================
 
 Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.</code></pre>
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.</code></pre><span class="code-boundary">&#8203;</span>
 <p>모델 관련 코드는 매우 단순하다.</p>
-<p>• 데이터셋 준비</p>
-<p>• sm.OLS({target value}, sm.add_constant({train value})).fit() 으로 학습</p>
-<p>• summary() 메소드로 결과표 출력</p>
+<p class="list-line">데이터셋 준비</p>
+<p class="list-line">sm.OLS({target value}, sm.add_constant({train value})).fit() 으로 학습</p>
+<p class="list-line">summary() 메소드로 결과표 출력</p>
 <p>결과는 OLS 쪽이 더 자세하게 보여주긴 한다.</p>
 <p>여러 값들을 자동으로 구해주는데, 일단 coefficient, std. error, t-value, p-value를 우선적으로 살펴보자.</p>
 <hr/>
 <h2><strong>3. 비교</strong></h2>
 <p>statistics 정보만 따로 보도록 하자.</p>
-<p>• Scikit learn의 statistics</p>
+<p class="list-line">Scikit learn의 statistics</p>
 <pre><code>           Coefficients  Standard Errors  t -values  p-values
 Variables
 intercept       23.8160            0.455     52.350       0.0
-CRIM            -0.3947            0.046     -8.592       0.0</code></pre>
-<p>• OLS의 statistics</p>
+CRIM            -0.3947            0.046     -8.592       0.0</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">OLS의 statistics</p>
 <pre><code>========================================================
                  coef    std err          t      P&gt;|t|
 --------------------------------------------------------
 const         23.8160      0.456     52.217      0.000
 x1            -0.3947      0.046     -8.570      0.000
-========================================================</code></pre>
+========================================================</code></pre><span class="code-boundary">&#8203;</span>
 <p>t-value에서 어느 정도의 차이는 있는 것 같지만, 뭐...비슷한 수준인 것 같다.</p>
 <p>단변량이라서 p-value에 대한 검증이 조금 어려운 것 같은데, 이번엔 다변량으로 넘어가보자.</p>
 <hr/>
 <h2><strong>4. 다변량</strong></h2>
 <p>Scikit learn부터 살펴보자.이전의 단변량과 비교해서, 다변량일 때는 reshape(-1, 1) 의 코드가 사라진다는 점이다.</p>
-<p>• Scikit learn Linear Regression(전체)</p>
+<p class="list-line">Scikit learn Linear Regression(전체)</p>
 <pre><code>from scipy import stats
 import numpy as np
 import pandas as pd
@@ -320,9 +320,9 @@ if __name__ == "__main__":
     total_df = total_df.set_index("Variables")
 
     print(total_df)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p># 단변량 주석과 # 다변량 주석을 달아 두었다.</p>
-<p>• Scikit learn Linear Regression Result(전체)</p>
+<p class="list-line">Scikit learn Linear Regression Result(전체)</p>
 <pre><code>(base) bolero is in now ~/dc/ml/Regression $ python linear_test.py
 Dataset - Total CSV Dataframe
         CRIM    ZN  INDUS  CHAS    NOX     RM   AGE     DIS  RAD  TAX  PTRATIO       B  LSTAT  MEDV
@@ -436,9 +436,9 @@ RAD              0.2859            0.068      4.200     0.000
 TAX             -0.0131            0.004     -3.384     0.001
 PTRATIO         -0.9146            0.138     -6.624     0.000
 B                0.0097            0.003      3.311     0.001
-LSTAT           -0.4237            0.054     -7.840     0.000</code></pre>
+LSTAT           -0.4237            0.054     -7.840     0.000</code></pre><span class="code-boundary">&#8203;</span>
 <p>이번엔 OLS Model의 코드이다.</p>
-<p>• OLS Model Code(전체)</p>
+<p class="list-line">OLS Model Code(전체)</p>
 <pre><code># from statsmodels.formula.api import ols as OLS
 import statsmodels.api as sm
 import pandas as pd
@@ -459,8 +459,8 @@ Y = df_y.values.reshape(-1, 1)
 
 results = sm.OLS(Y, sm.add_constant(X)).fit()
 print(results.summary())
-</code></pre>
-<p>• OLS Model Result(전체)</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">OLS Model Result(전체)</p>
 <pre><code>(base) bolero is in now ~/dc/ml/Regression $ python ols_test.py
       CRIM    ZN  INDUS  CHAS    NOX     RM    AGE     DIS  RAD  TAX  PTRATIO       B  LSTAT  MEDV
 0  0.00632  18.0   2.31     0  0.538  6.575   65.2  4.0900    1  296     15.3  396.90   4.98  24.0
@@ -511,7 +511,7 @@ Kurtosis:                       9.643   Cond. No.                     1.57e+04
 Notes:
 [1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
 [2] The condition number is large, 1.57e+04. This might indicate that there are
-strong multicollinearity or other numerical problems.</code></pre>
+strong multicollinearity or other numerical problems.</code></pre><span class="code-boundary">&#8203;</span>
 <p>statistics 부분만 잘라서 보자.</p>
 <p>1) Scikit learn</p>
 <pre><code>           Coefficients  Standard Errors  t -values  p-values
@@ -529,7 +529,7 @@ RAD              0.2859            0.068      4.200     0.000
 TAX             -0.0131            0.004     -3.384     0.001
 PTRATIO         -0.9146            0.138     -6.624     0.000
 B                0.0097            0.003      3.311     0.001
-LSTAT           -0.4237            0.054     -7.840     0.000</code></pre>
+LSTAT           -0.4237            0.054     -7.840     0.000</code></pre><span class="code-boundary">&#8203;</span>
 <p>2) OLS Model</p>
 <pre><code>=======================================================
                  coef    std err          t      P&gt;|t|
@@ -548,11 +548,9 @@ x10           -0.0131      0.004     -3.324      0.001
 x11           -0.9146      0.141     -6.506      0.000
 x12            0.0097      0.003      3.251      0.001
 x13           -0.4237      0.055     -7.700      0.000
-=======================================================</code></pre>
+=======================================================</code></pre><span class="code-boundary">&#8203;</span>
 <p>const 는 intercept를 의미하고,x1~x13은 학습에 사용된 변수들 (=["CRIM", "ZN", "INDUS", "CHAS", "NOX", "RM", "AGE", "DIS", "RAD", "TAX", "PTRATIO", "B", "LSTAT"]) 13개를 의미한다.</p>
 <p>p-value만 따로 놓고 보자.</p>
-<table><tr><td>variables</td><td>Scikit-Learn</td><td>OLS</td></tr><tr><td>const(=intercept)</td><td>0.000</td><td>0.000</td></tr><tr><td>CRIM</td><td>0.002</td><td>0.003</td></tr><tr><td>ZN</td><td>0.001</td><td>0.001</td></tr><tr><td>INDUS</td><td>0.639</td><td>0.645</td></tr><tr><td>CHAS</td><td>0.002</td><td>0.003</td></tr><tr><td>NOX</td><td>0.000</td><td>0.000</td></tr><tr><td>RM</td><td>0.000</td><td>0.000</td></tr><tr><td>AGE</td><td>0.361</td><td>0.370</td></tr><tr><td>DIS</td><td>0.000</td><td>0.000</td></tr><tr><td>RAD</td><td>0.000</td><td>0.000</td></tr><tr><td>TAX</td><td>0.001</td><td>0.001</td></tr><tr><td>PTRATIO</td><td>0.000</td><td>0.000</td></tr><tr><td>B</td><td>0.001</td><td>0.001</td></tr><tr><td>LSTAT</td><td>0.000</td><td>0.000</td></tr></table>
-<table><tr><td>variables</td><td>Scikit-Learn</td><td>OLS</td></tr><tr><td>const(=intercept)</td><td>0.000</td><td>0.000</td></tr><tr><td>CRIM</td><td>0.002</td><td>0.003</td></tr><tr><td>ZN</td><td>0.001</td><td>0.001</td></tr><tr><td>INDUS</td><td>0.639</td><td>0.645</td></tr><tr><td>CHAS</td><td>0.002</td><td>0.003</td></tr><tr><td>NOX</td><td>0.000</td><td>0.000</td></tr><tr><td>RM</td><td>0.000</td><td>0.000</td></tr><tr><td>AGE</td><td>0.361</td><td>0.370</td></tr><tr><td>DIS</td><td>0.000</td><td>0.000</td></tr><tr><td>RAD</td><td>0.000</td><td>0.000</td></tr><tr><td>TAX</td><td>0.001</td><td>0.001</td></tr><tr><td>PTRATIO</td><td>0.000</td><td>0.000</td></tr><tr><td>B</td><td>0.001</td><td>0.001</td></tr><tr><td>LSTAT</td><td>0.000</td><td>0.000</td></tr></table>
 <table><tr><td>variables</td><td>Scikit-Learn</td><td>OLS</td></tr><tr><td>const(=intercept)</td><td>0.000</td><td>0.000</td></tr><tr><td>CRIM</td><td>0.002</td><td>0.003</td></tr><tr><td>ZN</td><td>0.001</td><td>0.001</td></tr><tr><td>INDUS</td><td>0.639</td><td>0.645</td></tr><tr><td>CHAS</td><td>0.002</td><td>0.003</td></tr><tr><td>NOX</td><td>0.000</td><td>0.000</td></tr><tr><td>RM</td><td>0.000</td><td>0.000</td></tr><tr><td>AGE</td><td>0.361</td><td>0.370</td></tr><tr><td>DIS</td><td>0.000</td><td>0.000</td></tr><tr><td>RAD</td><td>0.000</td><td>0.000</td></tr><tr><td>TAX</td><td>0.001</td><td>0.001</td></tr><tr><td>PTRATIO</td><td>0.000</td><td>0.000</td></tr><tr><td>B</td><td>0.001</td><td>0.001</td></tr><tr><td>LSTAT</td><td>0.000</td><td>0.000</td></tr></table>
 <p>어느정도 비슷한 느낌은 있는데, 아주 미세하게 조금씩 값이 다른 느낌이다...</p>
 <p>이 부분은 추후 검색 등으로 해결할 필요가 있어 보인다.</p>

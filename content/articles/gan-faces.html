@@ -1,4 +1,4 @@
-{"title": "GAN 첫걸음 : [8장] 얼굴 이미지", "date": "2023-01-10", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 4, "path": "/posts/gan-faces/", "topic": "생성 모델"}
+{"title": "GAN 첫걸음 : [8장] 얼굴 이미지", "date": "2023-01-10", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 5, "path": "/posts/gan-faces/", "topic": "생성 모델"}
 <h2><strong>1. CelebA Face Dataset </strong></h2>
 <p>이번 장에서 실험해 볼 데이터는 이전 7장에서 사용한 1채널 손글씨 이미지와 달리, RGB 3채널 값을 갖는 유명인 얼굴 데이터셋(CelebFaces Attributes, CelebA) 입니다.</p>
 <blockquote><a href="https://www.kaggle.com/datasets/jessicali9530/celeba-dataset">https://www.kaggle.com/datasets/jessicali9530/celeba-dataset</a></blockquote>
@@ -20,7 +20,7 @@ with h5py.File('celeba_aligned_small.h5py', 'r') as file_object:
     plt.imshow(image, interpolation='none')
 
 print(image.shape)    # (H=218, W=178, C=3)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>이런 식으로 python의 h5py 패키지를 활용하여, image를 열 수 있습니다.</p>
 <p>우리가 이전 7장에서 DataLoader에 대해 살펴보았는데, 그 때의 DataLoader는 이미지를 불러오는 방식이었습니다.</p>
 <pre><code>import torch
@@ -68,7 +68,7 @@ class CustomDataset(Dataset):
         img = tensor_transform(img, self.img_size, self.mean, self.std)
 
         return img
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>이번 CelebA 데이터셋은 접근하는 방식이 다른 만큼, 새로운 DataLoader가 필요합니다.</p>
 <pre><code>import torch
 from torch.utils.data import Dataset
@@ -118,11 +118,11 @@ class CustomDataset(Dataset):
 				img = tensor_transform(img, self.img_size, self.mean, self.std)
 
         return img
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>위 코드를 쓴다면, CustomDataset에 전체 데이터셋이 아닌 .h5py 파일만 넣어줌으로써 DataLoader를 생성할 수 있게 됩니다.</p>
 <pre><code>dataset = CustomDataset(datapack='celeba_aligned_small.h5py', img_size=config['DATASET']['img_size'])
 dataloader = DataLoader(dataset=dataset, batch_size=config['TRAIN']['batch_size'], drop_last=True)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h2><strong>2. 판별기</strong></h2>
 <p>이전 장에서 MNIST 손글씨 데이터셋은 가로와 세로의 크기가 28로써, Discriminator에 28 * 28 = 784 크기의 1차원 벡터로 넣어주었습니다.</p>
 <p>CelebA 데이터셋은 가로(Width)가 178, 세로(Height)가 218, 그리고 채널이 3인 이미지를 가지고 있기 때문에, Discriminator에 218 * 178 * 3 = 116,412 크기의 벡터를 넣어줘야 합니다.</p>
@@ -154,7 +154,7 @@ class Discriminator(nn.Module):
         x = self.sigmoid(x)
 
         return x
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>이전의 Discriminator는 self.layer1 에 nn.Linear(784, 512) 를 설정하여 784 크기를 넣어주었지만</p>
 <pre><code>import torch
 from torch import nn
@@ -178,7 +178,7 @@ class Discriminator(nn.Module):
         x = self.sigmoid(x)
 
         return x
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>self.linear1 = nn.Linear(3 * 218 * 178 100) 을 해줌으로써 기존과는 다른 크기의 1차원 벡터를 넣어주어야 합니다.</p>
 <p>이제 우리가 지금까지 해왔던 것처럼, 판별기가 제대로 만들어졌는지 판별기만 테스트를 해보겠습니다.</p>
 <pre><code>import yaml
@@ -268,7 +268,7 @@ if __name__ == "__main__":
                 epoch + 1, time.time() - epoch_start, train_d_loss))
 
         get_losses_graph(x=[x for x in range(len(d_loss_list))], y=[d_loss_list], labels=['Discriminator Loss'])
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>판별기의 Loss Graph를 살펴봅시다.</p>
 <figure><img src="/media/4e6dc4ba0f0b55dcfceaf2.png"/><figcaption></figcaption></figure>
 <p>0에 잘 수렴한다(= 학습이 잘 되었다)는 것을 확인할 수 있습니다.</p>
@@ -298,10 +298,10 @@ if __name__ == "__main__":
         x = self.sigmoid(x)
 
         return x
-</code></pre>
-<p>• 입력의 크기는 100 (latent space) 크기의 1차원 벡터를 사용합니다.</p>
-<p>• 중간 레이어는 300 크기의 1차원 벡터를 사용합니다.</p>
-<p>• 이는 마지막에 Discriminator의 입력 = 원래 이미지의 해상도 인 (3, 218, 178)의 곱인 3 * 218 * 178 크기의 1차원 벡터로 변환됩니다.</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">입력의 크기는 100 (latent space) 크기의 1차원 벡터를 사용합니다.</p>
+<p class="list-line">중간 레이어는 300 크기의 1차원 벡터를 사용합니다.</p>
+<p class="list-line">이는 마지막에 Discriminator의 입력 = 원래 이미지의 해상도 인 (3, 218, 178)의 곱인 3 * 218 * 178 크기의 1차원 벡터로 변환됩니다.</p>
 <p>학습이 안된 생성기가 랜덤 이미지를 뽑는지 확인해봅시다.</p>
 <pre><code>import torch
 import numpy as np
@@ -320,8 +320,8 @@ output = G.forward(generate_random_seed(1, 100))[0, :, :, :]
 img = output.detach().cpu().numpy()
 
 plt.imshow(img, interpolation='none', cmap='Blues')
-</code></pre>
-<p>• 결과</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">결과</p>
 <figure><img src="/media/1cd1ccb08d6035d5966fb5.png"/><figcaption></figcaption></figure>
 <p>Generator가 정상적으로 초기에는 랜덤 값이 있는 이미지를 생성하는 것을 확인했습니다.</p>
 <p>적대적 학습이 정상적으로 진행된다면, 위 이미지는 점점 사람 얼굴 형상에 가까운 이미지로 변할 것입니다.</p>
@@ -445,10 +445,10 @@ if __name__ == "__main__":
     g.load_state_dict(torch.load('generator.pt'))
     g.eval()
     """
-</code></pre>
-<p>• Discriminator Loss</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">Discriminator Loss</p>
 <figure><img src="/media/3bc931d85620b696c6eadf.png"/><figcaption></figcaption></figure>
-<p>• Generator Loss</p>
+<p class="list-line">Generator Loss</p>
 <figure><img src="/media/9b20f1ae864ebe9ae43a0b.png"/><figcaption></figcaption></figure>
 <p>두 모델 모두 어느 특정 값으로 수렴하는 것을 확인했습니다.</p>
 <p>이 수렴 지점인 0.69는 Binary Cross Entropy 손실 함수에서 이상적인 손실 값 $ln(2) = 0.69$ 의 값입니다. (이는 추후 설명하겠습니다.)</p>
@@ -462,6 +462,6 @@ for i in range(2):
         axarr[i, j].imshow(img, interpolation='none', cmap='Blues')
 
 plt.show()
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <figure><img src="/media/9b1e3575b428dfcb5e5b41.png"/><figcaption></figcaption></figure>
 <p>놀랍게도, 사람과 어느정도는 유사한 얼굴이 나오는 것을 알 수 있습니다.</p>

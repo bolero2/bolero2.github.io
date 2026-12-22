@@ -10,10 +10,10 @@
 <p>(gedit 역시 매~우 훌륭한 편집기입니다. 그냥 노트패드인데 리눅스 자체 프로그램인데다가, 확장자 별 코드블록에 색상도 입혀주니까요.)</p>
 <p>그 때 제가 사용했던 것들이 Windows host machine에 VM을 설치해서 linux를 사용하는 방식이었습니다.</p>
 <p>VM 프로그램은 대표적으로 2개가 있었죠.</p>
-<p>• VMWare</p>
-<p>• Virtual Box</p>
-<figure><img src="/media/2938b32686e2f9f4f70a48.png"/><figcaption>VMWare PlayerALT</figcaption></figure>
-<figure><img src="/media/9b20ab33cd7cd4ff9bf227.png"/><figcaption>Virtual BoxALT</figcaption></figure>
+<p class="list-line">VMWare</p>
+<p class="list-line">Virtual Box</p>
+<figure><img src="/media/2938b32686e2f9f4f70a48.png"/><figcaption>VMWare Player</figcaption></figure>
+<figure><img src="/media/9b20ab33cd7cd4ff9bf227.png"/><figcaption>Virtual Box</figcaption></figure>
 <p>(이젠 저에게는 추억이 되어버렸습니다...)</p>
 <p>하지만 현재, 개발자로써 저는 VMWare와 같은 프로그램을 사용하지 않습니다.</p>
 <p>Microsoft에서 제공하는 Azure 라던가, Amazon에서 제공하는 EC2 와 같은 서버를 구독해서 사용하는 방식으로 뭔가 개발을 하고있죠.</p>
@@ -23,16 +23,16 @@
 <p>물론 저는 요즘 VSCode 역시 사용합니다. </p>
 <p>하지만 VSCode에도 Vim plugin이 있을 정도로, Vim의 인기는 식지 않았습니다.</p>
 <p>Vim 말고 다른 편집기는 뭐가 있을까요? 2개 정도가 떠오르네요</p>
-<p>• Sublime Text</p>
-<p>• Atom</p>
+<p class="list-line">Sublime Text</p>
+<p class="list-line">Atom</p>
 <p>이렇게 2개가 떠오르는데, Atom같은 경우는 굉장히 무거웠습니다.</p>
 <p>그리고 Sublime Text는 뭐 돈도 내야했던 것 같고, 이거 쓸 바엔 차라리 gedit 쓰겠다! 해서 안썼던 것 같네요.</p>
 <hr/>
 <p>제가 Vim Editor를 사랑하는 이유가 있습니다.</p>
-<p>• 코드 라인넘버를 볼 수 있다 : 대부분 interpreter, compiler 빌드 시에 오류가 발생하면 오류가 발생한 코드 라인을 알려줍니다. 이 위치를 알면, Vim을 켜고 바로 접근할 수 있죠.<br/>(VSCode 에도 코드 라인넘버를 볼 수 있지만, vim 처럼 :114 와 같은 슈퍼 기능은 없습니다 🙂)</p>
-<p>• 마우스가 필요없다 : 아마 가장 큰 장점이 아닐까 생각됩니다. 마우스따위 필요없습니다. 키보드에서 손을 뗄 필요가 없는거죠.</p>
-<p>• 멋있다 : 멋있습니다. 소위 “간지”가 나는거죠.</p>
-<p>• 생산성이 좋다 : 생산성이 좋다는 것은, 작업의 속도가 빨라지고 정확한 작업을 할 수 있다는 것입니다. Vim에서는 마우스가 필요 없는데다가, 코드 라인 복사 역시 편해서 원활한 작업이 가능합니다.</p>
+<p class="list-line">코드 라인넘버를 볼 수 있다 : 대부분 interpreter, compiler 빌드 시에 오류가 발생하면 오류가 발생한 코드 라인을 알려줍니다. 이 위치를 알면, Vim을 켜고 바로 접근할 수 있죠.<br/>(VSCode 에도 코드 라인넘버를 볼 수 있지만, vim 처럼 :114 와 같은 슈퍼 기능은 없습니다 🙂)</p>
+<p class="list-line">마우스가 필요없다 : 아마 가장 큰 장점이 아닐까 생각됩니다. 마우스따위 필요없습니다. 키보드에서 손을 뗄 필요가 없는거죠.</p>
+<p class="list-line">멋있다 : 멋있습니다. 소위 “간지”가 나는거죠.</p>
+<p class="list-line">생산성이 좋다 : 생산성이 좋다는 것은, 작업의 속도가 빨라지고 정확한 작업을 할 수 있다는 것입니다. Vim에서는 마우스가 필요 없는데다가, 코드 라인 복사 역시 편해서 원활한 작업이 가능합니다.</p>
 <hr/>
 <h3><strong>2. Vim의 모드와 커서 이동 방법</strong></h3>
 <p>자, 뭔가 하나 작성해봅시다.</p>
@@ -46,25 +46,25 @@
 <p>Vim에는 총 4개의 모드를 지원합니다.</p>
 <blockquote>Normal : 일반 모드입니다. 라인 복사, 라인 삭제, 커서 이동 등이 가능합니다.<br/>Insert : 입력 모드입니다. 뭔가를 입력할 수 있습니다.<br/>Command : 명령어를 내릴 수 있습니다. 여러 행의 indent를 수정하거나, 파일 저장 및 종료가 가능합니다.<br/>Visual : 블록 지정이 가능합니다.</blockquote>
 <p>각 모드별 구분은 하단에 보이게 됩니다.</p>
-<figure><img src="/media/3695e2bfd84574dacb855d.png"/><figcaption>Normal modeALT</figcaption></figure>
-<figure><img src="/media/2382197a210e2b67a57b4b.png"/><figcaption>Command modeALT</figcaption></figure>
-<figure><img src="/media/55dc548454abc83f5e8194.png"/><figcaption>Insert modeALT</figcaption></figure>
-<figure><img src="/media/d11875d5c3f5b7158c0caa.png"/><figcaption>Visual modeALT</figcaption></figure>
-<p>• Normal 모드는 하단에 아무것도 없습니다. ESC를 눌러서 모드를 활성화 할 수 있습니다.</p>
-<p>• Insert 모드는 하단에 - INSERT -- 라고 보입니다. 여러 방식으로 활성화가 가능합니다.</p>
-<p>• i : 현재 커서 위치부터 입력을 시작합니다.</p>
-<p>• I : 현재 라인의 맨 앞에서부터 입력을 시작합니다.</p>
-<p>• o : 다음 라인에 한 행을 삽입하고, 거기서부터 입력을 시작합니다.</p>
-<p>• O : 이전 라인에 한 행을 삽입하고, 거기서부터 입력을 시작합니다.</p>
-<p>• a : 한 칸 뒤에서부터 입력을 시작합니다.</p>
-<p>• s : 현재 커서의 글자를 지우고 입력을 시작합니다.</p>
-<p>• cc : 현재 라인을 지우고 맨 앞에서부터 입력을 시작합니다.</p>
-<p>• C : 현재 커서를 포함해서, 뒤까지 전부 지우고 입력을 시작합니다.</p>
-<p>• Command 모드는 하단에 : 가 보입니다. 그리고 커서가 하단의 : 뒤로 이동됩니다. 여기에 명령어를 입력함으로써 조작이 가능합니다.(예시 : self 단어를 myself로 바꾸는 동작 - :%s/self/myself/g)</p>
-<p>• Visual 모드는 하단에 - VISUAL {option} -- 라고 보입니다.</p>
-<p>• v : 해당 커서부터 글자 단위로 블록 지정이 가능합니다. Windows 에서 Shift + 방향키 느낌입니다. (- VISUAL --)</p>
-<p>• V : 해당 라인부터 라인 단위로 블록 지정이 가능합니다. (- VISUAL LINE --)</p>
-<p>• Control + v : 열 단위, 글자 단위의 블록 지정이 가능합니다. (- VISUAL BLOCK --)</p>
+<figure><img src="/media/3695e2bfd84574dacb855d.png"/><figcaption>Normal mode</figcaption></figure>
+<figure><img src="/media/2382197a210e2b67a57b4b.png"/><figcaption>Command mode</figcaption></figure>
+<figure><img src="/media/55dc548454abc83f5e8194.png"/><figcaption>Insert mode</figcaption></figure>
+<figure><img src="/media/d11875d5c3f5b7158c0caa.png"/><figcaption>Visual mode</figcaption></figure>
+<p class="list-line">Normal 모드는 하단에 아무것도 없습니다. ESC를 눌러서 모드를 활성화 할 수 있습니다.</p>
+<p class="list-line">Insert 모드는 하단에 - INSERT -- 라고 보입니다. 여러 방식으로 활성화가 가능합니다.</p>
+<p class="list-line">i : 현재 커서 위치부터 입력을 시작합니다.</p>
+<p class="list-line">I : 현재 라인의 맨 앞에서부터 입력을 시작합니다.</p>
+<p class="list-line">o : 다음 라인에 한 행을 삽입하고, 거기서부터 입력을 시작합니다.</p>
+<p class="list-line">O : 이전 라인에 한 행을 삽입하고, 거기서부터 입력을 시작합니다.</p>
+<p class="list-line">a : 한 칸 뒤에서부터 입력을 시작합니다.</p>
+<p class="list-line">s : 현재 커서의 글자를 지우고 입력을 시작합니다.</p>
+<p class="list-line">cc : 현재 라인을 지우고 맨 앞에서부터 입력을 시작합니다.</p>
+<p class="list-line">C : 현재 커서를 포함해서, 뒤까지 전부 지우고 입력을 시작합니다.</p>
+<p class="list-line">Command 모드는 하단에 : 가 보입니다. 그리고 커서가 하단의 : 뒤로 이동됩니다. 여기에 명령어를 입력함으로써 조작이 가능합니다.(예시 : self 단어를 myself로 바꾸는 동작 - :%s/self/myself/g)</p>
+<p class="list-line">Visual 모드는 하단에 - VISUAL {option} -- 라고 보입니다.</p>
+<p class="list-line">v : 해당 커서부터 글자 단위로 블록 지정이 가능합니다. Windows 에서 Shift + 방향키 느낌입니다. (- VISUAL --)</p>
+<p class="list-line">V : 해당 라인부터 라인 단위로 블록 지정이 가능합니다. (- VISUAL LINE --)</p>
+<p class="list-line">Control + v : 열 단위, 글자 단위의 블록 지정이 가능합니다. (- VISUAL BLOCK --)</p>
 <p>Vim Editor는 이처럼 총 4개의 모드를 가지고 있습니다.각 모드간의 호환성은 없고, Insert &gt; Visual 처럼 Normal 모드를 제외한 모드 간의 변경은 항상 Normal 모드를 거쳐야 합니다.</p>
 <h4><strong>2-2. Vim에서의 커서 이동</strong></h4>
 <p>2-1 에서 봤듯이, 뭔가를 입력하고 블록 지정을 위해서는 커서의 위치가 기준이 됩니다.</p>
@@ -74,102 +74,102 @@
 <p>그러면 오른손 중지는 J키 옆의 K키에 올라가게되는데, 여기서 J키는 하단 이동, K키는 상단 이동 단축키입니다.</p>
 <blockquote>💡 반드시 Normal 모드에서 움직여야 합니다!</blockquote>
 <p>그리고 J키와 K키 양 옆의 H키와 L키는 정말 자연스럽게도 각각 좌/우 이동키입니다.</p>
-<p>• 기본 커서 이동 단축키</p>
-<p>• J : 커서 한칸 아래로 이동</p>
-<p>• K : 커서 한칸 위로 이동</p>
-<p>• H : 커서 한칸 왼쪽 이동</p>
-<p>• L : 커서 한칸 오른쪽 이동</p>
+<p class="list-line">기본 커서 이동 단축키</p>
+<p class="list-line">J : 커서 한칸 아래로 이동</p>
+<p class="list-line">K : 커서 한칸 위로 이동</p>
+<p class="list-line">H : 커서 한칸 왼쪽 이동</p>
+<p class="list-line">L : 커서 한칸 오른쪽 이동</p>
 <p>이 기본 커서 이동 단축키는, {number} j/k/h/l 을 입력하면 "해당 숫자만큼" 이동하기가 가능합니다.</p>
 <p>그냥 L를 누르는 경우는 1L 과 동일하게 동작하는 것입니다.<br/>(ex. 10K 는 10줄 위로 이동하는 것과 동일하고, 25L 은 25칸 오른쪽으로 이동하는 것과 동일합니다.)</p>
 <p>그리고 또 유용한 커서 이동 단축키가 있습니다.</p>
-<p>• 기타 커서 이동 단축키</p>
-<p>• w : 단어 기준 앞으로 이동</p>
-<p>• W : 다음 공백 위치까지 앞으로 이동</p>
-<p>• b : 단어 기준 뒤로 이동</p>
-<p>• B : 이전 공백 위치까지 뒤로 이동</p>
-<p>• ^ (shift+6) : 해당 행의 맨 앞으로 이동</p>
-<p>• $ (shift+4) : 해당 행의 맨 뒤로 이동</p>
-<p>• gg : 문서의 맨 처음 행의 0열로 이동 (0행 0열)</p>
-<p>• G : 문서의 맨 마지막 행의 0열로 이동</p>
-<p>• : {line_num} : 해당 라인으로 이동 (라인 출력 : :se nu)</p>
+<p class="list-line">기타 커서 이동 단축키</p>
+<p class="list-line">w : 단어 기준 앞으로 이동</p>
+<p class="list-line">W : 다음 공백 위치까지 앞으로 이동</p>
+<p class="list-line">b : 단어 기준 뒤로 이동</p>
+<p class="list-line">B : 이전 공백 위치까지 뒤로 이동</p>
+<p class="list-line">^ (shift+6) : 해당 행의 맨 앞으로 이동</p>
+<p class="list-line">$ (shift+4) : 해당 행의 맨 뒤로 이동</p>
+<p class="list-line">gg : 문서의 맨 처음 행의 0열로 이동 (0행 0열)</p>
+<p class="list-line">G : 문서의 맨 마지막 행의 0열로 이동</p>
+<p class="list-line">: {line_num} : 해당 라인으로 이동 (라인 출력 : :se nu)</p>
 <p>특히, w 와 $ 같은 커서 이동 단축키는 삭제/복사 명령어와 같은 d, y와 조합이 가능합니다.</p>
 <p>화면 및 페이지 단위의 이동도 가능합니다.</p>
-<p>• 화면 및 페이지 단위 커서 이동 단축키</p>
-<p>• Ctrl + f : 아래로 한 화면 단위 스크롤(Page Down)</p>
-<p>• Ctrl + b : 위로 한 화면 단위 스크롤(Page Up)</p>
-<p>• Ctrl + d : 화면에 보여지는 라인 수의 1/2 만큼 뒤로 이동(예를 들어, 현재 화면에 100줄이 보이고 현재 커서가 20행에 있다면,커서는 20 + (100 * 0.5) = 70행에 위치하게 됩니다.)</p>
-<p>• Ctrl + u : 화면에 보여지는 라인 수의 1/2 만큼 앞으로 이동</p>
+<p class="list-line">화면 및 페이지 단위 커서 이동 단축키</p>
+<p class="list-line">Ctrl + f : 아래로 한 화면 단위 스크롤(Page Down)</p>
+<p class="list-line">Ctrl + b : 위로 한 화면 단위 스크롤(Page Up)</p>
+<p class="list-line">Ctrl + d : 화면에 보여지는 라인 수의 1/2 만큼 뒤로 이동(예를 들어, 현재 화면에 100줄이 보이고 현재 커서가 20행에 있다면,커서는 20 + (100 * 0.5) = 70행에 위치하게 됩니다.)</p>
+<p class="list-line">Ctrl + u : 화면에 보여지는 라인 수의 1/2 만큼 앞으로 이동</p>
 <hr/>
 <h3><strong>3. Vim에서의 복사/붙여넣기, 삭제 그리고 실행취소</strong></h3>
 <p>자세한 단축키 이전에, 딱 4개만 기억하면 됩니다.</p>
-<p>• d : 삭제를 담당합니다. (실제로는 Vim에는 삭제가 없습니다. 모든 것은 잘라내기입니다.)</p>
-<p>• y : 복사를 담당합니다. (복사는 잘라내기와 다르게, 해당 행을 없애지 않습니다.)</p>
-<p>• p : 붙여넣기를 담당합니다.</p>
-<p>• u : 실행 취소(undo)를 담당합니다.</p>
+<p class="list-line">d : 삭제를 담당합니다. (실제로는 Vim에는 삭제가 없습니다. 모든 것은 잘라내기입니다.)</p>
+<p class="list-line">y : 복사를 담당합니다. (복사는 잘라내기와 다르게, 해당 행을 없애지 않습니다.)</p>
+<p class="list-line">p : 붙여넣기를 담당합니다.</p>
+<p class="list-line">u : 실행 취소(undo)를 담당합니다.</p>
 <p>이 d, y 단축키는 2-2 에서 봤던 기타 커서 이동 단축키와 조합이 가능합니다.</p>
 <p>예를 들어, 단어 하나를 삭제하고 싶으면 dw를 입력하면 됩니다.다음 공백까지 삭제하고 싶으면 dW를 입력하면 되겠죠?(소문자 d, y는 단독으로 사용할 수 없습니다. 항상 뒤에 뭔가 있어야합니다.)</p>
 <blockquote>💡아래의 명령어들은 Command 모드에서도 사용이 가능합니다.:y10의 경우는 y10y와 동일합니다.</blockquote>
 <p>단독으로 사용하는 경우도 있습니다. dd 혹은 D 의 경우가 단독으로 사용하는 경우죠.</p>
 <p>그러면 기본적인 경우부터, 응용 버전까지 살펴봅시다.</p>
-<p>• 삭제(=잘라내기) 명령어</p>
-<p>• dd : 해당 행을 잘라내기. 행이 1개 사라짐.</p>
-<p>• D : 해당 행은 남기고, 내용은 전부 잘라내기.</p>
-<p>• d{number}d : 해당 행을 포함하여 {number} 개 행을 잘라내기 함.</p>
-<p>• dw : 단어 하나를 잘라내기.</p>
-<p>• dW : 다음 공백까지를 잘라내기.</p>
-<p>• db : 이전 단어 하나를 잘라내기.</p>
-<p>• dB : 이전 공백까지를 잘라내기.</p>
-<p>• dG : 문서의 끝까지 잘라내기.</p>
-<p>• dgg : 문서의 시작까지 잘라내고, 커서를 문서의 시작(0행 0열) 위치로 이동시킴.</p>
-<p>• d^ : 현재 커서 위치부터 해당 행의 맨 앞까지 잘라내기</p>
-<p>• d$ : 현재 커서 위치부터 해당 행의 맨 뒤까지 잘라내기</p>
-<p>• 복사 명령어</p>
-<p>• yy = Y : 해당 행을 복사.</p>
-<p>• y{number}y : 해당 행을 포함하여 {number} 개 행을 복사함.</p>
-<p>• yw : 단어 하나를 복사.</p>
-<p>• yW : 다음 공백까지를 복사.</p>
-<p>• yb : 이전 단어 하나를 복사.</p>
-<p>• yB : 이전 공백까지를 복사.</p>
-<p>• yG : 문서의 끝까지 복사.</p>
-<p>• ygg : 문서의 시작까지 복사하고, 커서를 문서의 시작(0행 0열) 위치로 이동시킴.</p>
-<p>• y^ : 현재 커서 위치부터 해당 행의 맨 앞까지 복사함</p>
-<p>• y$ : 현재 커서 위치부터 해당 행의 맨 뒤까지 복사함</p>
-<p>• 붙여넣기</p>
-<p>• p = :pu : 현재 커서 위치의 다음 줄에 붙여넣기함.</p>
-<p>• P : 현재 행을 다음 행으로 밀고, 붙여넣기함. (=현재 행의 이전 줄에 붙여넣기)</p>
-<p>• 실행 취소</p>
-<p>• u : 방금 수행한 것을 되돌림. (=Undo)</p>
-<p>• Ctrl+R : 방금 실행 취소한 것을 실행 취소함.</p>
+<p class="list-line">삭제(=잘라내기) 명령어</p>
+<p class="list-line">dd : 해당 행을 잘라내기. 행이 1개 사라짐.</p>
+<p class="list-line">D : 해당 행은 남기고, 내용은 전부 잘라내기.</p>
+<p class="list-line">d{number}d : 해당 행을 포함하여 {number} 개 행을 잘라내기 함.</p>
+<p class="list-line">dw : 단어 하나를 잘라내기.</p>
+<p class="list-line">dW : 다음 공백까지를 잘라내기.</p>
+<p class="list-line">db : 이전 단어 하나를 잘라내기.</p>
+<p class="list-line">dB : 이전 공백까지를 잘라내기.</p>
+<p class="list-line">dG : 문서의 끝까지 잘라내기.</p>
+<p class="list-line">dgg : 문서의 시작까지 잘라내고, 커서를 문서의 시작(0행 0열) 위치로 이동시킴.</p>
+<p class="list-line">d^ : 현재 커서 위치부터 해당 행의 맨 앞까지 잘라내기</p>
+<p class="list-line">d$ : 현재 커서 위치부터 해당 행의 맨 뒤까지 잘라내기</p>
+<p class="list-line">복사 명령어</p>
+<p class="list-line">yy = Y : 해당 행을 복사.</p>
+<p class="list-line">y{number}y : 해당 행을 포함하여 {number} 개 행을 복사함.</p>
+<p class="list-line">yw : 단어 하나를 복사.</p>
+<p class="list-line">yW : 다음 공백까지를 복사.</p>
+<p class="list-line">yb : 이전 단어 하나를 복사.</p>
+<p class="list-line">yB : 이전 공백까지를 복사.</p>
+<p class="list-line">yG : 문서의 끝까지 복사.</p>
+<p class="list-line">ygg : 문서의 시작까지 복사하고, 커서를 문서의 시작(0행 0열) 위치로 이동시킴.</p>
+<p class="list-line">y^ : 현재 커서 위치부터 해당 행의 맨 앞까지 복사함</p>
+<p class="list-line">y$ : 현재 커서 위치부터 해당 행의 맨 뒤까지 복사함</p>
+<p class="list-line">붙여넣기</p>
+<p class="list-line">p = :pu : 현재 커서 위치의 다음 줄에 붙여넣기함.</p>
+<p class="list-line">P : 현재 행을 다음 행으로 밀고, 붙여넣기함. (=현재 행의 이전 줄에 붙여넣기)</p>
+<p class="list-line">실행 취소</p>
+<p class="list-line">u : 방금 수행한 것을 되돌림. (=Undo)</p>
+<p class="list-line">Ctrl+R : 방금 실행 취소한 것을 실행 취소함.</p>
 <p>너무 많은가요? 사실 이 단축키들은 d, y 만 알고 2-2에서 봤던 것들을 조합하면 외울 필요가 없는 단축키입니다😊</p>
 <hr/>
 <h3><strong>4. 기타 단축키 및 명령어</strong></h3>
 <p>2장과 3장에서 봤던 것들로 충분히 할 수 있지만, 알아두면 좋은 단축키가 있습니다.</p>
 <p>몇 개만 소개하도록 하겠습니다.</p>
-<p>• &gt; or &lt; : indent(~/.vimrc에 정의) 만큼 해당 행 이동, 코딩할 때 필수겠죠?</p>
-<p>• :10,20&gt; : 10번 행부터 20번 행까지 &gt; indent 적용.</p>
-<p>• :10,+20&gt; : 10번 행부터 20개의 행(총 10번 행~30번 행)까지 &gt; indent 적용.</p>
-<p>• 이러한 방식은 다른 명령어도 가능합니다. (ex. :10,20d, :10,+30d)</p>
-<p>• r : 한 글자 수정</p>
-<p>• R : 현재 커서 위치부터 수정 (한글오피스의 삽입-수정 할 때 수정이라고 생각시면 됩니다.)</p>
-<p>• . : 방금 했던 동작을 반복함.(예를 들어, d2d를 해서 2줄을 잘라낸 후에 .를 치게 되면 다시 2줄을 잘라내게 됩니다.d2d &gt; . &gt; . &gt; . 를 하게 되면 총 8줄을 잘라내는 것이죠.하지만 버퍼에 덮어쓰게 되므로, 붙여넣기 동작에는 가장 마지막의 2줄만을 붙여넣게 됩니다.)</p>
-<p>• :se nu : 코드 라인 번호를 보여줌.</p>
-<p>• :{number} : 해당 코드 라인으로 커서를 이동함.</p>
-<figure><img src="/media/30eaa4c928f764a755b635.png"/><figcaption>:se nuALT</figcaption></figure>
-<figure><img src="/media/2550d0fb685c8ba35835e6.png"/><figcaption>:{number}ALT</figcaption></figure>
-<p>• :%s/{src word}/{dest word}/g : 문서 전체에 걸쳐 존재하는 {src word} 를 {dest word} 로 변경함.</p>
-<p>• / 는 기본적인 구분자입니다. 만약 바꿀 문자에 / 가 존재한다면 @ 나 ? 등을 구분자로 사용해도 됩니다.(단, 구분자는 1개로 통일되어야 합니다. 혼용하시면 안됩니다.)</p>
-<p>• %s 에서 % 는 문서 전체를 의미합니다. 만약 10번 행부터 20번 행 내에서만 변경하고 싶으면 :10,20s/{src}/{dest}/g 가 됩니다.</p>
-<p>• g 는 옵션입니다.</p>
-<p>• g : 물어보지 않고 전부 변경함</p>
-<p>• c : 매칭되는 문자열을 하나하나 물어봄</p>
-<p>• i : 대소문자 구분없이 변경</p>
-<p>• 해당 옵션들은 조합이 가능합니다. (ex. gi)</p>
-<p>• c 보다 g 의 우선순위가 더 낮습니다.</p>
-<p>• /{word} : {word} 를 검색함. (VSCode의 Ctrl+f 와 동일)</p>
-<p>• 검색이 되면 해당 단어는 블록처리가 되어서 보입니다.</p>
-<p>• n : 다음의 매칭되는 단어로 이동</p>
-<p>• N : 이전의 매칭되는 단어로 이동</p>
-<p>• 아래쪽에 매칭되는 단어가 없으면, 문서의 맨 위부터 다시 검색합니다.</p>
+<p class="list-line">&gt; or &lt; : indent(~/.vimrc에 정의) 만큼 해당 행 이동, 코딩할 때 필수겠죠?</p>
+<p class="list-line">:10,20&gt; : 10번 행부터 20번 행까지 &gt; indent 적용.</p>
+<p class="list-line">:10,+20&gt; : 10번 행부터 20개의 행(총 10번 행~30번 행)까지 &gt; indent 적용.</p>
+<p class="list-line">이러한 방식은 다른 명령어도 가능합니다. (ex. :10,20d, :10,+30d)</p>
+<p class="list-line">r : 한 글자 수정</p>
+<p class="list-line">R : 현재 커서 위치부터 수정 (한글오피스의 삽입-수정 할 때 수정이라고 생각시면 됩니다.)</p>
+<p class="list-line">. : 방금 했던 동작을 반복함.(예를 들어, d2d를 해서 2줄을 잘라낸 후에 .를 치게 되면 다시 2줄을 잘라내게 됩니다.d2d &gt; . &gt; . &gt; . 를 하게 되면 총 8줄을 잘라내는 것이죠.하지만 버퍼에 덮어쓰게 되므로, 붙여넣기 동작에는 가장 마지막의 2줄만을 붙여넣게 됩니다.)</p>
+<p class="list-line">:se nu : 코드 라인 번호를 보여줌.</p>
+<p class="list-line">:{number} : 해당 코드 라인으로 커서를 이동함.</p>
+<figure><img src="/media/30eaa4c928f764a755b635.png"/><figcaption>:se nu</figcaption></figure>
+<figure><img src="/media/2550d0fb685c8ba35835e6.png"/><figcaption>:{number}</figcaption></figure>
+<p class="list-line">:%s/{src word}/{dest word}/g : 문서 전체에 걸쳐 존재하는 {src word} 를 {dest word} 로 변경함.</p>
+<p class="list-line">/ 는 기본적인 구분자입니다. 만약 바꿀 문자에 / 가 존재한다면 @ 나 ? 등을 구분자로 사용해도 됩니다.(단, 구분자는 1개로 통일되어야 합니다. 혼용하시면 안됩니다.)</p>
+<p class="list-line">%s 에서 % 는 문서 전체를 의미합니다. 만약 10번 행부터 20번 행 내에서만 변경하고 싶으면 :10,20s/{src}/{dest}/g 가 됩니다.</p>
+<p class="list-line">g 는 옵션입니다.</p>
+<p class="list-line">g : 물어보지 않고 전부 변경함</p>
+<p class="list-line">c : 매칭되는 문자열을 하나하나 물어봄</p>
+<p class="list-line">i : 대소문자 구분없이 변경</p>
+<p class="list-line">해당 옵션들은 조합이 가능합니다. (ex. gi)</p>
+<p class="list-line">c 보다 g 의 우선순위가 더 낮습니다.</p>
+<p class="list-line">/{word} : {word} 를 검색함. (VSCode의 Ctrl+f 와 동일)</p>
+<p class="list-line">검색이 되면 해당 단어는 블록처리가 되어서 보입니다.</p>
+<p class="list-line">n : 다음의 매칭되는 단어로 이동</p>
+<p class="list-line">N : 이전의 매칭되는 단어로 이동</p>
+<p class="list-line">아래쪽에 매칭되는 단어가 없으면, 문서의 맨 위부터 다시 검색합니다.</p>
 <hr/>
 <h3><strong>부록. vimrc에 indent 정의하기</strong></h3>
 <p>tab으로 indent를 넣고 python main.py를 하면 indent 오류가 발생합니다.</p>
@@ -199,7 +199,7 @@ se nu
 
 if has("syntax")
   syntax on
-endif</code></pre>
+endif</code></pre><span class="code-boundary">&#8203;</span>
 <hr/>
 <p>제가 Vim Editor에서 사용하는 모든 것들을 알려드린 것 같네요!</p>
 <p>다들 즐거운 Vim Life 되시길 바랍니다!</p>

@@ -1,10 +1,10 @@
-{"title": "밑바닥부터 시작하는 딥러닝 2권 : [6장] 게이트가 추가된 RNN - 코드 구현", "date": "2022-11-09", "category": "ML", "source": "학습 기록", "series": "밑바닥부터 시작하는 딥러닝", "order": 17, "path": "/posts/dl-lstm/", "topic": "자연어 처리"}
+{"title": "밑바닥부터 시작하는 딥러닝 2권 : [6장] 게이트가 추가된 RNN - 코드 구현", "date": "2022-11-09", "category": "ML", "source": "학습 기록", "series": "밑바닥부터 시작하는 딥러닝", "order": 5, "path": "/posts/dl-lstm/", "topic": "자연어 처리"}
 <h2><strong>6.3 LSTM 구현</strong></h2>
 <p>LSTM은 총 4개의 요소가 추가되었습니다.</p>
-<p>• f : forget gate</p>
-<p>• g : 기억 셀 → forget gate를 거치면서 망각 이후에 기억해야 할 정보를 tanh로 도출합니다.</p>
-<p>• i : input gate</p>
-<p>• o : output gate</p>
+<p class="list-line">f : forget gate</p>
+<p class="list-line">g : 기억 셀 → forget gate를 거치면서 망각 이후에 기억해야 할 정보를 tanh로 도출합니다.</p>
+<p class="list-line">i : input gate</p>
+<p class="list-line">o : output gate</p>
 <p>위 4개의 요소는 아래 수식으로 정리가 가능합니다.</p>
 <figure><img src="/media/e95db3a5535ebb5b269e5c.png"/><figcaption></figcaption></figure>
 <p>또한, 각 모듈에서 다음 모듈로 넘어가는 기억 셀 $c$ 와 모듈의 출력 $h$ 는 다음과 같습니다.</p>
@@ -54,12 +54,12 @@
 
         self.cache = (x, h_prev, c_prev, i, f, g, o, c_next)
         return h_next, c_next
-</code></pre>
-<p>• 초기화(__init__) : 가중치/편향 및 기울기 초기화</p>
-<p>• 순전파(forward) : 네트워크를 통과할 때 사용되는 함수</p>
-<p>• x : 현 시각의 입력</p>
-<p>• h_prev : 이전 시각의 은닉 상태</p>
-<p>• c_prev : 이전 시각의 기억 셀</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">초기화(__init__) : 가중치/편향 및 기울기 초기화</p>
+<p class="list-line">순전파(forward) : 네트워크를 통과할 때 사용되는 함수</p>
+<p class="list-line">x : 현 시각의 입력</p>
+<p class="list-line">h_prev : 이전 시각의 은닉 상태</p>
+<p class="list-line">c_prev : 이전 시각의 기억 셀</p>
 <p>순전파 내에 보면, 가장 먼저 하는 동작이 Affine Transformation 입니다.</p>
 <p>A = np.dot(x, Wx) + np.dot(h_prev, Wh) + b 부분인데, 이는 다음 그림으로 표현이 가능합니다.</p>
 <figure><img src="/media/0bb42b996aea465602fb29.png"/><figcaption></figcaption></figure>
@@ -105,7 +105,7 @@
     dh_prev = np.dot(dA, Wh.T)
 
     return dx, dh_prev, dc_prev
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h3><strong>6.3.1 Time LSTM 구현</strong></h3>
 <p>Time LSTM은 LSTM의 확장팩입니다. T개분의 시계열 데이터를 한번에 처리하는 일을 합니다.</p>
 <figure><img src="/media/cdf1770ee88c50a5d84929.png"/><figcaption></figcaption></figure>
@@ -171,7 +171,7 @@
 
     def reset_state(self):
         self.h, self.c = None, None
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h2><strong>6.4 LSTM을 사용한 언어 모델</strong></h2>
 <p>기존의 RNN을 사용하던 언어 모델을 Time LSTM을 사용하여 구현해보도록 하겠습니다.</p>
 <pre><code>import sys
@@ -229,7 +229,7 @@ class Rnnlm:
     def load_params(self, file_name='Rnnlm.pkl'):
         with open(file_name, 'rb') as f:
             self.params = pickle.load(f)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>Rnnlm 클래스를 생성했으니, PTB Dataset을 학습할 수 있습니다!</p>
 <pre><code>import sys
 sys.path.append('..')
@@ -273,17 +273,17 @@ print('테스트 퍼플렉서티: ', ppl_test)
 
 # 매개변수 저장
 model.save_params()
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>위 학습 코드에서는 특정 기법 혹은 학습 방식을 채택하였습니다:</p>
-<p>• 기울기 폭발(Gradient Exploding, 기울기 값이 지나치게 커지는 현상)을 방지하기 위해 기울기 클리핑 적용</p>
-<p>• eval_interval=20 : 20번째 스텝마다 perplexity 수행</p>
-<p>• 학습 종료 후에 test dataset을 사용하여 perplexity 평가</p>
-<p>• 매개변수 저장(pickle)</p>
+<p class="list-line">기울기 폭발(Gradient Exploding, 기울기 값이 지나치게 커지는 현상)을 방지하기 위해 기울기 클리핑 적용</p>
+<p class="list-line">eval_interval=20 : 20번째 스텝마다 perplexity 수행</p>
+<p class="list-line">학습 종료 후에 test dataset을 사용하여 perplexity 평가</p>
+<p class="list-line">매개변수 저장(pickle)</p>
 <h2><strong>6.5 RNNLM 추가 개선</strong></h2>
 <p>지금까지 우리가 구현한 Rnnlm 모듈을 개선할 수 있습니다. 이번 절에서는 총 3가지를 개선해보도록 하겠습니다.</p>
-<p>• 계층 다층화</p>
-<p>• 드롭아웃</p>
-<p>• 가중치 공유</p>
+<p class="list-line">계층 다층화</p>
+<p class="list-line">드롭아웃</p>
+<p class="list-line">가중치 공유</p>
 <h3><strong>6.5.1 LSTM 계층 다층화</strong></h3>
 <p>우리가 밑바닥부터 시작하는 딥러닝 1권의 CNN 부분에서, 단순히 합성곱 1번만으로는 이미지의 특징을 추출할 수 없었습니다.</p>
 <p>LSTM 역시, 지금까지 우리는 1개의 층만 이용했지만, 여러 층을 둠으로써 좋은 효과를 기대할 수 있습니다.</p>
@@ -293,9 +293,9 @@ model.save_params()
 <p>심지어, RNN은 일반적인 Feed-Forward 신경망보다 쉽게 과적합을 일으킬 수 있습니다.</p>
 <p>(RNN은 Feed-Forward 신경망이 아닌 Recurrent 신경망입니다.)</p>
 <p>과적합 대책으로써는 총 3가지가 있습니다.</p>
-<p>• 훈련 데이터 양 늘리기</p>
-<p>• 모델 복잡도 줄이기</p>
-<p>• 드롭아웃(Dropout) 기법</p>
+<p class="list-line">훈련 데이터 양 늘리기</p>
+<p class="list-line">모델 복잡도 줄이기</p>
+<p class="list-line">드롭아웃(Dropout) 기법</p>
 <p>드롭아웃 기법은 아래 그림처럼, 무작위 뉴런의 불을 꺼버리는 행위입니다.</p>
 <figure><img src="/media/84512054197690996fa2aa.png"/><figcaption></figcaption></figure>
 <p>일반적인 Feed-Forward 신경망에서는 아래 그림처럼 활성화 함수 뒤에 드롭아웃 층을 추가할 수 있습니다.</p>
@@ -311,8 +311,8 @@ model.save_params()
 <p>말 그대로 서로 다른 계층의 Weight를 공유하는 것입니다.</p>
 <figure><img src="/media/db4b9f3b0e59f2c521d4cf.png"/><figcaption></figcaption></figure>
 <p>가중치를 공유하게 됨으로써 다음과 같은 이점을 가질 수 있습니다:</p>
-<p>• 학습하는 매개변수의 수가 크게 줄어든다.</p>
-<p>• 정확도가 향상된다. (ref. <a href="https://arxiv.org/pdf/1611.01462.pdf">https://arxiv.org/pdf/1611.01462.pdf</a>)</p>
+<p class="list-line">학습하는 매개변수의 수가 크게 줄어든다.</p>
+<p class="list-line">정확도가 향상된다. (ref. <a href="https://arxiv.org/pdf/1611.01462.pdf">https://arxiv.org/pdf/1611.01462.pdf</a>)</p>
 <h3><strong>6.5.4 개선된 RNNLM 구현</strong></h3>
 <p>위에서 살펴본 3가지 개선점을 추가한 RNNLM 모델을 구현해보도록 하겠습니다.</p>
 <pre><code>import sys
@@ -384,7 +384,7 @@ class BetterRnnlm(BaseModel):
     def reset_state(self):
         for layer in self.lstm_layers:
             layer.reset_state()
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>개선점은 아래 코드블록에 표현되어 있습니다.</p>
 <pre><code>self.layers = [
     TimeEmbedding(embed_W),
@@ -395,10 +395,10 @@ class BetterRnnlm(BaseModel):
     TimeDropout(dropout_ratio),
     TimeAffine(embed_W.T, affine_b)  # weight tying!!
 ]
-</code></pre>
-<p>• TimeLSTM 층을 2개 사용하였습니다.</p>
-<p>• TimeLSTM 층 사이에 Dropout 층을 추가하였습니다.</p>
-<p>• TimeEmbedding 층과 TimeAffine 층이 서로 같은 가중치 embed_W 를 공유합니다.</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">TimeLSTM 층을 2개 사용하였습니다.</p>
+<p class="list-line">TimeLSTM 층 사이에 Dropout 층을 추가하였습니다.</p>
+<p class="list-line">TimeEmbedding 층과 TimeAffine 층이 서로 같은 가중치 embed_W 를 공유합니다.</p>
 <p>위의 BetterRnnlm 클래스와 learning rate scheduling 기법을 사용하여 학습을 해볼 수 있습니다.</p>
 <p>learning rate scheduling은 perplexity 가 감소할 때에만 학습률을 $\frac{1}{4}$ 만큼 감소시키는 방법을 사용하였습니다.</p>
 <pre><code>import sys
@@ -467,13 +467,13 @@ for epoch in range(max_epoch):
 model.reset_state()
 ppl_test = eval_perplexity(model, corpus_test)
 print('테스트 퍼플렉서티: ', ppl_test)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h3><strong>6.5.5 첨단 연구로</strong></h3>
 <p>위 모델, BetterRnnlm 클래스와 학습 코드를 사용하여 학습을 진행하면 Perplexity가 70 정도로 나오게 됩니다.</p>
 <p>최신 연구에서는 PTB Dataset을 대상으로 하여 Perplexity가 50 정도밖에 되지 않습니다! </p>
 <figure><img src="/media/0bfa8290e76282f6f6f326.png"/><figcaption></figcaption></figure>
 <h2><strong>6.6 정리</strong></h2>
 <p>이번 장에서는 기존의 RNN이 가지는 문제점</p>
-<p>• 기울기 소실</p>
-<p>• 기울기 폭발</p>
+<p class="list-line">기울기 소실</p>
+<p class="list-line">기울기 폭발</p>
 <p>을 해결하기 위해 forget/input/output gate와 새로운 기억 셀을 추가한 LSTM에 대해서 살펴보고, 실제 구현 및 학습을 진행해 보았습니다.</p>

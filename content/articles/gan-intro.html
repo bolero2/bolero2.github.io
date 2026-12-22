@@ -1,12 +1,12 @@
 {"title": "1시간만에 GAN 완전 정복하기", "date": "2022-10-07", "category": "ML", "source": "학습 기록", "path": "/posts/gan-intro/", "topic": "생성 모델"}
 <h2><strong>1. GAN Theory</strong></h2>
 <p>💡Youtube</p>
-<p><a href="https://www.youtube.com/watch?v=odpjk7_tGY0">1시간만에 GAN(Generative Adversarial Network) 완전 정복하기</a></p>
+<p><a href="https://www.youtube.com/watch?v=odpjk7_tGY0">1시간만에 GAN(Generative Adversarial Network) 완전 정복하기<span class="bookmark-url">https://www.youtube.com/watch?v=odpjk7_tGY0</span></a></p>
 <p>GAN = Unsupervised Learning</p>
 <p>Discriminative Model이 Supervised Learning 쪽이다.</p>
 <p>그러면, GAN은? Unsupervised Learning인데? → Generative Model : 데이터의 분포를 학습함.</p>
 <p>확률 분포, 확률 밀도.</p>
-<p><a href="https://ko.wikipedia.org/wiki/%ED%99%95%EB%A5%A0_%EB%B0%80%EB%8F%84_%ED%95%A8%EC%88%98">확률 밀도 함수 - 위키백과, 우리 모두의 백과사전</a></p>
+<p><a href="https://ko.wikipedia.org/wiki/%ED%99%95%EB%A5%A0_%EB%B0%80%EB%8F%84_%ED%95%A8%EC%88%98">확률 밀도 함수 - 위키백과, 우리 모두의 백과사전<span class="bookmark-url">https://ko.wikipedia.org/wiki/%ED%99%95%EB%A5%A0_%EB%B0%80%EB%8F%84_%ED%95%A8%EC%88%98</span></a></p>
 <p>학습 데이터의 확률 분포를 근사하게(approximately) 따라하는 것이 Generative model의 목표이다.</p>
 <p>두 범주의 확률 분포의 차이를 줄이는 것이 목표.</p>
 <p>GAN = Discriminative Model + Generative Model(training target model)</p>
@@ -52,7 +52,7 @@ while True:
     loss = criterion(D(G(z)), 1)
     loss.backward()
     g_optimizer.step()      # G model에 대해서만 학습하게끔.
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>💡sample code : <a href="https://github.com/yunjey/pytorch-tutorial">https://github.com/yunjey/pytorch-tutorial</a></p>
 <h2><strong>2. DCGAN</strong></h2>
 <figure><img src="/media/01d6f638d09aad0e966aab.png"/><figcaption></figcaption></figure>

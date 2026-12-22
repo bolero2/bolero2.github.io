@@ -1,60 +1,60 @@
 {"title": "푸리에 해석학", "date": "2024-03-29", "category": "ML", "source": "학습 기록", "path": "/posts/fourier/", "topic": "수학"}
 <h2><strong>1. 푸리에 해석학의 기원</strong></h2>
 <h3><strong>1. 현의 진동</strong></h3>
-<p>• 푸리에 해석학은 초기에 현(string)의 진동 문제를 연구하며 열의 흐름에 대한 연구를 통해 발전했다. 이러한 물리적 현상을 지배하는 법칙은 푸리에 급수로 해결되었으며 이러한 아이디어 들이 어떻게 발전했는지 자세히 설명하면서 시작하고자 한다.</p>
-<p>• 관찰 가능한 물리적 현상은 다음과 같다.</p>
-<p>• 단순 조화운동</p>
-<p>• 정상파와 진행파</p>
-<p>• 배음(harmonics)과 음의 중첩</p>
-<p>• 단순 조화운동</p>
-<p>• 가장 기본적인 진동계의 움직임</p>
-<p>• 원점에 놓이도록 축을 선택하고 물체를 평형 위치에서 이동시킨 후 놓으면 단순 조화운동(simple harmonic motion)을 함</p>
+<p class="list-line">푸리에 해석학은 초기에 현(string)의 진동 문제를 연구하며 열의 흐름에 대한 연구를 통해 발전했다. 이러한 물리적 현상을 지배하는 법칙은 푸리에 급수로 해결되었으며 이러한 아이디어 들이 어떻게 발전했는지 자세히 설명하면서 시작하고자 한다.</p>
+<p class="list-line">관찰 가능한 물리적 현상은 다음과 같다.</p>
+<p class="list-line">단순 조화운동</p>
+<p class="list-line">정상파와 진행파</p>
+<p class="list-line">배음(harmonics)과 음의 중첩</p>
+<p class="list-line">단순 조화운동</p>
+<p class="list-line">가장 기본적인 진동계의 움직임</p>
+<p class="list-line">원점에 놓이도록 축을 선택하고 물체를 평형 위치에서 이동시킨 후 놓으면 단순 조화운동(simple harmonic motion)을 함</p>
 <figure><img src="/media/40ea2c33ba0784ef2fee04.png"/><figcaption></figcaption></figure>
-<p>• 특징</p>
-<p>• 단순 조화운동을 수학적으로 설명할 때 기본 삼각함수들인 cos t와 sin t가 등장함 이는 삼각함수와 복소수 사이에 연결과 있다는 것을 보여줌</p>
-<p>• 단순 조화운동은 두 가지 초기 조건(위치와 속도)에 의해 시간에 대한 함수로 결정된다.</p>
-<p>• 정상파와 진행파</p>
-<p>• 정상파(standing wave)</p>
+<p class="list-line">특징</p>
+<p class="list-line">단순 조화운동을 수학적으로 설명할 때 기본 삼각함수들인 cos t와 sin t가 등장함 이는 삼각함수와 복소수 사이에 연결과 있다는 것을 보여줌</p>
+<p class="list-line">단순 조화운동은 두 가지 초기 조건(위치와 속도)에 의해 시간에 대한 함수로 결정된다.</p>
+<p class="list-line">정상파와 진행파</p>
+<p class="list-line">정상파(standing wave)</p>
 <figure><img src="/media/ec3c7f602a07990a85b833.png"/><figcaption></figcaption></figure>
-<p>• 진행파(traveling wave)</p>
-<p>• 자연에서 자주 관찰되는 두번째 유형의 파동 운동</p>
+<p class="list-line">진행파(traveling wave)</p>
+<p class="list-line">자연에서 자주 관찰되는 두번째 유형의 파동 운동</p>
 <figure><img src="/media/c7dba74fa7749baf1919dd.png"/><figcaption></figcaption></figure>
-<p>• 배음과 음의 중첩</p>
-<p>• 순음(pure tone)은 악기의 음색을 주로 담당하는 배음(overtone)의 조합을 동반함</p>
+<p class="list-line">배음과 음의 중첩</p>
+<p class="list-line">순음(pure tone)은 악기의 음색을 주로 담당하는 배음(overtone)의 조합을 동반함</p>
 <h4><strong>1.1 파동 방정식 유도</strong></h4>
 <figure><img src="/media/bca999cc5ea47368bd8db3.png"/><figcaption></figcaption></figure>
-<p>• 그림에 나타나는 현이 진동하도록 두었을때 $y=u(x,t)$는 $x$와 $t$에 대한 함수이며 이 함수의 미분방정식을 유도</p>
-<p>• 다음을 1차원 파동 방정식 또는 파동 방정식(wave equation)이라고 함.</p>
+<p class="list-line">그림에 나타나는 현이 진동하도록 두었을때 $y=u(x,t)$는 $x$와 $t$에 대한 함수이며 이 함수의 미분방정식을 유도</p>
+<p class="list-line">다음을 1차원 파동 방정식 또는 파동 방정식(wave equation)이라고 함.</p>
 <figure><img src="/media/510a71968162c4a4c00921.png"/><figcaption></figcaption></figure>
-<p>• c &gt; 0을 운동의 속도라고 함</p>
+<p class="list-line">c &gt; 0을 운동의 속도라고 함</p>
 <h4><strong>1.2 파동 방정식의 해</strong></h4>
-<p>• 방정식을 푸는 두가지 방법</p>
-<p>• 진행파를 이용하는 방법</p>
-<p>• 정상파의 중첩을 이용하는 방법</p>
-<p>• 첫번째는 간단하지만 본질을 보기 어려우며 두번째는 통찰력을 제공하며 폭넓게 응용이 가능함</p>
-<p>• 푸리에의 아이디어로 모든 초기 조건에 대해 어느쪽이든 문제를 해결 할 수 있다는 결론 도출됨</p>
-<p>• 진행파</p>
+<p class="list-line">방정식을 푸는 두가지 방법</p>
+<p class="list-line">진행파를 이용하는 방법</p>
+<p class="list-line">정상파의 중첩을 이용하는 방법</p>
+<p class="list-line">첫번째는 간단하지만 본질을 보기 어려우며 두번째는 통찰력을 제공하며 폭넓게 응용이 가능함</p>
+<p class="list-line">푸리에의 아이디어로 모든 초기 조건에 대해 어느쪽이든 문제를 해결 할 수 있다는 결론 도출됨</p>
+<p class="list-line">진행파</p>
 <figure><img src="/media/57779491163f6872b01ae0.png"/><figcaption></figcaption></figure>
-<p>• 진행파의 해</p>
+<p class="list-line">진행파의 해</p>
 <figure><img src="/media/bb82c06602053869d47b3d.png"/><figcaption></figcaption></figure>
-<p>• 달랑베르 공식으로 알려져 있음.</p>
-<p>• 정상파의 중첩</p>
-<p>• 파동 방정식의 특수해를 찾는 것으로 변수분리(separation of variables)라고 한다.</p>
-<p>• 파동방정식의 해</p>
+<p class="list-line">달랑베르 공식으로 알려져 있음.</p>
+<p class="list-line">정상파의 중첩</p>
+<p class="list-line">파동 방정식의 특수해를 찾는 것으로 변수분리(separation of variables)라고 한다.</p>
+<p class="list-line">파동방정식의 해</p>
 <figure><img src="/media/b7dffa18022fb9c0a4e3de.png"/><figcaption></figcaption></figure>
 <figure><img src="/media/90232410167eaebeedf25d.png"/><figcaption></figcaption></figure>
-<p>• 시간이 지나도 움직임이 없는 점을 마디(nodes)라고 하며 최대 진폭을 갖는 점을 배(anti-nodes)라고 한다.</p>
-<p>• m값이 더 높을수록 더 많은 배음 또는 더 높은 차수의 고조파를 얻을 수 있음</p>
-<p>• m이 커질수록 주파수는 증가하고 주기는 $2\pi/m$는 감소함. 따라서 기본음은 배음보다 주파수가 낮음</p>
-<p>• 정상파 $u_m$의 선형결합을 취함으로써 더 많은 해를 구성할 수 있음</p>
-<p>• 중첩(superposition)이라고 하는 이 기법을 통해 파동 방정식의 해에 대해 최종적으로 다음임을 추측 할 수 있음</p>
+<p class="list-line">시간이 지나도 움직임이 없는 점을 마디(nodes)라고 하며 최대 진폭을 갖는 점을 배(anti-nodes)라고 한다.</p>
+<p class="list-line">m값이 더 높을수록 더 많은 배음 또는 더 높은 차수의 고조파를 얻을 수 있음</p>
+<p class="list-line">m이 커질수록 주파수는 증가하고 주기는 $2\pi/m$는 감소함. 따라서 기본음은 배음보다 주파수가 낮음</p>
+<p class="list-line">정상파 $u_m$의 선형결합을 취함으로써 더 많은 해를 구성할 수 있음</p>
+<p class="list-line">중첩(superposition)이라고 하는 이 기법을 통해 파동 방정식의 해에 대해 최종적으로 다음임을 추측 할 수 있음</p>
 <figure><img src="/media/63f7aa660ff246f44481b4.png"/><figcaption></figcaption></figure>
-<p>• 위 식으로 파동 방정식의 모든 해를 구할 수 있다고 가정</p>
-<p>• 다음을 $F$의 $n$번째 푸리에 계수(Fourier coefficient)라고 한다.</p>
+<p class="list-line">위 식으로 파동 방정식의 모든 해를 구할 수 있다고 가정</p>
+<p class="list-line">다음을 $F$의 $n$번째 푸리에 계수(Fourier coefficient)라고 한다.</p>
 <figure><img src="/media/ceacd730c974ed214079d2.png"/><figcaption></figcaption></figure>
-<p>• 앞에서 제기한 문제를 다음과 같이 재구성할 수 있음.</p>
+<p class="list-line">앞에서 제기한 문제를 다음과 같이 재구성할 수 있음.</p>
 <figure><img src="/media/014f9425fa55556a7dcdca.png"/><figcaption></figcaption></figure>
-<p>• 조제프 푸리에(Joseph Fourier)는 최초로 임의의 함수 F를 식 (1.7)의 형태인 급수로 표현 할 수 있다고 믿음</p>
-<p>• 이 아이디어는 기본 삼각함수인 $sinmx$와 $cosmx$의 선형결합(무한합일 수 있음)으로 나타낼 수 있다는 것으로, 여기서 m은 정수 범위에서 움직임.</p>
-<p>• 푸리에는 이 아이디어를 사용했으며 이것이 푸리에 해석학 연구의 시작</p>
-<p>• 처음에는 특정 물리적 문제를 해결하기 위해 개발 되었지만 나중에는 수학 및 기타 분야에서도 다양하게 응용할 수 있음이 증명됨.</p>
+<p class="list-line">조제프 푸리에(Joseph Fourier)는 최초로 임의의 함수 F를 식 (1.7)의 형태인 급수로 표현 할 수 있다고 믿음</p>
+<p class="list-line">이 아이디어는 기본 삼각함수인 $sinmx$와 $cosmx$의 선형결합(무한합일 수 있음)으로 나타낼 수 있다는 것으로, 여기서 m은 정수 범위에서 움직임.</p>
+<p class="list-line">푸리에는 이 아이디어를 사용했으며 이것이 푸리에 해석학 연구의 시작</p>
+<p class="list-line">처음에는 특정 물리적 문제를 해결하기 위해 개발 되었지만 나중에는 수학 및 기타 분야에서도 다양하게 응용할 수 있음이 증명됨.</p>

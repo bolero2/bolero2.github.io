@@ -1,8 +1,8 @@
 {"title": "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis", "date": "2022-10-19", "category": "ML", "source": "학습 기록", "path": "/posts/nerf/", "topic": "논문 리뷰"}
-<p>• 참고 1 : <a href="https://paperswithcode.com/task/novel-view-synthesis">https://paperswithcode.com/task/novel-view-synthesis</a></p>
-<p><a href="https://paperswithcode.com/task/novel-view-synthesis">Papers with Code - Novel View SynthesisSynthesize a target image with an arbitrary target camera pose from given source images and their camera poses. ( Image credit: [Multi-view to Novel view: Synthesizing novel views with Self-Learned Confidence](https://github.com/shaohua0116/Multiview2Novelview) )</a></p>
-<p>• 참고 2 : <a href="https://nuggy875.tistory.com/m/168">https://nuggy875.tistory.com/m/168</a></p>
-<p><a href="https://nuggy875.tistory.com/m/168">[NeRF] NeRF 논문 리뷰 : Neural Radiance Fields for View SynthesisDetection을 주로 연구하다가 3D 쪽에 관심을 갖게 되어 NeRF라는 방법(이제는 자체가 분야가 된..)을 접하게 되었고, 흥미가 생겨 관련하여 연구중에 있습니다. 이번 글에서는 NeRF를 처음 제안한 논문을 소개하고, 이 분야 해당 기술의 동향과 관련 논문을 쭉쭉 소개하고자 합니다. 1.</a></p>
+<p class="list-line">참고 1 : <a href="https://paperswithcode.com/task/novel-view-synthesis">https://paperswithcode.com/task/novel-view-synthesis</a></p>
+<p><a href="https://paperswithcode.com/task/novel-view-synthesis">Papers with Code - Novel View SynthesisSynthesize a target image with an arbitrary target camera pose from given source images and their camera poses. ( Image credit: [Multi-view to Novel view: Synthesizing novel views with Self-Learned Confidence](https://github.com/shaohua0116/Multiview2Novelview) )<span class="bookmark-url">https://paperswithcode.com/task/novel-view-synthesis</span></a></p>
+<p class="list-line">참고 2 : <a href="https://nuggy875.tistory.com/m/168">https://nuggy875.tistory.com/m/168</a></p>
+<p><a href="https://nuggy875.tistory.com/m/168">[NeRF] NeRF 논문 리뷰 : Neural Radiance Fields for View SynthesisDetection을 주로 연구하다가 3D 쪽에 관심을 갖게 되어 NeRF라는 방법(이제는 자체가 분야가 된..)을 접하게 되었고, 흥미가 생겨 관련하여 연구중에 있습니다. 이번 글에서는 NeRF를 처음 제안한 논문을 소개하고, 이 분야 해당 기술의 동향과 관련 논문을 쭉쭉 소개하고자 합니다. 1.<span class="bookmark-url">https://nuggy875.tistory.com/m/168</span></a></p>
 <hr/>
 <h2><strong>0. Abstract</strong></h2>
 <p>이 논문은 Synthesizing novel views 를 위한 새로운 알고리즘을 제시한 논문입니다.</p>
@@ -17,17 +17,17 @@
 <p>이 논문은 Convolution 없이 Affine Layer, 즉 다시 말해 Fully Connected Layer 만 사용하였습니다.</p>
 <p>합성곱 연산은 이미지의 공간 정보(Spartial Information)를 활용하지만, FC Layer는 그런 공간 정보 없이 행렬곱만을 사용합니다.</p>
 <p>여기서의 모델(=network)에는 5개의 입력 좌표가 사용됩니다.</p>
-<p>• $x, y, z$ : 3D Image가 입력으로 들어오니 당연히 3개 축의 정보가 들어갑니다.</p>
-<p>• $\theta, \phi$ : Viewing Direction 이라고 합니다. 카메라의 시선, 각도라고 이해하면 되겠습니다.</p>
+<p class="list-line">$x, y, z$ : 3D Image가 입력으로 들어오니 당연히 3개 축의 정보가 들어갑니다.</p>
+<p class="list-line">$\theta, \phi$ : Viewing Direction 이라고 합니다. 카메라의 시선, 각도라고 이해하면 되겠습니다.</p>
 <h2><strong>1. Introduction</strong></h2>
 <p>View Synthesis, 뷰 합성은 새로운 뷰를 렌더링 하는 문제로써 주어진 이미지와 그에 해당하는 카메라 각도(view, 이 논문에서는 Pose라고 합니다.)를 필요로 합니다.</p>
 <p>진짜같은 결과를 위해서는 2가지가 필요합니다:</p>
-<p>• 정확한 위치, 기하(geometry) 정보</p>
-<p>• 정확한 material 반사율(reflectance) 정보</p>
+<p class="list-line">정확한 위치, 기하(geometry) 정보</p>
+<p class="list-line">정확한 material 반사율(reflectance) 정보</p>
 <p>많은 논문들이 이를 해결하기 위해 시도했지만, 정말 “진짜같은” 결과를 낼 수는 없었습니다.</p>
 <p>본 논문은 Scene Representation의 새로운 방식을 제시함으로써, 2가지의 문제를 해결하려고 했습니다:</p>
-<p>• 고화질(high-resolution)의 입력을 최적화</p>
-<p>• 이로 인해 메모리 효율적(memory-efficient)으로 접근 가능</p>
+<p class="list-line">고화질(high-resolution)의 입력을 최적화</p>
+<p class="list-line">이로 인해 메모리 효율적(memory-efficient)으로 접근 가능</p>
 <figure><img src="/media/79053b3f1d4cd37d6b75bd.png"/><figcaption></figcaption></figure>
 <p>그림 1을 보면, 어떻게 5개의 좌표로 된 값(Neural Radiance Field, NeRF)을 최적화 했는지 알려줍니다.</p>
 <p>일단, 이미지와 이에 따른 카메라 각도($\theta, \phi$)가 주어지면 </p>

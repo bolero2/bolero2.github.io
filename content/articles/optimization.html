@@ -4,32 +4,32 @@
 <h3><strong>1. Gradient Descent Algorithm</strong></h3>
 <p>(참고 : <a href="https://ko.wikipedia.org/wiki/%EA%B2%BD%EC%82%AC_%ED%95%98%EA%B0%95%EB%B2%95">https://ko.wikipedia.org/wiki/경사_하강법</a>)</p>
 <p>1) 경사 하강법 : 1차 근삿값 발견을 위한 최적화 알고리즘.</p>
-<p>• 기본 개념 - 함수의 기울기(경사)를 구하고 + 경사의 반대 방향으로 계속 이동시켜 극값에(limit) 이를 때까지 반복하는 것.</p>
+<p class="list-line">기본 개념 - 함수의 기울기(경사)를 구하고 + 경사의 반대 방향으로 계속 이동시켜 극값에(limit) 이를 때까지 반복하는 것.</p>
 <p>2) 경사하강법 하는 순서</p>
-<p>• 최적화 할 함수 $f(x)$ 에 대해, 랜덤한 값 $x0$ 를 먼저 정한다.</p>
-<p>• 현재 $x_i$ 가 주어졌을 때, 그 다음으로 이동할 점인 $x_{i+1}$ 은 다음과 같다: $x_{i+1} = x_i - \gamma_{i}\Delta f(x_i)$​</p>
-<p>• 여기서, $\gamma_{i}$ 는 learning_rate 임.</p>
+<p class="list-line">최적화 할 함수 $f(x)$ 에 대해, 랜덤한 값 $x0$ 를 먼저 정한다.</p>
+<p class="list-line">현재 $x_i$ 가 주어졌을 때, 그 다음으로 이동할 점인 $x_{i+1}$ 은 다음과 같다: $x_{i+1} = x_i - \gamma_{i}\Delta f(x_i)$​</p>
+<p class="list-line">여기서, $\gamma_{i}$ 는 learning_rate 임.</p>
 <p>3) 평가 및 장단점</p>
-<p>• 모든 차원, 모든 공간에서 적용 가능함. 무한 차원에서도 쓰일 수 있음.</p>
-<p>• (단점) 극값으로 이동하기 위해 매우 많은 단계를 거쳐야 함. 함수의 곡률에 따라 같은 위치에서 시작했어도 전혀 다른 결과를 보일 수 있다.</p>
+<p class="list-line">모든 차원, 모든 공간에서 적용 가능함. 무한 차원에서도 쓰일 수 있음.</p>
+<p class="list-line">(단점) 극값으로 이동하기 위해 매우 많은 단계를 거쳐야 함. 함수의 곡률에 따라 같은 위치에서 시작했어도 전혀 다른 결과를 보일 수 있다.</p>
 <p>4) 여러 가지의 Gradient Descent</p>
-<p>• BGD(Batch Gradient Descent) : 데이터 전체를 쭉 보고 에러를 구한 뒤 한 번에 Gradient Descent 를 적용하여 model parameter 를 업데이트 함.</p>
-<p>• 전체 데이터에 대해 오차를 계산하기 때문에 수렴이 안정적임. 모든 경우의 수를 다 계산해서 방향을 정하기 때문에.</p>
-<p>• 한번 업데이트하는데, 학습 시간이 오래 걸린다.</p>
-<p>• local minimum 을 빠져나오기 힘들다. (업데이트 주기가 느리므로)</p>
-<p>• SGD(Stochastic Gradient Descent) : 임의로(확률적으로) 하나의 데이터에 대해 에러를 구한 뒤, 기울기 계산 후 모델 파라미터 업데이트 함. → mini-batch 크기가 1인 경우</p>
-<p>• BGD와 반대로, local minimum에 빠질 확률이 적다. (업데이트 주기가 빠르기 때문에)</p>
-<p>• 계속 왔다갔다 하기 때문에, optimization 성능이 안좋음 : 어떤 sample은 긍정적인 샘플일 수도, 어떤 sample은 좋지 못한 샘플일 수도 있기 때문에.</p>
-<p>• MGD(Mini-batch Gradient Descent) : 데이터를 $n$ 개의 mini-batch 로 나눈 후, 각 mini-batch 에 대한 에러를 구한 뒤 모델 파라미터를 업데이트 하는 방식. → 일반적으로 사용되는 경우</p>
-<p>• BGD와 SGD의 장점을 합친 것.</p>
-<p>• mini-batch size를 잘 설정해야 함.</p>
-<p><a href="https://arxiv.org/pdf/1412.6980.pdf">arxiv.org</a></p>
-<p><a href="https://dlaiml.tistory.com/m/entry/Adam-Optimizer">Adam OptimizerMomentum Momentum 방식은 Gradient Descent에 관성을 적용한 것으로 각 weight의 과거 시점의 정보를 저장하고 이를 활용하여 weight가 업데이트된다. $\gamma$는 momentum term으로 0.9를 기본값으로 대부분 사용한다. 위의 그림처럼 Oscillation이 발생할 경우 Momentum을 사용하면 이동방향이 계속해서 바뀔 경우 업데이트가 덜 되며, 같은 방향으로 업데이트가 계속될 경우 더 빠르게 업데이트되기 때문에 결과적으로 SGD보다 빠르게 global minima에 도달할 수 있다. Adagrad Adagrad(Adaptive Gradient)는 지금까지 각 변수의 누적 변화 정도를 기록하여, 변화가 많았던 변수는 step size를 작게 하고 변화가 없었..</a></p>
+<p class="list-line">BGD(Batch Gradient Descent) : 데이터 전체를 쭉 보고 에러를 구한 뒤 한 번에 Gradient Descent 를 적용하여 model parameter 를 업데이트 함.</p>
+<p class="list-line">전체 데이터에 대해 오차를 계산하기 때문에 수렴이 안정적임. 모든 경우의 수를 다 계산해서 방향을 정하기 때문에.</p>
+<p class="list-line">한번 업데이트하는데, 학습 시간이 오래 걸린다.</p>
+<p class="list-line">local minimum 을 빠져나오기 힘들다. (업데이트 주기가 느리므로)</p>
+<p class="list-line">SGD(Stochastic Gradient Descent) : 임의로(확률적으로) 하나의 데이터에 대해 에러를 구한 뒤, 기울기 계산 후 모델 파라미터 업데이트 함. → mini-batch 크기가 1인 경우</p>
+<p class="list-line">BGD와 반대로, local minimum에 빠질 확률이 적다. (업데이트 주기가 빠르기 때문에)</p>
+<p class="list-line">계속 왔다갔다 하기 때문에, optimization 성능이 안좋음 : 어떤 sample은 긍정적인 샘플일 수도, 어떤 sample은 좋지 못한 샘플일 수도 있기 때문에.</p>
+<p class="list-line">MGD(Mini-batch Gradient Descent) : 데이터를 $n$ 개의 mini-batch 로 나눈 후, 각 mini-batch 에 대한 에러를 구한 뒤 모델 파라미터를 업데이트 하는 방식. → 일반적으로 사용되는 경우</p>
+<p class="list-line">BGD와 SGD의 장점을 합친 것.</p>
+<p class="list-line">mini-batch size를 잘 설정해야 함.</p>
+<p><a href="https://arxiv.org/pdf/1412.6980.pdf">arxiv.org<span class="bookmark-url">https://arxiv.org/pdf/1412.6980.pdf</span></a></p>
+<p><a href="https://dlaiml.tistory.com/m/entry/Adam-Optimizer">Adam OptimizerMomentum Momentum 방식은 Gradient Descent에 관성을 적용한 것으로 각 weight의 과거 시점의 정보를 저장하고 이를 활용하여 weight가 업데이트된다. $\gamma$는 momentum term으로 0.9를 기본값으로 대부분 사용한다. 위의 그림처럼 Oscillation이 발생할 경우 Momentum을 사용하면 이동방향이 계속해서 바뀔 경우 업데이트가 덜 되며, 같은 방향으로 업데이트가 계속될 경우 더 빠르게 업데이트되기 때문에 결과적으로 SGD보다 빠르게 global minima에 도달할 수 있다. Adagrad Adagrad(Adaptive Gradient)는 지금까지 각 변수의 누적 변화 정도를 기록하여, 변화가 많았던 변수는 step size를 작게 하고 변화가 없었..<span class="bookmark-url">https://dlaiml.tistory.com/m/entry/Adam-Optimizer</span></a></p>
 <p>Adam optimizer = RMSProp(Adagrad + EMA) + Momentum</p>
-<p>• Momentum = SGD 에 관성을 적용한 것 → 변경되는 기울기의 방향이 동일하면 더 빠르게 값이 수렴됨</p>
+<p class="list-line">Momentum = SGD 에 관성을 적용한 것 → 변경되는 기울기의 방향이 동일하면 더 빠르게 값이 수렴됨</p>
 <figure><img src="/media/1b64a16596fe999c8b6af7.png"/><figcaption></figcaption></figure>
-<p>• Adagrad = Adaptive Gradient, </p>
-<p>• 변화가 많았던 변수는 step size를 작게 함.</p>
-<p>• 변화가 없었던 변수는 step size를 크게 함</p>
-<p>• Gradient Descent Optimization 알고리즘<br/>​</p>
+<p class="list-line">Adagrad = Adaptive Gradient, </p>
+<p class="list-line">변화가 많았던 변수는 step size를 작게 함.</p>
+<p class="list-line">변화가 없었던 변수는 step size를 크게 함</p>
+<p class="list-line">Gradient Descent Optimization 알고리즘<br/>​</p>
 <figure><img src="/media/af536d411bacb2e661531c.png"/><figcaption></figcaption></figure>

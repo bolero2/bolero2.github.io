@@ -148,7 +148,7 @@ async function login(token, restoring) {
   notice.textContent = "GitHub에서 계정을 확인하고 있습니다.";
   try {
     const auth = await session(token);
-    const { start } = await import("./workspace.js?v=3");
+    const { start } = await import("./workspace.js?v=4");
     await start({ ...auth, forget });
     if (!restoring && option.checked) {
       try {

@@ -1,5 +1,5 @@
 {"title": "객체 검출 모델 경량화와 ONNX 변환 결과 검증", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
-ONNX로 변환해서 결과를 그렸더니 Bounding Box 개수가 달라졌다. 이 경우 NMS까지 다 실행한 최종 결과를 비교하면 어디서 달라졌는지 찾기가 힘들다.
+ONNX로 변환하기 전과 후의 검출 결과를 이미지 위에 그렸는데 Bounding Box 개수가 다르다. 일단 두 모델에서 똑같이 적용한 Score Threshold부터 확인해보자.
 
 ~~~python
 scores = [0.49999, 0.50001]

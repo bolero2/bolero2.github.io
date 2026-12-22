@@ -1,5 +1,5 @@
 {"title": "CNN 구현 시 모델 구조와 실험 설정 관리", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
-Convolution의 Channel 수를 두 배로 바꿨다. Parameter 수도 두 배가 될까?
+Convolution의 Channel 수를 두 배로 늘리면 Parameter도 두 배가 될까? 아래 예제에서 입력과 출력 중 어느 쪽을 바꿨는지 확인해보자.
 
 ~~~python
 def params(cin, cout, k=3):

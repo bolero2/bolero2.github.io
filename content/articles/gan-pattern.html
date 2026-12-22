@@ -1,4 +1,4 @@
-{"title": "GAN 첫걸음 : [6장] 단순한 1010 패턴", "date": "2022-12-15", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 1, "path": "/posts/gan-pattern/", "topic": "생성 모델"}
+{"title": "GAN 첫걸음 : [6장] 단순한 1010 패턴", "date": "2022-12-15", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 2, "path": "/posts/gan-pattern/", "topic": "생성 모델"}
 <h2><strong>1. 복습</strong></h2>
 <p>이전 5장에서, 우리는 Generative Model에 대한 대략적인 개념을 살펴보았습니다.</p>
 <p>Generative Model은 “진짜같은” 가짜 데이터를 만드는 Generator 모델을 학습시키는 것에 의미가 있습니다.</p>
@@ -12,10 +12,10 @@
 <figure><img src="/media/b5d9e4d11f62e9f926163e.png"/><figcaption></figcaption></figure>
 <h2><strong>3. 실제 데이터 소스</strong></h2>
 <p>Discriminator의 목적은, “진짜”와 “가짜”를 구별하는 것입니다.</p>
-<p>• 진짜 : “1010” 패턴을 가진 데이터를 1(=True)이라고 분류하는 것</p>
-<p>• 가짜 : “1010” 패턴이 아닌 데이터를 0(=False)라고 분류하는 것</p>
+<p class="list-line">진짜 : “1010” 패턴을 가진 데이터를 1(=True)이라고 분류하는 것</p>
+<p class="list-line">가짜 : “1010” 패턴이 아닌 데이터를 0(=False)라고 분류하는 것</p>
 <p>이를 달성하기 위해서, “진짜” 패턴을 가진 데이터와 “가짜” 패턴을 가진 데이터를 만드는 함수를 구현해야 합니다.</p>
-<p>• “진짜” 패턴을 만드는 함수</p>
+<p class="list-line">“진짜” 패턴을 만드는 함수</p>
 <pre><code>def generate_real():
     real_data = torch.FloatTensor(
         [random.uniform(0.8, 1.0),
@@ -24,19 +24,19 @@
          random.uniform(0.0, 0.2)])
 
     return real_data
-</code></pre>
-<p>• “가짜” 패턴을 만드는 함수</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">“가짜” 패턴을 만드는 함수</p>
 <pre><code>def generate_random(size):
     random_data = torch.rand(size)
     return random_data
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>generate_real 함수는 1010 패턴과 유사한 데이터를 만들 것이고, generate_random 함수는 단순한 노이즈와 유사한 데이터를 만들어 낼 것입니다.</p>
 <pre><code># generate_real
 tensor([0.8940, 0.1791, 0.9619, 0.0433])
 
 # generate_random
 tensor([0.7525, 0.5141, 0.8328, 0.9865])
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h2><strong>4. 판별기 만들기 &amp; 학습하기</strong></h2>
 <p>실제 Discriminator를 만들어 볼 차례입니다.</p>
 <p>Discriminator는 Linear layer 2개와 Sigmoid layer 2개로 구성된 아주 단순한 구조로 만들었습니다.</p>
@@ -95,9 +95,9 @@ for i in range(10000):
     D.train(generate_random(4), torch.FloatTensor([0.0]))
 
 D.plot_progress()
-</code></pre>
-<p>• MSE(Mean Square Error, 평균 제곱 오차) 사용</p>
-<p>• SGD(Stochastic Gradient Descent, 확률적 경사 하강법) 사용</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">MSE(Mean Square Error, 평균 제곱 오차) 사용</p>
+<p class="list-line">SGD(Stochastic Gradient Descent, 확률적 경사 하강법) 사용</p>
 <p>위 코드에서 볼 수 있듯이, generate_real 로 만든 데이터 패턴은 1.0(= True) 로 보고</p>
 <p>generate_random 으로 만든 데이터 패턴(=노이즈)은 0.0(= False) 로 학습합니다.</p>
 <p>이는 네트워크를 통과하면서, binary classification task가 진행될 것입니다.</p>
@@ -113,14 +113,14 @@ D.plot_progress()
 <p>그러면 정말, 판별기가 잘 학습되었을지 확인해 볼 수 있습니다.</p>
 <pre><code>print(D.forward(generate_real()).item())
 print(D.forward(generate_random(4)).item())
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>(결과)</p>
 <pre><code>0.8507819771766663
 0.06997907161712646
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>실제로, D 객체의 메서드 forward 를 우리가 직접 구현했기 때문에, 실제로 넣어보면 </p>
-<p>• 1010 패턴을 생성하는 generate_real 함수의 sigmoid 값은 0.85</p>
-<p>• 랜덤 노이즈 패턴을 생성하는 generate_random 함수의 sigmoid 값은 0.06</p>
+<p class="list-line">1010 패턴을 생성하는 generate_real 함수의 sigmoid 값은 0.85</p>
+<p class="list-line">랜덤 노이즈 패턴을 생성하는 generate_random 함수의 sigmoid 값은 0.06</p>
 <p>이 나오는 것을 볼 수 있는데, 이를 통해 “학습이 잘 되었구나~” 라는 것을 유추할 수 있습니다.</p>
 <h2><strong>5. 생성기 만들기 &amp; 학습하기</strong></h2>
 <p>이제, 판별기는 이렇게 학습이 되었고, 생성기를 만들어봅시다.</p>
@@ -136,9 +136,9 @@ print(D.forward(generate_random(4)).item())
 <p>Generator 학습 시의 Discriminator는 사실상 Loss Function 과 같은 역할입니다.</p>
 <p>절대! Discriminator의 가중치를 갱신하는 것이 아니고, Generator의 값을 갱신하는 것이 Generator 학습의 목적입니다.</p>
 <p>다시 정리해 보자면</p>
-<p>• Generator의 출력물은 Discriminator의 입력으로 들어가고 (처음에는 noise와 같이 나올겁니다.)</p>
-<p>• Discriminator에 1.0(= True, 진짜라고 속여야 하니까)의 값을 주고 손실 값과 기울기를 계산하고</p>
-<p>• 이를 Generator 가중치에 갱신합니다.</p>
+<p class="list-line">Generator의 출력물은 Discriminator의 입력으로 들어가고 (처음에는 noise와 같이 나올겁니다.)</p>
+<p class="list-line">Discriminator에 1.0(= True, 진짜라고 속여야 하니까)의 값을 주고 손실 값과 기울기를 계산하고</p>
+<p class="list-line">이를 Generator 가중치에 갱신합니다.</p>
 <p>실제 Generator 모델 클래스를 만들어봅시다.</p>
 <pre><code>class Generator(nn.Module):
     def __init__(self):
@@ -183,18 +183,18 @@ print(D.forward(generate_random(4)).item())
         df = pandas.DataFrame(self.progress, columns=['loss'])
         df.plot(ylim=(0, 1.0), figsize=(16, 8), alpha=0.1, marker='.', grid=True, yticks=(0, 0.25, 0.5))
         pass
-</code></pre>
-<p>• model은 Discriminator와 반대 형태로 만들었습니다.</p>
-<p>• SGD 최적화 방식을 채택했습니다. Discriminator와 동일합니다.</p>
-<p>• Discriminator에는 self.loss_function 멤버 변수가 있었지만, Generator는 Discriminator 자체가 loss function 이기 때문에 별도의 loss function 멤버 변수가 없습니다.</p>
-<p>• loss function은 없지만, 실제 값 갱신은 Generator 클래스 내에서 이루어집니다. (loss.backward())</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">model은 Discriminator와 반대 형태로 만들었습니다.</p>
+<p class="list-line">SGD 최적화 방식을 채택했습니다. Discriminator와 동일합니다.</p>
+<p class="list-line">Discriminator에는 self.loss_function 멤버 변수가 있었지만, Generator는 Discriminator 자체가 loss function 이기 때문에 별도의 loss function 멤버 변수가 없습니다.</p>
+<p class="list-line">loss function은 없지만, 실제 값 갱신은 Generator 클래스 내에서 이루어집니다. (loss.backward())</p>
 <p>학습하지 않은 Generator의 경우에 초기 값은 다음과 같이 나옵니다.</p>
 <pre><code>G = Generator()
 G.forward(torch.FloatTensor([0.5]))
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>(결과)</p>
 <pre><code>tensor([0.3103, 0.5220, 0.5624, 0.6373], grad_fn=&lt;SigmoidBackward0&gt;)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>완전 1010 패턴과 상관없는 noise 급의 데이터가 나오는 것을 확인했습니다.</p>
 <h2><strong>6. GAN 학습하기</strong></h2>
 <p>이제 모든 준비가 끝났으니, 실제로 학습해보겠습니다.</p>
@@ -215,23 +215,23 @@ for i in range(10000):
     
 plt.figure(figsize=(16, 8))
 plt.imshow(np.array(image_list).T, interpolation='none', cmap='Blues')
-</code></pre>
-<p>• D, G 객체는 각각 판별기(Discriminator), 생성기(Generator) 객체입니다. 이는 모델입니다.</p>
-<p>• Discriminator는 $Loss_{D} = BCE(D(x), 1) + BCE(D(G(z)), 0)$ 정책에 따라서 학습합니다.</p>
-<p>• Generator는 $Loss_{G} = BCE(D(G(z)), 1)$ 정책에 따라서 학습합니다.</p>
-<p>• 1000회 마다(총 10회, 1000 * 10 = 10000) Generator가 어떤 값을 보내주는지 Visualization 할 수 있습니다.</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">D, G 객체는 각각 판별기(Discriminator), 생성기(Generator) 객체입니다. 이는 모델입니다.</p>
+<p class="list-line">Discriminator는 $Loss_{D} = BCE(D(x), 1) + BCE(D(G(z)), 0)$ 정책에 따라서 학습합니다.</p>
+<p class="list-line">Generator는 $Loss_{G} = BCE(D(G(z)), 1)$ 정책에 따라서 학습합니다.</p>
+<p class="list-line">1000회 마다(총 10회, 1000 * 10 = 10000) Generator가 어떤 값을 보내주는지 Visualization 할 수 있습니다.</p>
 <figure><img src="/media/166a3afb8f31aeb1127b67.png"/><figcaption></figcaption></figure>
 <p>실제로 확인해본 결과, 처음에는 잘 구별되지 않는 노이즈 수준의 값에서 Epoch 후반부로 갈 수록 뚜렷한 색상 차이(1010 패턴)가 나오는 것을 확인할 수 있습니다.</p>
 <p>각 모델의 손실 값도 확인해 볼 수 있습니다. (plot_progress())</p>
-<p>• Discriminator 손실 값</p>
+<p class="list-line">Discriminator 손실 값</p>
 <figure><img src="/media/100a1790ffa1c12b57df6a.png"/><figcaption></figcaption></figure>
-<p>• Generator 손실 값</p>
+<p class="list-line">Generator 손실 값</p>
 <figure><img src="/media/7ee3e8fc3787d0476782e0.png"/><figcaption></figcaption></figure>
 <p>우리가 위에서 초기의 Generator가 어떤 값을 보여주는지 확인해봤는데, 이번엔 학습 후의 Generator는 어떤 값을 보여주는지 확인해봅시다. (절대로 G = Generator() 를 해서는 안됩니다!)</p>
 <pre><code>G.forward(torch.FloatTensor([0.5]))
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>(결과)</p>
 <pre><code>tensor([0.9205, 0.0808, 0.8931, 0.1007], grad_fn=&lt;SigmoidBackward0&gt;)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>정말로 1010과 유사한 패턴을 보여주고 있습니다.</p>
 <p>다음 시간에는 실제 MNIST 데이터를 사용해서 GAN 모델 구현과 학습을 진행해보겠습니다.</p>

@@ -1,7 +1,7 @@
 {"title": "MinIO에서 RustFS로 전환할 때 S3 API 동작 확인하기", "date": "2026-12-22", "category": "Systems", "topic": "스토리지", "series": "RustFS 개발기", "order": 1}
 ## 0. Intro
 
-MinIO를 사용하던 코드를 RustFS에 붙여보려고 한다. 둘 다 S3 API를 지원하니까 기존에 사용하던 boto3 코드에서 endpoint만 바꿔주면 될 것 같다.
+MinIO를 사용하던 코드를 RustFS에 붙여보려고 한다. 둘 다 S3 API를 지원한다. 그럼 기존에 사용하던 boto3 코드에서 endpoint만 바꿔주면 될까?
 
 간단하게 파일 하나 올리고, 다시 다운로드 해보면 되겠지?
 

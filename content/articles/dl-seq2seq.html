@@ -1,12 +1,12 @@
-{"title": "밑바닥부터 시작하는 딥러닝 2권 : [7장] RNN을 사용한 문장 생성 - 코드 구현", "date": "2022-11-24", "category": "ML", "source": "학습 기록", "series": "밑바닥부터 시작하는 딥러닝", "order": 18, "path": "/posts/dl-seq2seq/", "topic": "자연어 처리"}
+{"title": "밑바닥부터 시작하는 딥러닝 2권 : [7장] RNN을 사용한 문장 생성 - 코드 구현", "date": "2022-11-24", "category": "ML", "source": "학습 기록", "series": "밑바닥부터 시작하는 딥러닝", "order": 6, "path": "/posts/dl-seq2seq/", "topic": "자연어 처리"}
 <h2><strong>7.3 seq2seq 구현</strong></h2>
 <p>seq2seq 모델은 Encoder RNN 과 Decoder RNN을 합친 신경망입니다.</p>
 <h3><strong>7.3.1 Encoder 클래스</strong></h3>
 <p>Encoder 클래스는 다음 그림처럼 문자열을 받아서 벡터 $h$로 변환해줍니다.</p>
 <figure><img src="/media/14af85aed3ea967ce86f10.png"/><figcaption></figcaption></figure>
 <p>Encoder 클래스는 Embedding 계층과 LSTM 계층으로 구성됩니다.</p>
-<p>• Embedding 계층 : 문자 ID → 문자 Vector</p>
-<p>• LSTM 계층 : 문자 Vector → Hidden State $h$​</p>
+<p class="list-line">Embedding 계층 : 문자 ID → 문자 Vector</p>
+<p class="list-line">LSTM 계층 : 문자 Vector → Hidden State $h$​</p>
 <p>이를 우리가 앞에서 구현한 Time LSTM으로 표현하면 다음 그림처럼 됩니다.</p>
 <figure><img src="/media/fe8d6b32f73335f644f8e3.png"/><figcaption></figcaption></figure>
 <p>그리고 이를 하나의 모듈로 압축하면</p>
@@ -55,7 +55,7 @@ class Encoder:
         dout = self.lstm.backward(dhs)
         dout = self.embed.backward(dout)
         return dout
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h3><strong>7.3.2 Decoder 클래스</strong></h3>
 <p>앞에서 Encoder 클래스의 출력으로 은닉 상태 $h$ 를 내보내주었습니다.</p>
 <p>Decoder 클래스는 이 $h$ 를 받아서 다른 문자열로 내보내줍니다.</p>
@@ -65,7 +65,7 @@ class Encoder:
 <blockquote>이전 Encoder 에서는 _ 없이 “5 7 + 5”를 그대로 넣어주었지만, <br/>Decoder 층에서는 “학습 시에” _ 를 넣고 문자를 하나 샘플링하여 그 문자를 다음의 입력으로 사용하게 됩니다.</blockquote>
 <p>💡 7.1 장에서 학습이 아닌 단어를 생성할 때는 Softmax로 샘플링을 수행함으로써 확률에 따라 생성되는 문장이 달라졌지만, 이번에는 “57 + 5”라는 덧셈식이므로 Softmax 대신 Affine layer를 넣어서 결정적으로 단어를 선택하게 해줍니다.</p>
 <p>위의 내용들을 바탕으로해서, Decoder가 문장을 만드는 순서를 다음 그림처럼 나타낼 수 있습니다.</p>
-<figure><img src="/media/2c925cb03562eb354f86f3.png"/><figcaption>Softmax 대신 Affine layer와 argmax를 통해 가장 큰 값을 가져오도록 합니다.ALT</figcaption></figure>
+<figure><img src="/media/2c925cb03562eb354f86f3.png"/><figcaption>Softmax 대신 Affine layer와 argmax를 통해 가장 큰 값을 가져오도록 합니다.</figcaption></figure>
 <p>위에서 Decoder 학습 시에는 Softmax 를 사용하였지만, 추론(단어 생성) 시에는 Affine layer + argmax의 조합을 사용하였습니다.</p>
 <p>그러므로, 다시 말해서, Decoder 모듈은 Time Softmax 이전까지라고 볼 수 있습니다.</p>
 <figure><img src="/media/c65359630c2475ccb5c772.png"/><figcaption></figcaption></figure>
@@ -105,7 +105,7 @@ class Encoder:
         dout = self.embed.backward(dout)
         dh = self.lstm.dh
         return dh
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>추가적으로, 문장 생성을 담당하는 generate() 함수도 살펴보겠습니다.</p>
 <pre><code>def generate(self, h, start_id, sample_size):
         sampled = []
@@ -122,7 +122,7 @@ class Encoder:
             sampled.append(int(sample_id))
 
         return sampled
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>우리가 위에서 얘기한 것처럼, argmax를 통해 가장 큰 id(=index)를 가져올 수 있습니다.</p>
 <h3><strong>7.3.3 seq2seq 클래스</strong></h3>
 <p>Seq2seq 클래스는 Encoder 클래스와 Decoder 클래스를 연결하고, Time Softmax with Loss 계층을 이용해 손실 값을 계산합니다.</p>
@@ -154,12 +154,12 @@ class Encoder:
         h = self.encoder.forward(xs)
         sampled = self.decoder.generate(h, start_id, sample_size)
         return sampled
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h3><strong>7.3.4 seq2seq 평가</strong></h3>
 <p>seq2seq 학습은 기본적인 신경망의 학습과 같은 흐름으로 이루어집니다.</p>
-<p>• 미니배치 선택</p>
-<p>• 기울기 계산</p>
-<p>• 매개변수 갱신</p>
+<p class="list-line">미니배치 선택</p>
+<p class="list-line">기울기 계산</p>
+<p class="list-line">매개변수 갱신</p>
 <p>위의 규칙을 적용하여 seq2seq 신경망의 학습 코드는 다음처럼 구성할 수 있습니다:</p>
 <pre><code>import sys
 sys.path.append('..')
@@ -204,7 +204,7 @@ for epoch in range(max_epoch):
     acc = float(correct_num) / len(x_test)
     acc_list.append(acc)
     print('검증 정확도 %.3f%%' % (acc * 100))
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>학습이 잘 되고 있는지는 Accuracy를 통해 살펴보려고 합니다.</p>
 <p>초기의 학습에서는 아래 그림처럼 정답을 잘 맞추지 못합니다.</p>
 <figure><img src="/media/04cad6b0525a1161d00d8a.png"/><figcaption></figcaption></figure>
@@ -212,14 +212,14 @@ for epoch in range(max_epoch):
 <figure><img src="/media/c6f5165992318001775329.png"/><figcaption></figcaption></figure>
 <h2><strong>7.4 Seq2seq 개선</strong></h2>
 <p>이번 절에서는 학습 ‘속도’를 개선하는 2가지 방법에 대해서 알아보려고 합니다.</p>
-<p>• 입력 데이터 반전(Reverse)</p>
-<p>• 엿보기(Peeky)</p>
+<p class="list-line">입력 데이터 반전(Reverse)</p>
+<p class="list-line">엿보기(Peeky)</p>
 <h3><strong>7.4.1 입력 데이터 반전(Reverse)</strong></h3>
 <p>입력 데이터 반전 기법은 단순합니다.</p>
 <figure><img src="/media/ba4a743e9531a46c62f4e6.png"/><figcaption></figcaption></figure>
 <p>위 그림처럼, 단순히 역방향으로 입력 데이터를 변경해주면 됩니다.</p>
 <pre><code>x_train, x_test = x_train[:, ::-1], x_test[:, ::-1]
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>이 경우에서는 많은 경우에 학습 진행이 빨라져서 최종 정확도가 좋아진다고 합니다.</p>
 <p>직관적으로는 “기울기 전파가 원활해지기 때문에” 학습이 잘 된다고 합니다.</p>
 <p>예를 들어, “나는 사과를 먹고싶다.” 라는 단어를 “I want to eat a apple.” 로 학습시키고자 한다면, </p>
@@ -319,20 +319,20 @@ class PeekySeq2seq(Seq2seq):
 
         self.params = self.encoder.params + self.decoder.params
         self.grads = self.encoder.grads + self.decoder.grads
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>모델 호출 시에 클래스를 변경하여 호출해주면 됩니다.</p>
 <pre><code>model = PeekySeq2seq(vocab_size, wordvec_size, hideen_size)
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>Peeky Decoder를 사용하면 다음과 같은 성능을 보여줍니다:</p>
 <figure><img src="/media/e2a840aa113b996868e6d6.png"/><figcaption></figcaption></figure>
 <p>입력 문장을 반전시키는 Reverse 기법과, Encoder의 정보를 널리 퍼뜨리는 Peeky 기법을 합치면 드라마틱한 성능 향상을 가져올 수 있습니다.</p>
 <h2><strong>7.5 seq2seq를 이용하는 애플리케이션</strong></h2>
 <p>seq2seq는 시계열 데이터를 또 다른 시계열 데이터로 변환해주는 역할을 합니다.</p>
 <p>이 신경망은 다음과 같은 분야에서 사용됩니다.</p>
-<p>• 기계 번역</p>
-<p>• 자동 요약</p>
-<p>• 질의응답</p>
-<p>• 메일 자동 응답</p>
+<p class="list-line">기계 번역</p>
+<p class="list-line">자동 요약</p>
+<p class="list-line">질의응답</p>
+<p class="list-line">메일 자동 응답</p>
 <h3><strong>7.5.1 챗봇</strong></h3>
 <p>챗봇은 사람과 컴퓨터가 텍스트로 대화를 나누는 프로그램입니다.</p>
 <p>대화라는 것은 상대의 말과 자신의 말로 구성되기 때문에 상대의 말을 자신의 말로 변환하는 문제로 볼 수 있습니다. 즉, 대화의 텍스트 데이터가 준비되면 그것으로 seq2seq 를 학습시킬 수 있습니다.</p>
@@ -351,6 +351,6 @@ class PeekySeq2seq(Seq2seq):
 <h2><strong>7.6 정리</strong></h2>
 <p>이번 장에서는 seq2seq 모델의 구성인 Encoder와 Decoder에 대해서 살펴보고, 각각의 클래스를 구현함으로써 seq2seq 모델을 완성시켰습니다.</p>
 <p>또한, seq2seq 개선을 위한 2가지 아이디어:</p>
-<p>• Reverse</p>
-<p>• Peeky</p>
+<p class="list-line">Reverse</p>
+<p class="list-line">Peeky</p>
 <p>에 대해서 살펴보았습니다.</p>

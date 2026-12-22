@@ -1,7 +1,7 @@
 {"title": "API 타임아웃 후 재시도 시 멱등성 키로 중복 저장 방지", "date": "2026-12-21", "category": "Dev", "topic": "백엔드", "series": "파일 업로드 개발기", "order": 1}
 ## 0. Intro
 
-Python에서 requests를 사용하여 서버에 이미지 한 장을 올린다고 하자.
+requests로 cat.jpg 한 장을 업로드하는 코드이다. 서버에서 5초 동안 응답이 없으면 아래 코드는 어떻게 될까?
 
 ~~~python
 with open('cat.jpg', 'rb') as f:

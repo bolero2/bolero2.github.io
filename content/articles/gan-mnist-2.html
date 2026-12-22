@@ -1,22 +1,22 @@
-{"title": "GAN 첫걸음 : [7장] 손으로 쓴 숫자 훈련 - 2", "date": "2022-12-28", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 3, "path": "/posts/gan-mnist-2/", "topic": "생성 모델"}
+{"title": "GAN 첫걸음 : [7장] 손으로 쓴 숫자 훈련 - 2", "date": "2022-12-28", "category": "ML", "source": "학습 기록", "series": "GAN 첫걸음", "order": 4, "path": "/posts/gan-mnist-2/", "topic": "생성 모델"}
 <h2><strong>7. 모드 붕괴</strong></h2>
 <blockquote>모드 붕괴(Mode Collapse) : Generator 가 동일한, 유사한 형태의 output을 출력하는 것. GAN 학습에서 가장 골치 아픈 문제로 받아들여진다.<br/>(참고 : <a href="http://dl-ai.blogspot.com/2017/08/gan-problems.html">http://dl-ai.blogspot.com/2017/08/gan-problems.htmlhttp://dl-ai.blogspot.com/2017/08/gan-problems.html</a>)</blockquote>
 <p>원래 GAN 학습 이후 Generating 시에는 목표가 있었습니다.</p>
-<p>• Discriminator 를 속일 수 있는 “진짜같은” 이미지를 생성해야 합니다.</p>
-<p>• 하나의 이미지 타입(ex. 숫자 5)만 생성해서는 안됩니다.</p>
-<p>• 어떠한 입력은 어떠한 출력을 내뱉어야 합니다. 예를 들어, 0.1을 넣었을 때는 9라는 숫자가 생성되고, 0.3을 넣었을 때는 7이라는 숫자가 생성되어야 합니다.</p>
+<p class="list-line">Discriminator 를 속일 수 있는 “진짜같은” 이미지를 생성해야 합니다.</p>
+<p class="list-line">하나의 이미지 타입(ex. 숫자 5)만 생성해서는 안됩니다.</p>
+<p class="list-line">어떠한 입력은 어떠한 출력을 내뱉어야 합니다. 예를 들어, 0.1을 넣었을 때는 9라는 숫자가 생성되고, 0.3을 넣었을 때는 7이라는 숫자가 생성되어야 합니다.</p>
 <p>모드 붕괴는 아래 2개를 위반한 것이 됩니다.</p>
-<figure><img src="/media/7c4949e6c02cbd188cff10.png"/><figcaption>모드 붕괴의 예시.ALT</figcaption></figure>
+<figure><img src="/media/7c4949e6c02cbd188cff10.png"/><figcaption>모드 붕괴의 예시.</figcaption></figure>
 <p>쉽게 생각해보면, Generator는 Discriminator 라는 판별기를 통과하기 위한 목적을 가지고 “진짜같은” 이미지를 생성하는데, 이 생성하는 방식 자체가 “통과만을 목적으로 하는” 것에 초점을 갖게 된 것입니다.</p>
 <p>즉, 날로 먹으려는 Generator가 되어버린 것입니다.</p>
 <p>하지만 실제 Generator 모델 개발자의 시점에서는 완전 틀린 생성기가 나와버리게 됩니다.</p>
 <p>이 모드 붕괴를 해결하기 위해서 몇 가지 방법들이 존재합니다.</p>
 <h2><strong>8. GAN 훈련 성능 향상하기</strong></h2>
 <p>모드 붕괴를 해결하기 위해서는 다양한 방법이 존재합니다.</p>
-<p>• Loss Function 개선 : MSELoss() → BCELoss()</p>
-<p>• Activation Function 개선 : ReLU() → LeakyReLU()</p>
-<p>• latent space 확장 : random(1) → random(100)</p>
-<p>• Normalization 확장 : nn.LayerNorm or nn.BatchNorm</p>
+<p class="list-line">Loss Function 개선 : MSELoss() → BCELoss()</p>
+<p class="list-line">Activation Function 개선 : ReLU() → LeakyReLU()</p>
+<p class="list-line">latent space 확장 : random(1) → random(100)</p>
+<p class="list-line">Normalization 확장 : nn.LayerNorm or nn.BatchNorm</p>
 <p>이 방법 외에도 모드 붕괴를 해결하기 위해서는 여전히 연구가 진행 중에 있습니다.</p>
 <p>위의 방법들을 적용하여 Discriminator와 Generator 모델의 코드를 수정해야 합니다.</p>
 <pre><code>import torch
@@ -101,16 +101,16 @@ class Generator(nn.Module):
         x = self.tanh(x)
 
         return x
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>그리고, train code에서 Loss function을 BCELoss()로, Optimizer 를 Adam Optimizer로 바꿔줍니다.</p>
 <pre><code>criterion = nn.BCELoss()    # Binary Cross Entropy Loss (h(x), y)
 
 d_optimizer = torch.optim.Adam(d.parameters(), lr=float(config['TRAIN']['lr']))
 g_optimizer = torch.optim.Adam(g.parameters(), lr=float(config['TRAIN']['lr']))
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>마지막으로, 입력을 다르게 해줍니다.</p>
-<p>• Discriminator 에는 실제 이미지와 같이 값을 고르게 넣어줍니다.</p>
-<p>• Generator 에는 표준 정규분포에 맞는 값을 넣어줍니다. (평균=0, 분산=1)</p>
+<p class="list-line">Discriminator 에는 실제 이미지와 같이 값을 고르게 넣어줍니다.</p>
+<p class="list-line">Generator 에는 표준 정규분포에 맞는 값을 넣어줍니다. (평균=0, 분산=1)</p>
 <p>이를 각각 다른 함수로 선언해줍니다.</p>
 <pre><code>def generate_random_image(batch_size, depth):
     random_data = np.random.rand(batch_size, depth).astype(np.float32)
@@ -121,7 +121,7 @@ def generate_random_seed(batch_size, depth):
     random_data = np.random.randn(batch_size, depth).astype(np.float32)
     random_data = torch.from_numpy(random_data)
     return random_data
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>generate_random_image 라는 함수는 정규 </p>
 <p>그리고, 원래는 depth=1 이 들어갔지만, 이제는 100이라는 크기로 넣어줄 것입니다.</p>
 <p>또한, Epoch 개념도 넣어서 다중 Epoch로 학습해보겠습니다.</p>
@@ -249,12 +249,12 @@ if __name__ == "__main__":
     g.load_state_dict(torch.load('generator.pt'))
     g.eval()
     """
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>Loss Graph와 실제 Generator의 출력 결과를 살펴보겠습니다.</p>
-<p>• Loss Graph</p>
-<figure><img src="/media/e9d6f9cec86095b7e45f91.png"/><figcaption>Discriminator Loss GraphALT</figcaption></figure>
-<figure><img src="/media/50afaec77a7083d2ebc8fe.png"/><figcaption>Generator Loss GraphALT</figcaption></figure>
-<p>• 출력 결과</p>
+<p class="list-line">Loss Graph</p>
+<figure><img src="/media/e9d6f9cec86095b7e45f91.png"/><figcaption>Discriminator Loss Graph</figcaption></figure>
+<figure><img src="/media/50afaec77a7083d2ebc8fe.png"/><figcaption>Generator Loss Graph</figcaption></figure>
+<p class="list-line">출력 결과</p>
 <figure><img src="/media/58ee47028082e1ae4244fa.png"/><figcaption></figcaption></figure>
 <p>모드 붕괴가 어느정도 사라진 것을 볼 수 있습니다. 2도 보이는 것 같고, 7, 3, 1, 5 이런 패턴이 보이기는 합니다.</p>
 <p>원래는 모든 이미지에서 유사한 패턴이 보였었는데, 이제 모든 이미지가 동일한 패턴을 가지고 있지는 않습니다.</p>

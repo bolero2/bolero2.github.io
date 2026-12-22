@@ -22,3 +22,11 @@ Code().feed('<span>if</span> x &lt; 2:')
 현재 [syntax.py](https://github.com/bolero2/bolero2.github.io/blob/master/syntax.py)에서는 Pygments로 코드에 색을 입히기 전의 문자열을 가지고 있다가, 변환한 code 태그에서 다시 꺼내서 비교한다. 두 값이 같은 경우에만 원래 코드 블록을 교체한다.
 
 그런데 [Mermaid로 작성한 그림](/posts/blog-operations/)은 어떻게 할까? 이 경우에는 Markdown에서 만들어준 language-mermaid 클래스를 그대로 두고, 브라우저에서 해당 코드만 찾아 다이어그램을 그린다. 렌더링에 실패하면 적어도 무슨 내용을 그리려고 했는지는 볼 수 있도록 원문은 남겨뒀다.
+
+## 그림 밑에 붙은 ALT
+
+[Vim 글](/posts/vim/)의 스크린샷 밑에 VMWare PlayerALT라고 적혀 있었다. VMWare Player까지는 내가 썼는데 뒤에 붙은 ALT는 뭘까?
+
+Notion에서 그림의 설명 부분을 가져올 때 대체 텍스트를 입력하는 버튼의 글자까지 같이 가져온 것이었다. 이미지 개수를 세어봤을 때는 원본과 똑같았다. 그림이 한 장도 빠지지 않았으니 당연하다.
+
+그렇다고 글 전체에서 ALT를 찾아서 지워 버리면 키보드의 ALT 키에 대해 설명한 부분까지 없어질 수 있다. 원본에서 버튼이 어디 있는지 확인하고 캡션에 딸려 온 부분만 제거했다. URL 뒤에 붙은 경우에는 원래 연결되어 있던 주소로 클릭이 되는지도 같이 확인했다.

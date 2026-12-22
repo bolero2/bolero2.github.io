@@ -1,24 +1,24 @@
-{"title": "[nvidia] CUDA, cuDNN 설치하기", "date": "2022-10-12", "category": "Systems", "source": "학습 기록", "path": "/posts/cuda-install/", "topic": "GPU", "editions": ["cuda-cudnn"]}
+{"title": "[nvidia] CUDA, cuDNN 설치하기", "date": "2022-10-12", "category": "Systems", "source": "학습 기록", "path": "/posts/cuda-install/", "topic": "GPU", "editions": ["cuda-cudnn"], "anonymized": true}
 <h2><strong>1. Remove All !</strong></h2>
-<p>• Remove all of cuda* and nvidia* files</p>
+<p class="list-line">Remove all of cuda* and nvidia* files</p>
 <pre><code>sudo apt purge nvidia*
 sudo apt remove nvidia-*
 sudo rm /etc/apt/sources.list.d./cuda*
 sudo apt autoremove
 sudo apt autoclean
 sudo rm -rf /usr/local/cuda*
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <hr/>
 <h2><strong>2. Installation</strong></h2>
 <p>We should </p>
-<p>• nvidia graphic driver</p>
-<p>• CUDA</p>
-<p>• cuDNN</p>
+<p class="list-line">nvidia graphic driver</p>
+<p class="list-line">CUDA</p>
+<p class="list-line">cuDNN</p>
 <p>First, When entering the nvidia-smi command, an error should occur.</p>
 <p>Because we removed graphic driver.</p>
 <h3><strong>2-1. Install build dependencies</strong></h3>
 <pre><code>sudo apt-get install g++ freeglut3-dev build-essential libx11-dev libxmu-dev libxi-dev libglu1-mesa libglu1-mesa-dev
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h3><strong>2-2. Install nvidia driver dependencies </strong></h3>
 <p>(If you need this packages)</p>
 <pre><code>#!/bin/bash
@@ -28,7 +28,7 @@ sudo apt install -y nvidia-compute-utils-515
 sudo apt install -y libnvidia-decode-515
 sudo apt install -y libnvidia-encode-515
 sudo apt install -y nvidia-utils-515
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h3><strong>2-3. Install Nvidia Driver</strong></h3>
 <pre><code>#!/bin/bash
 
@@ -40,7 +40,7 @@ ubuntu-drivers devices
 sudo ubuntu-drivers autoinstall
 
 sudo reboot
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <h4><strong>2-3-1. nvidia-smi command error issue</strong></h4>
 <p>(After installation of nvidia driver) Failed to initialize NVML: Driver/library version mismatch</p>
 <pre><code>lsmod|grep nvidia
@@ -51,17 +51,17 @@ sudo rmmod nvidia_modeset
 sudo rmmod nvidia
 
 lsmod|grep nvidia
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <hr/>
 <h3><strong>2-4. Install CUDA</strong></h3>
 <p>I will install 11.7 version of CUDA</p>
-<p>• Visit site : <a href="https://developer.nvidia.com/cuda-toolkit-archive">https://developer.nvidia.com/cuda-toolkit-archive</a></p>
-<p><a href="https://developer.nvidia.com/cuda-toolkit-archive">CUDA Toolkit ArchivePrevious releases of the CUDA Toolkit, GPU Computing SDK, documentation and developer drivers can be found using the links below. Please select the release you want from the list below, and be sure to check www.nvidia.com/drivers for more recent production drivers appropriate for your hardware configuration.</a></p>
-<p>• Click version</p>
+<p class="list-line">Visit site : <a href="https://developer.nvidia.com/cuda-toolkit-archive">https://developer.nvidia.com/cuda-toolkit-archive</a></p>
+<p><a href="https://developer.nvidia.com/cuda-toolkit-archive">CUDA Toolkit ArchivePrevious releases of the CUDA Toolkit, GPU Computing SDK, documentation and developer drivers can be found using the links below. Please select the release you want from the list below, and be sure to check www.nvidia.com/drivers for more recent production drivers appropriate for your hardware configuration.<span class="bookmark-url">https://developer.nvidia.com/cuda-toolkit-archive</span></a></p>
+<p class="list-line">Click version</p>
 <figure><img src="/media/38f7bcf69920addb795fbd.png"/><figcaption></figcaption></figure>
-<p>• check environment of your machine, and copy commands below.</p>
+<p class="list-line">check environment of your machine, and copy commands below.</p>
 <figure><img src="/media/0324f18eeb03a1898b2977.png"/><figcaption></figcaption></figure>
-<p>• make bash shell script (below script is about CUDA 11.5 ver.)</p>
+<p class="list-line">make bash shell script (below script is about CUDA 11.5 ver.)</p>
 <pre><code>#!/bin/bash
 
 wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/cuda-ubuntu2004.pin
@@ -71,49 +71,49 @@ sudo dpkg -i cuda-repo-ubuntu2004-11-5-local_11.5.0-495.29.05-1_amd64.deb
 sudo apt-key add /var/cuda-repo-ubuntu2004-11-5-local/7fa2af80.pub
 sudo apt-get update
 sudo apt-get -y install cuda
-</code></pre>
-<p>• 참조 : sudo apt update가 되지 않는다면?</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">참조 : sudo apt update가 되지 않는다면?</p>
 <pre><code>ubuntu@host:/etc/apt/sources.list.d$ cat cuda-ubuntu2004-11-5-local.list
 deb file:///var/cuda-repo-ubuntu2004-11-5-local /
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <p>/var/cuda-repo-ubuntu2004-11-5-local 위치에 파일이 정상적으로 있는지 확인하고,</p>
 <p>위 파일명으로 해서 .list 파일을 만든다. </p>
 <h3><strong>2-5. Install cuDNN</strong></h3>
-<p>• Download cudnn .tar.gz file</p>
-<p><a href="https://developer.nvidia.com/rdp/cudnn-archive">cuDNN ArchiveExplore and download past releases from cuDNN GPU-accelerated primitive library for deep neural networks for your development work.</a></p>
-<p>• change directory which have cudnn lib/include files</p>
+<p class="list-line">Download cudnn .tar.gz file</p>
+<p><a href="https://developer.nvidia.com/rdp/cudnn-archive">cuDNN ArchiveExplore and download past releases from cuDNN GPU-accelerated primitive library for deep neural networks for your development work.<span class="bookmark-url">https://developer.nvidia.com/rdp/cudnn-archive</span></a></p>
+<p class="list-line">change directory which have cudnn lib/include files</p>
 <pre><code>ubuntu@host:~/cudnn-linux-x86_64-8.4.1.50_cuda11.6-archive$ ls
 LICENSE  include  lib
-</code></pre>
-<p>• Enter this commands:</p>
-<p>• sudo cp -P include/cudnn* /usr/local/cuda/include/</p>
-<p>• sudo cp -P lib/libcudnn* /usr/local/cuda/lib{64?}/</p>
-<p>• sudo chmod a+r /usr/local/cuda/lib64/libcudnn*</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">Enter this commands:</p>
+<p class="list-line">sudo cp -P include/cudnn* /usr/local/cuda/include/</p>
+<p class="list-line">sudo cp -P lib/libcudnn* /usr/local/cuda/lib{64?}/</p>
+<p class="list-line">sudo chmod a+r /usr/local/cuda/lib64/libcudnn*</p>
 <hr/>
 <h3><strong>3. PATH setting in </strong>~/.bashrc</h3>
-<p>• write this paths in ~/.bashrc file</p>
+<p class="list-line">write this paths in ~/.bashrc file</p>
 <pre><code>export PATH=/usr/local/cuda-11.5/bin:$PATH
 
 export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH
 export LD_LIBRARY_PATH=/usr/local/cuda-11.5/lib64:$LD_LIBRARY_PATH
 export LD_LIBRARY_PATH=/usr/local/cuda-11/lib64:$LD_LIBRARY_PATH
-</code></pre>
-<p>• Apply changes</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">Apply changes</p>
 <pre><code>source ~/.bashrc
-</code></pre>
-<p>• Install nvidia-cuda-toolkit</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">Install nvidia-cuda-toolkit</p>
 <pre><code>sudo apt install nvidia-cuda-toolkit
-</code></pre>
-<p>• check command : nvcc -V</p>
+</code></pre><span class="code-boundary">&#8203;</span>
+<p class="list-line">check command : nvcc -V</p>
 <pre><code>ubuntu@host:~/bolero$ nvcc -V
 nvcc: NVIDIA (R) Cuda compiler driver
 Copyright (c) 2005-2022 NVIDIA Corporation
 Built on Tue_May__3_18:49:52_PDT_2022
 Cuda compilation tools, release 11.7, V11.7.64
 Build cuda_11.7.r11.7/compiler.31294372_0
-</code></pre>
+</code></pre><span class="code-boundary">&#8203;</span>
 <hr/>
-<p>• Reference 1</p>
-<p><a href="https://lapina.tistory.com/131">[딥러닝첫걸음] CUDA 11.4, cuDNN 8.2.2 설치와 설치시 오류 해결 방법NVIDIA GeForce RTX 3090 아래 링크에 접속하여 CUDA Toolkit 11.4를 선택하자. https://developer.nvidia.com/cuda-toolkit-archive 다음과 같이 자신의 조건에 맞게 선택 후 다운로드 한다. 자세한 설치 방법은 아래 링크 참고하길 바란다.</a></p>
-<p>• Reference 2</p>
-<p><a href="https://ottuging.tistory.com/23">Install CUDA 10.1 in Ubuntu 18.04Pytorch를 사용해야해서 CUDA 10.1를 설치해야했는데, CUDA 공식 사이트의 다운로드 페이지에서 나와있는 설명으로 따라해도 번번히 실패를 하곤 해서 구글링을 통해 해결하였다. 도움은 깃허브 이곳[gist.github...</a></p>
+<p class="list-line">Reference 1</p>
+<p><a href="https://lapina.tistory.com/131">[딥러닝첫걸음] CUDA 11.4, cuDNN 8.2.2 설치와 설치시 오류 해결 방법NVIDIA GeForce RTX 3090 아래 링크에 접속하여 CUDA Toolkit 11.4를 선택하자. https://developer.nvidia.com/cuda-toolkit-archive 다음과 같이 자신의 조건에 맞게 선택 후 다운로드 한다. 자세한 설치 방법은 아래 링크 참고하길 바란다.<span class="bookmark-url">https://lapina.tistory.com/131</span></a></p>
+<p class="list-line">Reference 2</p>
+<p><a href="https://ottuging.tistory.com/23">Install CUDA 10.1 in Ubuntu 18.04Pytorch를 사용해야해서 CUDA 10.1를 설치해야했는데, CUDA 공식 사이트의 다운로드 페이지에서 나와있는 설명으로 따라해도 번번히 실패를 하곤 해서 구글링을 통해 해결하였다. 도움은 깃허브 이곳[gist.github...<span class="bookmark-url">https://ottuging.tistory.com/23</span></a></p>

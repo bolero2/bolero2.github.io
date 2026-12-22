@@ -1,5 +1,5 @@
 {"title": "TensorFlow와 PyTorch 세그멘테이션 모델의 입력·출력 검증", "date": "2026-12-22", "category": "ML", "topic": "Computer Vision"}
-이미지에 좌우 반전을 적용했다. 학습용 Label Image는 그대로 두면 어떻게 될까? 단순한 예로 왼쪽 한 픽셀만 물체라고 해보자.
+왼쪽에 물체가 있는 이미지를 좌우 반전하면 물체는 오른쪽으로 이동한다. 그럼 학습할 때 같이 넣어준 Label Image도 오른쪽으로 바뀌었을까? 픽셀 몇 개만 가지고 확인해보자.
 
 ~~~python
 image = [255, 0, 0]

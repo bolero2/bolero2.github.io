@@ -5,9 +5,9 @@
 <p>논문 제목에 나와있는 ViT 모델은 Image Classification task에서 사용되는 모델로써, <br/>NLP(Natural Language processing)에서 사용되는 Transformer 모듈을 Image task에 적용한 아주 유명한 모델입니다.</p>
 <p>(ViT 이전에는 Convolution 연산이 Image Task의 독보적인 수단이었지만, ViT 이후로 Classification 뿐만 아니라 Object Detection(ex. DETR), Video Recognition 등에서도 Transformer 모듈이 활용될 정도로 ViT가 그 판도를 바꿔놓았습니다.)</p>
 <p>기회가 되면 ViT 자체 논문과 Attention(name: Attention is all you need) 논문, BERT 논문에 대해서도 다뤄볼 예정입니다.</p>
-<p>• ViT paper : <a href="https://arxiv.org/pdf/2010.11929.pdf">An Image Is Worth 16x16 Words: Transformers For Image Recognition At Scale</a></p>
-<p>• Attention paper : <a href="https://arxiv.org/pdf/1706.03762.pdf">Attention Is All You Need</a></p>
-<p>• BERT paper : <a href="https://arxiv.org/pdf/1810.04805.pdf">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</a></p>
+<p class="list-line">ViT paper : <a href="https://arxiv.org/pdf/2010.11929.pdf">An Image Is Worth 16x16 Words: Transformers For Image Recognition At Scale</a></p>
+<p class="list-line">Attention paper : <a href="https://arxiv.org/pdf/1706.03762.pdf">Attention Is All You Need</a></p>
+<p class="list-line">BERT paper : <a href="https://arxiv.org/pdf/1810.04805.pdf">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</a></p>
 <p>(본 블로그에 있는 DETR 요약 포스트 : <a href="/posts/detr-note/">📝</a><a href="/posts/detr-note/">DETR - End-to-End Object Detection with Transformer</a> )</p>
 <hr/>
 <h3><strong>0. Abstract</strong></h3>
@@ -33,7 +33,7 @@
 <h3><strong>3. Results</strong></h3>
 <figure><img src="/media/c8c5e6e87755bccc7c6ca3.png"/><figcaption></figcaption></figure>
 <p>Experimental setup 파트의 setup을 통해 학습한 결과,</p>
-<blockquote>80%의 성능이 나오는 Epoch 300까지 21시간 40분밖에 걸리지 않았고 성능 또한 original ViT 보다 2% 정도 더 높습니다.</blockquote>
+<blockquote>💡80%의 성능이 나오는 Epoch 300까지 21시간 40분밖에 걸리지 않았고 성능 또한 original ViT 보다 2% 정도 더 높습니다.</blockquote>
 <p>ResNet original을 90 epoch 동안 학습시키고, improved ViT 역시 90 epoch 동안 학습시켰을 때는 성능이 1-2% 내외로 ResNet보다 더 높습니다.</p>
 <p>기존의 ViT original 논문과 학습 부분에서 차이점을 둔 것은 다음과 같습니다:</p>
 <blockquote>batch_size를 4096에서 1024로 낮춤.<br/>class token 대신 GAP(Global Average Pooling) 사용.<br/>적은 수준의 Random Augmentation과 Mixup 사용.<br/>Position Embedding은 fixed 2D sin-cos 사용.</blockquote>
@@ -46,6 +46,6 @@
 <hr/>
 <h3><strong>5. Conclusion</strong></h3>
 <p>항상 단순한 것을 추구하는 것은 가치있다고 하네요.</p>
-<blockquote>"It is always worth striving for simplicity."</blockquote>
+<blockquote>💡"It is always worth striving for simplicity."</blockquote>
 <hr/>
 <p>(Paper Review는 제가 스스로 읽고 작성한 글이므로, 주관적인 내용임을 밝힙니다.)</p>
