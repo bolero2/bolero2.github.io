@@ -1,13 +1,31 @@
 **ML Engineer · Nota AI**  
 [GitHub](https://github.com/bolero2) · [개인 프로젝트](/projects/) · [기술 글](/)
 
-Computer Vision 모델을 학습시키고, 학습한 모델을 실제로 사용하기까지 필요한 도구들을 개발하고 있습니다.
+Computer Vision 모델을 학습시키고, 이미지와 영상을 수집해 라벨을 붙이는 과정부터 학습 결과를 확인하는 데까지 필요한 도구를 개발하고 있습니다.
 
-## 관심 있는 것들
+## 개발 경험
 
-- 같은 모델인데 어떤 이미지에서는 잘 되고, 어떤 이미지에서는 잘 안 되는 이유를 어떻게 알 수 있을까? (XAI)
-- GPU가 있는 Local machine에서 [Kubernetes 환경 구축하기](/posts/kubeflow-gpu/)
-- Claude Code와 Codex를 번갈아가며 사용할 때 [작업 내용 이어가기](https://github.com/bolero2/agent-project-kit)
+### 데이터 관리 및 학습 환경
+
+- 파일 전송 후 등록 작업을 분리하고, 업로드가 중단됐을 때 어떤 파일을 다시 처리해야 하는지 확인하는 기능을 개발했습니다. [파일 업로드와 실패 복구](/posts/upload-timeout/)
+- 데이터셋 복제와 버전 관리, pg_lake와 Apache Iceberg를 이용한 데이터 이관 및 조회 로직을 다뤘습니다. [이관 전후 데이터 비교](/posts/pg-lake-validation/) · [스냅샷과 동시성 제어](/posts/dataset-snapshot/)
+- GPU 서버에 Kubernetes와 Kubeflow Pipelines 환경을 구성하고 학습 작업에 GPU와 스토리지를 연결했습니다. [설치 기록](/posts/kubeflow-gpu/)
+
+### 개발 도구
+
+- [Agent Project Kit](https://github.com/bolero2/agent-project-kit)에서 Claude Code와 Codex의 [작업 인계](/posts/handoff/)와 프로젝트별 Skill 관리를 구현했습니다. [Git 명령을 검사하는 훅](/posts/git-directory/) · [Playwright로 QA 재현하기](/posts/playwright-qa/)
+
+## 오픈소스 기여
+
+RustFS의 FTPS 업로드를 Multipart 방식으로 변경하고 AMQP 알림에서 S3 Event를 읽는 구조를 수정했습니다. 두 변경 모두 원본 저장소에 병합됐습니다.
+
+- [FTPS 파일 전송 시 메모리 사용량 제한 · #8064](https://github.com/rustfs/rustfs/pull/8064)
+- [AMQP 알림의 Records 구조 수정 · #8066](https://github.com/rustfs/rustfs/pull/8066)
+- [구현 과정과 경계값 테스트](/posts/rustfs-ftps-amqp/)
+
+## 공부하고 있는 것
+
+모델이 잘못 분류한 이미지와 비슷한 이미지들은 어떻게 분류했는지 궁금해서 [Model Atlas](https://github.com/bolero2/model-atlas)를 개발하고 있습니다. [Feature와 오분류 결과 비교](/posts/model-atlas-errors/)
 
 ## 연구 프로젝트
 

@@ -1,0 +1,68 @@
+{"title": "PostgreSQL pg_lake와 Apache Iceberg의 저장 구조", "date": "2026-12-22", "category": "Systems", "topic": "데이터베이스/PostgreSQL"}
+## 0. Intro
+
+pg_lake를 공부하면서 처음에 헷갈렸던 게 한 가지 있다.
+
+PostgreSQL에서 Table을 만들었다. 실제 데이터는 S3에 Parquet 파일로 저장된다고 한다. 그럼, S3에 있는 Parquet 파일을 전부 읽어오면 Table을 조회한 것과 결과가 같을까?
+
+예를 들어 이미지에 Label을 붙여서 아래와 같이 저장했다고 하자.
+
+~~~text
+image_id    label
+       1    cat
+       2    dog
+~~~
+
+첫 번째 이미지의 Label을 잘못 입력했다. cat을 dog로 수정해보자.
+
+## 1. CREATE TABLE
+
+~~~sql
+CREATE TABLE labels (
+    image_id bigint,
+    label text
+) USING iceberg;
+
+INSERT INTO labels VALUES (1, 'cat'), (2, 'dog');
+UPDATE labels SET label = 'dog' WHERE image_id = 1;
+SELECT * FROM labels ORDER BY image_id;
+~~~
+
+pg_lake와 저장 경로가 설정된 환경에서 사용하는 예제이다. 평소 PostgreSQL에서 Table을 만들 때와 차이는 맨 뒤에 붙은 USING iceberg이다. 기본 저장 방식인 heap을 사용한다면 PostgreSQL이 관리하는 Page에 Tuple이 저장된다.
+
+위의 SELECT 결과는 dog, dog가 나올 것이다. 그럼 아까 저장했던 cat은 어디로 갔을까?
+
+## 2. Parquet 파일을 열어보면
+
+조금 단순하게 생각해서, 수정할 때 파일 전체를 다시 쓰는 경우를 예로 들어보겠다.
+
+~~~text
+a.parquet    (1, cat)  (2, dog)
+b.parquet    (1, dog)  (2, dog)
+~~~
+
+a.parquet을 읽고 있는 도중에 다른 사람이 UPDATE를 했다면? 기존 파일을 읽던 쪽에서는 a.parquet을 마저 읽으면 된다. 수정 후 새로 조회하는 쪽에서는 b.parquet을 읽으면 된다.
+
+문제는, 이 Directory에 들어가서 *.parquet으로 읽게 되면 4개가 나와버린다는 것이다. 파일의 최종 수정 시간을 가지고 판단할 수도 없다. 가령 3번째 이미지를 단순히 추가한 경우에는 기존 파일도 같이 읽어야 하기 때문이다.
+
+## 3. Apache Iceberg
+
+Iceberg v2를 기준으로 보면 아래와 같이 찾아갈 수 있다.
+
+~~~text
+Table metadata
+    └── 현재 Snapshot
+          └── Manifest List
+                └── Manifest
+                      └── Data File
+~~~
+
+여기서 Parquet은 한 파일 안에 어떤 Column이 어떤 형태로 저장되어 있는지에 관련된 파일 포맷이고, Iceberg는 여러 파일을 묶어서 하나의 Table로 관리하는 포맷이다. pg_lake는 PostgreSQL에서 이 Table을 SQL로 다룰 수 있도록 해준다.
+
+위의 예에서 수정 전 Snapshot에서는 a.parquet, 수정 후 Snapshot에서는 b.parquet을 찾아가게 된다. 여기서 또 한 가지, 매번 수정할 때마다 무조건 Parquet 파일을 통째로 새로 만드는 것도 아니다. 원래 Data File을 두고 어떤 Row를 제외할지 Delete File에 기록하는 방식도 있다. 이 경우에는 Data File의 내용만 봐서는 더더욱 알 수가 없다.
+
+처음에 궁금했던 건 “파일을 어디에 저장하지?”였는데, 막상 이관한 데이터를 확인하려고 보니 “그래서 이 중에서 어떤 파일을 읽어야 하지?”가 문제가 되었다.
+
+[이관한 데이터 비교하기](/posts/pg-lake-validation/)에서는 일단 양쪽 Table을 SQL로 조회해서 결과를 비교해보겠다.
+
+참고 자료 · [pg_lake](https://github.com/Snowflake-Labs/pg_lake) · [Apache Iceberg Table Spec](https://iceberg.apache.org/spec/)

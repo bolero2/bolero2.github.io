@@ -16,6 +16,8 @@ GitHub 활동 내역을 모아 개발 과정을 기록하고 포트폴리오로 
 ### [Model Atlas ↗](https://github.com/bolero2/model-atlas)
 같은 모델이 어떤 이미지는 잘 맞히고 어떤 이미지는 틀리는 이유가 궁금했습니다. ONNX 모델과 이미지 데이터를 로컬에서 불러와 모델의 반응과 성능을 지도 위에서 함께 살펴보는 프로젝트입니다.
 
+[오분류 이미지와 임베딩 시각화](/posts/model-atlas-errors/)
+
 ### [PIDNet · TensorFlow 2 ↗](https://github.com/bolero2/PIDNet-tf2)
 실시간 Semantic Segmentation 모델인 PIDNet을 TensorFlow 2로 구현했습니다.
 

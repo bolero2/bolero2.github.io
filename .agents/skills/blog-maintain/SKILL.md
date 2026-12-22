@@ -29,3 +29,7 @@ description: bolero2.blog 글감 통합, 원문 이관, 글 작성·수정·삭�
 `bash scripts/blog.sh preview`는 로컬 초안을 포함한다. `bash scripts/blog.sh check`로 공개 빌드, 검사, 변경 사항을 확인한다. 모바일·데스크톱에서 제목·검색·목차·코드 복사·이미지와 수식을 확인한다. 정적 검사는 수동 공개 검토를 대체하지 않는다.
 
 발행 요청이 있을 때만 공개 대상 경로를 명시해 stage한다. 기존 stage를 섞지 않는다. push 직전에 원격 변경 여부와 개인 Git 작성자·인증 계정을 확인하고 master에 일반 push한다. GitHub Actions와 실제 페이지·RSS·사이트맵을 확인한 뒤 결과를 보고한다. 실패 시 검증하지 못한 범위를 밝힌다.
+
+## 역할과 인계
+
+새 글 작성·검토 시 [글쓰기 기준](references/voice.md)을 적용한다. blog-manager가 범위를 정하고 blog-researcher가 출처와 공개 범위, blog-writer가 원고와 재현 결과, blog-reviewer가 차단 사유와 검증 결과, blog-publisher가 배포 상태를 담당한다. 역할 분리는 자동 호출이나 발행 허가를 의미하지 않는다. 양쪽 도구의 동일한 역할을 수정할 때는 .codex/agents와 .claude/agents를 함께 확인한다.
